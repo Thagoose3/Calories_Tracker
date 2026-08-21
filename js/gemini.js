@@ -1,4 +1,4 @@
-/**
+﻿/**
  * NutriTrack AI - Gemini AI Vision Nutrition Analysis Module
  * Analyzes food images using Google Gemini 2.5/3.7 Flash Multimodal API
  * and incorporates user custom descriptions as primary ground truth for high precision.
@@ -9,7 +9,7 @@ const GeminiService = {
   DEFAULT_MODEL: 'gemini-2.5-flash',
 
   /**
-   * แปลง File Object เป็น Base64 string และ MIME type
+   * à¹à¸›à¸¥à¸‡ File Object à¹€à¸›à¹‡à¸™ Base64 string à¹à¸¥à¸° MIME type
    * @param {File} file
    * @returns {Promise<{base64Data: string, mimeType: string}>}
    */
@@ -28,11 +28,11 @@ const GeminiService = {
   },
 
   /**
-   * ส่งรูปภาพไปยัง Google Gemini API เพื่อวิเคราะห์อาหารและคำนวณแคลลอรี่
-   * โดยนำข้อความรายละเอียดของผู้ใช้ (customNote) มาเป็นตัวกำหนดความถูกต้องหลัก
-   * @param {File|string} imageInput File object หรือ base64 data url
-   * @param {string} customNote ชื่อเมนูหรือรายละเอียดเพิ่มเติมที่ผู้ใช้ระบุ
-   * @returns {Promise<Object>} ข้อมูลคุณค่าทางโภชนาการและแคลลอรี่
+   * à¸ªà¹ˆà¸‡à¸£à¸¹à¸›à¸ à¸²à¸žà¹„à¸›à¸¢à¸±à¸‡ Google Gemini API à¹€à¸žà¸·à¹ˆà¸­à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸­à¸²à¸«à¸²à¸£à¹à¸¥à¸°à¸„à¸³à¸™à¸§à¸“à¹à¸„à¸¥à¸¥à¸­à¸£à¸µà¹ˆ
+   * à¹‚à¸”à¸¢à¸™à¸³à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¸£à¸²à¸¢à¸¥à¸°à¹€à¸­à¸µà¸¢à¸”à¸‚à¸­à¸‡à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰ (customNote) à¸¡à¸²à¹€à¸›à¹‡à¸™à¸•à¸±à¸§à¸à¸³à¸«à¸™à¸”à¸„à¸§à¸²à¸¡à¸–à¸¹à¸à¸•à¹‰à¸­à¸‡à¸«à¸¥à¸±à¸
+   * @param {File|string} imageInput File object à¸«à¸£à¸·à¸­ base64 data url
+   * @param {string} customNote à¸Šà¸·à¹ˆà¸­à¹€à¸¡à¸™à¸¹à¸«à¸£à¸·à¸­à¸£à¸²à¸¢à¸¥à¸°à¹€à¸­à¸µà¸¢à¸”à¹€à¸žà¸´à¹ˆà¸¡à¹€à¸•à¸´à¸¡à¸—à¸µà¹ˆà¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸£à¸°à¸šà¸¸
+   * @returns {Promise<Object>} à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸„à¸¸à¸“à¸„à¹ˆà¸²à¸—à¸²à¸‡à¹‚à¸ à¸Šà¸™à¸²à¸à¸²à¸£à¹à¸¥à¸°à¹à¸„à¸¥à¸¥à¸­à¸£à¸µà¹ˆ
    */
   async analyzeFoodImage(imageInput, customNote = '') {
     const settings = Storage.getSettings();
@@ -49,10 +49,10 @@ const GeminiService = {
       mimeType = imageInput.split(',')[0].split(':')[1].split(';')[0];
       base64Data = imageInput.split(',')[1];
     } else {
-      throw new Error('รูปแบบไฟล์รูปภาพไม่ถูกต้อง');
+      throw new Error('à¸£à¸¹à¸›à¹à¸šà¸šà¹„à¸Ÿà¸¥à¹Œà¸£à¸¹à¸›à¸ à¸²à¸žà¹„à¸¡à¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡');
     }
 
-    // หากไม่มี API Key ให้ใช้ Smart Simulator แบบคำนวณตามข้อความที่ระบุ
+    // à¸«à¸²à¸à¹„à¸¡à¹ˆà¸¡à¸µ API Key à¹ƒà¸«à¹‰à¹ƒà¸Šà¹‰ Smart Simulator à¹à¸šà¸šà¸„à¸³à¸™à¸§à¸“à¸•à¸²à¸¡à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¸—à¸µà¹ˆà¸£à¸°à¸šà¸¸
     if (!apiKey) {
       console.warn('Gemini API Key not set. Using smart AI simulator with custom note priority.');
       await new Promise(r => setTimeout(r, 1200)); // Simulate AI delay
@@ -63,38 +63,42 @@ const GeminiService = {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
     const promptText = `
-คุณคือนักกำหนดอาหารวิชาชีพและผู้เชี่ยวชาญด้านโภชนาการอาหารไทยและสากลระดับสูง (Senior Certified Clinical Dietitian)
-ภารกิจ: วิเคราะห์รูปภาพอาหารร่วมกับข้อความระบุเมนูของผู้ใช้เพื่อประเมินแคลลอรี่และสารอาหารที่ถูกต้องและแม่นยำที่สุด 100%
+à¸„à¸¸à¸“à¸„à¸·à¸­à¸™à¸±à¸à¸à¸³à¸«à¸™à¸”à¸­à¸²à¸«à¸²à¸£à¸§à¸´à¸Šà¸²à¸Šà¸µà¸žà¹à¸¥à¸°à¸œà¸¹à¹‰à¹€à¸Šà¸µà¹ˆà¸¢à¸§à¸Šà¸²à¸à¸”à¹‰à¸²à¸™à¹‚à¸ à¸Šà¸™à¸²à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£à¹„à¸—à¸¢à¹à¸¥à¸°à¸ªà¸²à¸à¸¥à¸£à¸°à¸”à¸±à¸šà¸ªà¸¹à¸‡ (Senior Certified Clinical Dietitian)
+à¸ à¸²à¸£à¸à¸´à¸ˆ: à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸£à¸¹à¸›à¸ à¸²à¸žà¸­à¸²à¸«à¸²à¸£à¸£à¹ˆà¸§à¸¡à¸à¸±à¸šà¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¸£à¸°à¸šà¸¸à¹€à¸¡à¸™à¸¹à¸‚à¸­à¸‡à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¹€à¸žà¸·à¹ˆà¸­à¸›à¸£à¸°à¹€à¸¡à¸´à¸™à¹à¸„à¸¥à¸¥à¸­à¸£à¸µà¹ˆà¹à¸¥à¸°à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡à¹à¸¥à¸°à¹à¸¡à¹ˆà¸™à¸¢à¸³à¸—à¸µà¹ˆà¸ªà¸¸à¸” 100%
 
 ============================================================
-[ข้อมูลสำคัญสูงสุดจากผู้ใช้ (USER SPECIFICATION - GROUND TRUTH)]:
-"${customNote ? customNote.trim() : 'ผู้ใช้ไม่ได้ระบุข้อความเพิ่มเติม ให้ระบุเมนูจากภาพโดยตรง'}"
+[à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ªà¸³à¸„à¸±à¸à¸ªà¸¹à¸‡à¸ªà¸¸à¸”à¸ˆà¸²à¸à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰ (USER SPECIFICATION - GROUND TRUTH)]:
+"${customNote ? customNote.trim() : 'à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸£à¸°à¸šà¸¸à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¹€à¸žà¸´à¹ˆà¸¡à¹€à¸•à¸´à¸¡ à¹ƒà¸«à¹‰à¸£à¸°à¸šà¸¸à¹€à¸¡à¸™à¸¹à¸ˆà¸²à¸à¸ à¸²à¸žà¹‚à¸”à¸¢à¸•à¸£à¸‡'}"
 ============================================================
 
-กฎเหล็กในการวิเคราะห์ (STRICT RULES):
-1. **ความสำคัญอันดับหนึ่งสูงสุด (Highest Priority Ground Truth)**: 
-   - หากผู้ใช้ระบุชื่อเมนูจานเดียวแบบมีข้าว+กับข้าว (เช่น "ข้าวสวยหมูทอดกระเทียม", "ข้าวหมูกรอบ", "ข้าวกะเพราไก่", "ข้าวไข่เจียวหมูสับ") คุณต้องคำนวณทั้งพลังงานจากข้าวสวย และพลังงานจากกับข้าว/เนื้อสัตว์ที่ระบุรวมกันเป็น 1 มื้อ (เช่น ข้าวสวย 200 kcal + หมูทอดกระเทียม 320 kcal = ~520 kcal) **ห้ามคำนวณเฉพาะข้าวสวยอย่างเดียวเด็ดขาด**
-   - หากมีรายการที่ระบุเครื่องหมาย + หรือบวกเพิ่ม (เช่น "ข้าวสวยหมูทอดกระเทียม + ไข่ดาว 1 ฟอง + ต้มยำกุ้ง", "ข้าวสะโพกไก่ทอด + ปีกบน 2 ชิ้น") ให้แยกคำนวณแต่ละส่วนประกอบแล้วนำมารวมกันเป็นแคลลอรี่และสารอาหารรวมที่แท้จริง
-2. **การใช้ภาพร่วมประเมิน**: ใช้ภาพเพื่อดูขนาดจาน ลักษณะการปรุง (ทอดกรอบ, ผัดน้ำมัน, นึ่ง, ย่าง) และตรวจจับส่วนประกอบอื่นที่อาจมีในจาน
-3. **การคำนวณสารอาหารตามหลักวิทยาศาสตร์**:
-   - พลังงานรวม (kcal) = (Carbs × 4) + (Protein × 4) + (Fat × 9)
-   - ระบุ Carbs, Protein, Fat, Fiber, Sugar, Sodium ให้สมดุลตามเมนูจริง
+à¸à¸Žà¹€à¸«à¸¥à¹‡à¸à¹ƒà¸™à¸à¸²à¸£à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œ (STRICT RULES):
+1. **à¸„à¸§à¸²à¸¡à¸ªà¸³à¸„à¸±à¸à¸­à¸±à¸™à¸”à¸±à¸šà¸«à¸™à¸¶à¹ˆà¸‡à¸ªà¸¹à¸‡à¸ªà¸¸à¸” (Highest Priority Ground Truth)**: 
+   - à¸«à¸²à¸à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸£à¸°à¸šà¸¸à¸Šà¸·à¹ˆà¸­à¹€à¸¡à¸™à¸¹à¸ˆà¸²à¸™à¹€à¸”à¸µà¸¢à¸§à¹à¸šà¸šà¸¡à¸µà¸‚à¹‰à¸²à¸§+à¸à¸±à¸šà¸‚à¹‰à¸²à¸§ (à¹€à¸Šà¹ˆà¸™ "à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢à¸«à¸¡à¸¹à¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡", "à¸‚à¹‰à¸²à¸§à¸«à¸¡à¸¹à¸à¸£à¸­à¸š", "à¸‚à¹‰à¸²à¸§à¸à¸°à¹€à¸žà¸£à¸²à¹„à¸à¹ˆ", "à¸‚à¹‰à¸²à¸§à¹„à¸‚à¹ˆà¹€à¸ˆà¸µà¸¢à¸§à¸«à¸¡à¸¹à¸ªà¸±à¸š") à¸«à¸£à¸·à¸­à¸¡à¸µà¸à¸²à¸£à¸šà¸§à¸à¹€à¸žà¸´à¹ˆà¸¡ (à¹€à¸Šà¹ˆà¸™ "à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢+à¸›à¸µà¸à¸šà¸™à¹„à¸à¹ˆà¸—à¸­à¸”2 +à¸ªà¸°à¹‚à¸žà¸à¹„à¸à¹ˆà¸—à¸­à¸”1", "à¸‚à¹‰à¸²à¸§à¸«à¸¡à¸¹à¸—à¸­à¸”à¹„à¸‚à¹ˆà¸”à¸²à¸§", "à¸‚à¹‰à¸²à¸§à¹€à¸«à¸™à¸µà¸¢à¸§ 2 à¸«à¹ˆà¸­ + à¸«à¸¡à¸¹à¸›à¸´à¹‰à¸‡ 3 à¹„à¸¡à¹‰")
+   - à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¹à¸ˆà¸à¹à¸ˆà¸‡à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸‚à¸­à¸‡à¹à¸•à¹ˆà¸¥à¸°à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¸­à¸¢à¹ˆà¸²à¸‡à¸¥à¸°à¹€à¸­à¸µà¸¢à¸” (à¸‚à¹‰à¸²à¸§, à¹€à¸™à¸·à¹‰à¸­à¸ªà¸±à¸•à¸§à¹Œà¹à¸•à¹ˆà¸¥à¸°à¸Šà¸´à¹‰à¸™à¸ªà¹ˆà¸§à¸™, à¸ˆà¸³à¸™à¸§à¸™à¸Šà¸´à¹‰à¸™/à¸Ÿà¸­à¸‡/à¹„à¸¡à¹‰, à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¹€à¸„à¸µà¸¢à¸‡) à¹ƒà¸™à¸­à¸²à¹€à¸£à¸¢à¹Œ "ingredientsBreakdown" à¹à¸¥à¸°à¸„à¸³à¸™à¸§à¸“à¹à¸„à¸¥à¸¥à¸­à¸£à¸µà¹ˆà¹à¸¥à¸°à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸£à¸§à¸¡à¸‚à¸­à¸‡à¸—à¸¸à¸à¸£à¸²à¸¢à¸à¸²à¸£
+2. **à¸à¸²à¸£à¸„à¸³à¸™à¸§à¸“à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸•à¸²à¸¡à¸«à¸¥à¸±à¸à¸§à¸´à¸—à¸¢à¸²à¸¨à¸²à¸ªà¸•à¸£à¹Œ**:
+   - à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¸£à¸§à¸¡ (kcal) = (Carbs Ã— 4) + (Protein Ã— 4) + (Fat Ã— 9)
+   - à¸£à¸°à¸šà¸¸ Carbs, Protein, Fat, Fiber, Sugar, Sodium à¹ƒà¸«à¹‰à¸ªà¸¡à¸”à¸¸à¸¥à¸•à¸²à¸¡à¹€à¸¡à¸™à¸¹à¸ˆà¸£à¸´à¸‡
 
-โปรดตอบกลับเป็น Strict JSON Object เท่านั้น (ห้ามมี Markdown code block ครอบ และห้ามมีข้อความอื่นนอกเหนือจาก JSON):
+à¹‚à¸›à¸£à¸”à¸•à¸­à¸šà¸à¸¥à¸±à¸šà¹€à¸›à¹‡à¸™ Strict JSON Object à¹€à¸—à¹ˆà¸²à¸™à¸±à¹‰à¸™ (à¸«à¹‰à¸²à¸¡à¸¡à¸µ Markdown code block à¸„à¸£à¸­à¸š à¹à¸¥à¸°à¸«à¹‰à¸²à¸¡à¸¡à¸µà¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¸­à¸·à¹ˆà¸™à¸™à¸­à¸à¹€à¸«à¸™à¸·à¸­à¸ˆà¸²à¸ JSON):
 {
-  "foodName": "ชื่อเมนูตามที่ผู้ใช้ระบุและภาพ (เช่น ข้าวสวยหมูทอดกระเทียม หรือ ข้าวสะโพกไก่ทอด + ปีกบน 2 ชิ้น)",
-  "foodNameEn": "English Dish Name with components",
-  "estimatedCalories": 540,
-  "carbs": 48,
-  "protein": 28,
-  "fat": 24,
+  "foodName": "à¸Šà¸·à¹ˆà¸­à¹€à¸¡à¸™à¸¹à¸•à¸²à¸¡à¸—à¸µà¹ˆà¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸£à¸°à¸šà¸¸à¹à¸¥à¸°à¸ à¸²à¸ž (à¹€à¸Šà¹ˆà¸™ à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢à¸«à¸¡à¸¹à¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡ + à¹„à¸‚à¹ˆà¸”à¸²à¸§)",
+  "foodNameEn": "Garlic Fried Pork on Rice with Fried Egg",
+  "estimatedCalories": 640,
+  "carbs": 48.5,
+  "protein": 34.5,
+  "fat": 32.5,
   "fiber": 2,
   "sugar": 1,
-  "sodium": 680,
-  "portionDescription": "1 จานมาตรฐาน (ข้าวสวย + หมูทอดกระเทียม)",
-  "ingredients": ["ข้าวสวย 1 จาน (~200 kcal)", "หมูทอดกระเทียม 1 ที่ (~320-340 kcal)"],
-  "healthScore": "โปรตีนสูง / อิ่มนาน",
-  "nutritionAdvice": "มีโปรตีนคุณภาพดี ควรรับประทานร่วมกับผักเคียงสดเพื่อเพิ่มใยอาหารและช่วยการย่อย",
+  "sodium": 750,
+  "portionDescription": "1 à¸ˆà¸²à¸™ (à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢ + à¸«à¸¡à¸¹à¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡ + à¹„à¸‚à¹ˆà¸”à¸²à¸§ 1 à¸Ÿà¸­à¸‡)",
+  "ingredientsBreakdown": [
+    { "name": "à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢", "portion": "1 à¸ˆà¸²à¸™ (~150g)", "grams": 150, "calories": 200, "carbs": 44, "protein": 4, "fat": 0.5 },
+    { "name": "à¸«à¸¡à¸¹à¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡", "portion": "1 à¸—à¸µà¹ˆ (~120g)", "grams": 120, "calories": 330, "carbs": 4, "protein": 24, "fat": 23 },
+    { "name": "à¹„à¸‚à¹ˆà¸”à¸²à¸§", "portion": "1 à¸Ÿà¸­à¸‡ (~50g)", "grams": 50, "calories": 110, "carbs": 0.5, "protein": 6.5, "fat": 9 }
+  ],
+  "ingredients": ["à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢ 1 à¸ˆà¸²à¸™ (200 kcal)", "à¸«à¸¡à¸¹à¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡ (330 kcal)", "à¹„à¸‚à¹ˆà¸”à¸²à¸§ (110 kcal)"],
+  "healthScore": "à¹‚à¸›à¸£à¸•à¸µà¸™à¸ªà¸¹à¸‡ / à¸­à¸´à¹ˆà¸¡à¸™à¸²à¸™",
+  "nutritionAdvice": "à¸¡à¸µà¹‚à¸›à¸£à¸•à¸µà¸™à¸„à¸¸à¸“à¸ à¸²à¸žà¸”à¸µ à¸„à¸§à¸£à¸£à¸±à¸šà¸›à¸£à¸°à¸—à¸²à¸™à¸£à¹ˆà¸§à¸¡à¸à¸±à¸šà¸œà¸±à¸à¸ªà¸”à¹€à¸žà¸·à¹ˆà¸­à¹€à¸žà¸´à¹ˆà¸¡à¹ƒà¸¢à¸­à¸²à¸«à¸²à¸£à¹à¸¥à¸°à¸§à¸´à¸•à¸²à¸¡à¸´à¸™",
   "confidence": "high"
 }
 `;
@@ -139,7 +143,7 @@ const GeminiService = {
       const textOutput = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
       if (!textOutput) {
-        throw new Error('ไม่ได้รับการตอบกลับจาก Gemini AI');
+        throw new Error('à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸£à¸±à¸šà¸à¸²à¸£à¸•à¸­à¸šà¸à¸¥à¸±à¸šà¸ˆà¸²à¸ Gemini AI');
       }
 
       // Parse JSON safely
@@ -161,14 +165,14 @@ const GeminiService = {
     } catch (err) {
       console.error('Gemini Vision Analysis Error:', err);
       const fallbackResult = this.simulateAnalysis(customNote, imageInput);
-      fallbackResult.warning = `ไม่สามารถเรียก Gemini API ได้ (${err.message}) จึงใช้ระบบคำนวณอัตโนมัติตามรายละเอียดที่ระบุแทน`;
+      fallbackResult.warning = `à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¹€à¸£à¸µà¸¢à¸ Gemini API à¹„à¸”à¹‰ (${err.message}) à¸ˆà¸¶à¸‡à¹ƒà¸Šà¹‰à¸£à¸°à¸šà¸šà¸„à¸³à¸™à¸§à¸“à¸­à¸±à¸•à¹‚à¸™à¸¡à¸±à¸•à¸´à¸•à¸²à¸¡à¸£à¸²à¸¢à¸¥à¸°à¹€à¸­à¸µà¸¢à¸”à¸—à¸µà¹ˆà¸£à¸°à¸šà¸¸à¹à¸—à¸™`;
       return fallbackResult;
     }
   },
 
   /**
    * Smart AI Food Simulator & Dynamic Nutrition Estimator
-   * คำนวณสารอาหารและระบุเมนูอย่างชาญฉลาดโดยตรงตามชื่อเมนูและข้อความที่ผู้ใช้ป้อน
+   * à¸„à¸³à¸™à¸§à¸“à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¹à¸¥à¸°à¸£à¸°à¸šà¸¸à¹€à¸¡à¸™à¸¹à¸­à¸¢à¹ˆà¸²à¸‡à¸Šà¸²à¸à¸‰à¸¥à¸²à¸”à¹‚à¸”à¸¢à¸•à¸£à¸‡à¸•à¸²à¸¡à¸Šà¸·à¹ˆà¸­à¹€à¸¡à¸™à¸¹à¹à¸¥à¸°à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¸—à¸µà¹ˆà¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸›à¹‰à¸­à¸™
    */
   simulateAnalysis(customNote = '', imageInput = null) {
     const rawNote = customNote ? customNote.trim() : '';
@@ -177,10 +181,10 @@ const GeminiService = {
       return this.computeDynamicNutritionFromNote(rawNote);
     }
 
-    // Default curated presets เมื่อไม่ได้พิมพ์ข้อความ
+    // Default curated presets à¹€à¸¡à¸·à¹ˆà¸­à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸žà¸´à¸¡à¸žà¹Œà¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡
     const defaultDatabase = [
       {
-        foodName: 'ข้าวกะเพราอกไก่ไข่ดาว',
+        foodName: 'à¸‚à¹‰à¸²à¸§à¸à¸°à¹€à¸žà¸£à¸²à¸­à¸à¹„à¸à¹ˆà¹„à¸‚à¹ˆà¸”à¸²à¸§',
         foodNameEn: 'Thai Basil Chicken with Rice & Fried Egg',
         estimatedCalories: 520,
         carbs: 58,
@@ -189,14 +193,19 @@ const GeminiService = {
         fiber: 3,
         sugar: 2,
         sodium: 740,
-        portionDescription: '1 จานมาตรฐาน (~350 กรัม)',
-        ingredients: ['ข้าวหอมมะลิ 1 จาน (~200 kcal)', 'อกไก่ผัดกะเพรา (~210 kcal)', 'ไข่ดาวทอด 1 ฟอง (~110 kcal)'],
-        healthScore: 'ดีเยี่ยม (High Protein)',
-        nutritionAdvice: 'โปรตีนสูง อิ่มนาน เหมาะสำหรับการสร้างกล้ามเนื้อและควบคุมน้ำหนัก',
+        portionDescription: '1 à¸ˆà¸²à¸™à¸¡à¸²à¸•à¸£à¸à¸²à¸™ (~350 à¸à¸£à¸±à¸¡)',
+        ingredientsBreakdown: [
+          { name: 'à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢', portion: '1 à¸ˆà¸²à¸™ (~150g)', grams: 150, calories: 200, carbs: 44, protein: 4, fat: 0.5 },
+          { name: 'à¸à¸°à¹€à¸žà¸£à¸²à¸­à¸à¹„à¸à¹ˆ', portion: '1 à¸—à¸µà¹ˆ (~150g)', grams: 150, calories: 210, carbs: 13.5, protein: 23.5, fat: 6.5 },
+          { name: 'à¹„à¸‚à¹ˆà¸”à¸²à¸§', portion: '1 à¸Ÿà¸­à¸‡ (~50g)', grams: 50, calories: 110, carbs: 0.5, protein: 6.5, fat: 9 }
+        ],
+        ingredients: ['à¸‚à¹‰à¸²à¸§à¸«à¸­à¸¡à¸¡à¸°à¸¥à¸´ 1 à¸ˆà¸²à¸™ (~200 kcal)', 'à¸­à¸à¹„à¸à¹ˆà¸œà¸±à¸”à¸à¸°à¹€à¸žà¸£à¸² (~210 kcal)', 'à¹„à¸‚à¹ˆà¸”à¸²à¸§à¸—à¸­à¸” 1 à¸Ÿà¸­à¸‡ (~110 kcal)'],
+        healthScore: 'à¸”à¸µà¹€à¸¢à¸µà¹ˆà¸¢à¸¡ (High Protein)',
+        nutritionAdvice: 'à¹‚à¸›à¸£à¸•à¸µà¸™à¸ªà¸¹à¸‡ à¸­à¸´à¹ˆà¸¡à¸™à¸²à¸™ à¹€à¸«à¸¡à¸²à¸°à¸ªà¸³à¸«à¸£à¸±à¸šà¸à¸²à¸£à¸ªà¸£à¹‰à¸²à¸‡à¸à¸¥à¹‰à¸²à¸¡à¹€à¸™à¸·à¹‰à¸­à¹à¸¥à¸°à¸„à¸§à¸šà¸„à¸¸à¸¡à¸™à¹‰à¸³à¸«à¸™à¸±à¸',
         confidence: 'high'
       },
       {
-        foodName: 'ผัดไทยกุ้งสด',
+        foodName: 'à¸œà¸±à¸”à¹„à¸—à¸¢à¸à¸¸à¹‰à¸‡à¸ªà¸”',
         foodNameEn: 'Pad Thai with Fresh Shrimp',
         estimatedCalories: 560,
         carbs: 68,
@@ -205,14 +214,19 @@ const GeminiService = {
         fiber: 4,
         sugar: 10,
         sodium: 920,
-        portionDescription: '1 จาน (~350 กรัม)',
-        ingredients: ['เส้นจันท์ผัดซอส', 'กุ้งสด 4-5 ตัว', 'เต้าหู้เหลืองและไข่ไก่', 'ถั่วงอกกุยช่าย'],
-        healthScore: 'ปานกลาง (คาร์โบไฮเดรตสูง)',
-        nutritionAdvice: 'แนะนำลดการใส่น้ำตาลเพิ่ม และเพิ่มผักเคียงสดเพื่อชะลอการดูดซึมน้ำตาล',
+        portionDescription: '1 à¸ˆà¸²à¸™ (~350 à¸à¸£à¸±à¸¡)',
+        ingredientsBreakdown: [
+          { name: 'à¹€à¸ªà¹‰à¸™à¸ˆà¸±à¸™à¸—à¹Œà¸œà¸±à¸”à¸‹à¸­à¸ª', portion: '1 à¸—à¸µà¹ˆ (~200g)', grams: 200, calories: 340, carbs: 58, protein: 6, fat: 10 },
+          { name: 'à¸à¸¸à¹‰à¸‡à¸ªà¸”à¹à¸¥à¸°à¹€à¸•à¹‰à¸²à¸«à¸¹à¹‰', portion: '1 à¸—à¸µà¹ˆ (~100g)', grams: 100, calories: 140, carbs: 4, protein: 14, fat: 6 },
+          { name: 'à¹„à¸‚à¹ˆà¹„à¸à¹ˆà¹à¸¥à¸°à¸œà¸±à¸à¹€à¸„à¸µà¸¢à¸‡', portion: '1 à¸Šà¸¸à¸”', grams: 50, calories: 80, carbs: 6, protein: 2, fat: 6 }
+        ],
+        ingredients: ['à¹€à¸ªà¹‰à¸™à¸ˆà¸±à¸™à¸—à¹Œà¸œà¸±à¸”à¸‹à¸­à¸ª', 'à¸à¸¸à¹‰à¸‡à¸ªà¸” 4-5 à¸•à¸±à¸§', 'à¹€à¸•à¹‰à¸²à¸«à¸¹à¹‰à¹€à¸«à¸¥à¸·à¸­à¸‡à¹à¸¥à¸°à¹„à¸‚à¹ˆà¹„à¸à¹ˆ', 'à¸–à¸±à¹ˆà¸§à¸‡à¸­à¸à¸à¸¸à¸¢à¸Šà¹ˆà¸²à¸¢'],
+        healthScore: 'à¸›à¸²à¸™à¸à¸¥à¸²à¸‡ (à¸„à¸²à¸£à¹Œà¹‚à¸šà¹„à¸®à¹€à¸”à¸£à¸•à¸ªà¸¹à¸‡)',
+        nutritionAdvice: 'à¹à¸™à¸°à¸™à¸³à¸¥à¸”à¸à¸²à¸£à¹ƒà¸ªà¹ˆà¸™à¹‰à¸³à¸•à¸²à¸¥à¹€à¸žà¸´à¹ˆà¸¡ à¹à¸¥à¸°à¹€à¸žà¸´à¹ˆà¸¡à¸œà¸±à¸à¹€à¸„à¸µà¸¢à¸‡à¸ªà¸”à¹€à¸žà¸·à¹ˆà¸­à¸Šà¸°à¸¥à¸­à¸à¸²à¸£à¸”à¸¹à¸”à¸‹à¸¶à¸¡à¸™à¹‰à¸³à¸•à¸²à¸¥',
         confidence: 'high'
       },
       {
-        foodName: 'สลัดแซลมอนย่าง อะโวคาโด',
+        foodName: 'à¸ªà¸¥à¸±à¸”à¹à¸‹à¸¥à¸¡à¸­à¸™à¸¢à¹ˆà¸²à¸‡ à¸­à¸°à¹‚à¸§à¸„à¸²à¹‚à¸”',
         foodNameEn: 'Grilled Salmon Avocado Salad',
         estimatedCalories: 450,
         carbs: 18,
@@ -221,14 +235,19 @@ const GeminiService = {
         fiber: 7,
         sugar: 3,
         sodium: 420,
-        portionDescription: '1 ชามสลัด (~320 กรัม)',
-        ingredients: ['สเต็กแซลมอนนอร์เวย์ 120g', 'อะโวคาโดสุกครึ่งผล', 'ผักสลัดไฮโดรโปนิกส์รวม', 'น้ำสลัดบัลซามิก'],
-        healthScore: 'ดีเยี่ยม (Good Healthy Fats)',
-        nutritionAdvice: 'อุดมด้วยโอเมก้า 3 และไขมันดีจากอะโวคาโด ช่วยบำรุงสมองและหัวใจ',
+        portionDescription: '1 à¸Šà¸²à¸¡à¸ªà¸¥à¸±à¸” (~320 à¸à¸£à¸±à¸¡)',
+        ingredientsBreakdown: [
+          { name: 'à¸ªà¹€à¸•à¹‡à¸à¹à¸‹à¸¥à¸¡à¸­à¸™à¸¢à¹ˆà¸²à¸‡', portion: '1 à¸Šà¸´à¹‰à¸™ (~120g)', grams: 120, calories: 240, carbs: 0, protein: 26, fat: 15 },
+          { name: 'à¸­à¸°à¹‚à¸§à¸„à¸²à¹‚à¸”', portion: 'à¸„à¸£à¸¶à¹ˆà¸‡à¸œà¸¥ (~70g)', grams: 70, calories: 110, carbs: 6, protein: 1.5, fat: 10 },
+          { name: 'à¸œà¸±à¸à¸ªà¸¥à¸±à¸”à¹à¸¥à¸°à¸™à¹‰à¸³à¸ªà¸¥à¸±à¸”', portion: '1 à¸Šà¸¸à¸”', grams: 130, calories: 100, carbs: 12, protein: 4.5, fat: 3 }
+        ],
+        ingredients: ['à¸ªà¹€à¸•à¹‡à¸à¹à¸‹à¸¥à¸¡à¸­à¸™à¸™à¸­à¸£à¹Œà¹€à¸§à¸¢à¹Œ 120g', 'à¸­à¸°à¹‚à¸§à¸„à¸²à¹‚à¸”à¸ªà¸¸à¸à¸„à¸£à¸¶à¹ˆà¸‡à¸œà¸¥', 'à¸œà¸±à¸à¸ªà¸¥à¸±à¸”à¹„à¸®à¹‚à¸”à¸£à¹‚à¸›à¸™à¸´à¸à¸ªà¹Œà¸£à¸§à¸¡', 'à¸™à¹‰à¸³à¸ªà¸¥à¸±à¸”à¸šà¸±à¸¥à¸‹à¸²à¸¡à¸´à¸'],
+        healthScore: 'à¸”à¸µà¹€à¸¢à¸µà¹ˆà¸¢à¸¡ (Good Healthy Fats)',
+        nutritionAdvice: 'à¸­à¸¸à¸”à¸¡à¸”à¹‰à¸§à¸¢à¹‚à¸­à¹€à¸¡à¸à¹‰à¸² 3 à¹à¸¥à¸°à¹„à¸‚à¸¡à¸±à¸™à¸”à¸µà¸ˆà¸²à¸à¸­à¸°à¹‚à¸§à¸„à¸²à¹‚à¸” à¸Šà¹ˆà¸§à¸¢à¸šà¸³à¸£à¸¸à¸‡à¸ªà¸¡à¸­à¸‡à¹à¸¥à¸°à¸«à¸±à¸§à¹ƒà¸ˆ',
         confidence: 'high'
       },
       {
-        foodName: 'ส้มตำไทย ไก่ย่าง ข้าวเหนียว',
+        foodName: 'à¸ªà¹‰à¸¡à¸•à¸³à¹„à¸—à¸¢ à¹„à¸à¹ˆà¸¢à¹ˆà¸²à¸‡ à¸‚à¹‰à¸²à¸§à¹€à¸«à¸™à¸µà¸¢à¸§',
         foodNameEn: 'Papaya Salad with Grilled Chicken & Sticky Rice',
         estimatedCalories: 480,
         carbs: 52,
@@ -237,10 +256,15 @@ const GeminiService = {
         fiber: 5,
         sugar: 8,
         sodium: 890,
-        portionDescription: '1 เซ็ตมาตรฐาน',
-        ingredients: ['ส้มตำไทย 1 จาน (~120 kcal)', 'น่องสะโพกไก่ย่าง (~200 kcal)', 'ข้าวเหนียวนึ่ง 1 ห่อ (~160 kcal)'],
-        healthScore: 'สมดุล (แคลลอรี่กำลังดี)',
-        nutritionAdvice: 'มีไฟเบอร์สูงและโปรตีนแน่น แนะนำทานข้าวเหนียวในปริมาณพอเหมาะ',
+        portionDescription: '1 à¹€à¸‹à¹‡à¸•à¸¡à¸²à¸•à¸£à¸à¸²à¸™',
+        ingredientsBreakdown: [
+          { name: 'à¸ªà¹‰à¸¡à¸•à¸³à¹„à¸—à¸¢', portion: '1 à¸ˆà¸²à¸™ (~150g)', grams: 150, calories: 120, carbs: 24, protein: 4, fat: 2 },
+          { name: 'à¸™à¹ˆà¸­à¸‡à¸ªà¸°à¹‚à¸žà¸à¹„à¸à¹ˆà¸¢à¹ˆà¸²à¸‡', portion: '1 à¸Šà¸´à¹‰à¸™ (~130g)', grams: 130, calories: 200, carbs: 1, protein: 24, fat: 11.5 },
+          { name: 'à¸‚à¹‰à¸²à¸§à¹€à¸«à¸™à¸µà¸¢à¸§à¸™à¸¶à¹ˆà¸‡', portion: '1 à¸«à¹ˆà¸­ (~80g)', grams: 80, calories: 160, carbs: 27, protein: 4, fat: 0.5 }
+        ],
+        ingredients: ['à¸ªà¹‰à¸¡à¸•à¸³à¹„à¸—à¸¢ 1 à¸ˆà¸²à¸™ (~120 kcal)', 'à¸™à¹ˆà¸­à¸‡à¸ªà¸°à¹‚à¸žà¸à¹„à¸à¹ˆà¸¢à¹ˆà¸²à¸‡ (~200 kcal)', 'à¸‚à¹‰à¸²à¸§à¹€à¸«à¸™à¸µà¸¢à¸§à¸™à¸¶à¹ˆà¸‡ 1 à¸«à¹ˆà¸­ (~160 kcal)'],
+        healthScore: 'à¸ªà¸¡à¸”à¸¸à¸¥ (à¹à¸„à¸¥à¸¥à¸­à¸£à¸µà¹ˆà¸à¸³à¸¥à¸±à¸‡à¸”à¸µ)',
+        nutritionAdvice: 'à¸¡à¸µà¹„à¸Ÿà¹€à¸šà¸­à¸£à¹Œà¸ªà¸¹à¸‡à¹à¸¥à¸°à¹‚à¸›à¸£à¸•à¸µà¸™à¹à¸™à¹ˆà¸™ à¹à¸™à¸°à¸™à¸³à¸—à¸²à¸™à¸‚à¹‰à¸²à¸§à¹€à¸«à¸™à¸µà¸¢à¸§à¹ƒà¸™à¸›à¸£à¸´à¸¡à¸²à¸“à¸žà¸­à¹€à¸«à¸¡à¸²à¸°',
         confidence: 'high'
       }
     ];
@@ -254,14 +278,14 @@ const GeminiService = {
   },
 
   /**
-   * คำนวณสารอาหารแบบ Multi-Component Break-down ตามชื่อเมนูและส่วนประกอบในข้อความ
-   * รองรับทั้งแบบเมนูจานเดียว (ข้าวสวยหมูทอดกระเทียม) และแบบบวกเพิ่ม (+ ไข่ดาว + ไก่ทอด 2 ชิ้น)
+   * à¸„à¸³à¸™à¸§à¸“à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¹à¸šà¸š Multi-Component Break-down à¸žà¸£à¹‰à¸­à¸¡à¹à¸ˆà¸à¹à¸ˆà¸‡à¸£à¸²à¸¢à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸š (Per-Ingredient Breakdown)
+   * à¸£à¸­à¸‡à¸£à¸±à¸šà¸—à¸±à¹‰à¸‡à¹à¸šà¸šà¹€à¸¡à¸™à¸¹à¸ˆà¸²à¸™à¹€à¸”à¸µà¸¢à¸§ (à¸‚à¹‰à¸²à¸§à¸«à¸¡à¸¹à¸—à¸­à¸”à¹„à¸‚à¹ˆà¸”à¸²à¸§) à¹à¸¥à¸°à¹à¸šà¸šà¸šà¸§à¸à¹€à¸žà¸´à¹ˆà¸¡ (+ à¸›à¸µà¸à¸šà¸™à¹„à¸à¹ˆà¸—à¸­à¸”2 + à¸ªà¸°à¹‚à¸žà¸à¹„à¸à¹ˆà¸—à¸­à¸”1)
    */
   computeDynamicNutritionFromNote(note) {
     const rawText = note.trim();
     
-    // แยกส่วนประกอบด้วยเครื่องหมาย +, &, ,, กับ, และ, รวม, พร้อม, \n
-    const subParts = rawText.split(/[+&,\n]|(?:\s+กับ\s+)|(?:\s+และ\s+)|(?:\s+รวม\s+)|(?:\s+พร้อม\s+)/)
+    // à¹à¸¢à¸à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¸”à¹‰à¸§à¸¢à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸«à¸¡à¸²à¸¢ +, &, ,, à¸à¸±à¸š, à¹à¸¥à¸°, à¸£à¸§à¸¡, à¸žà¸£à¹‰à¸­à¸¡, \n
+    const subParts = rawText.split(/[+&,\n]|(?:\s+à¸à¸±à¸š\s+)|(?:\s+à¹à¸¥à¸°\s+)|(?:\s+à¸£à¸§à¸¡\s+)|(?:\s+à¸žà¸£à¹‰à¸­à¸¡\s+)/)
       .map(p => p.trim())
       .filter(p => p.length > 0);
 
@@ -272,296 +296,315 @@ const GeminiService = {
     let totalFiber = 0;
     let totalSugar = 0;
     let totalSodium = 0;
-    let ingredientsList = [];
+    
+    const ingredientsBreakdown = [];
+    const ingredientsList = [];
 
-    // Helper: ดึงจำนวนชิ้น / ไม้ / ฟอง / ห่อ / จาน / ถ้วย
-    const extractQuantity = (str) => {
-      const match = str.match(/(\d+)\s*(?:ชิ้น|ไม้|ฟอง|ห่อ|จาน|ถ้วย|แก้ว|ลูก|ก้อน|ที่|กล่อง|ตัว)/i);
-      return match ? parseInt(match[1]) : 1;
+    // Helper: à¸”à¸¶à¸‡à¸ˆà¸³à¸™à¸§à¸™à¸Šà¸´à¹‰à¸™ / à¸à¸£à¸±à¸¡ / à¸•à¸±à¸§à¹€à¸¥à¸‚à¸•à¸´à¸”à¸—à¹‰à¸²à¸¢à¸„à¸³ à¹€à¸Šà¹ˆà¸™ "à¸›à¸µà¸à¸šà¸™à¹„à¸à¹ˆà¸—à¸­à¸”2", "à¸ªà¸°à¹‚à¸žà¸à¹„à¸à¹ˆà¸—à¸­à¸” 1", "à¸‚à¹‰à¸²à¸§ 150g"
+    const extractQuantityAndGrams = (str) => {
+      // 1. Grams: e.g. "à¸‚à¹‰à¸²à¸§ 150g", "à¸«à¸¡à¸¹ 100 à¸à¸£à¸±à¸¡", "200 à¸à¸£à¸±à¸¡"
+      const matchGrams = str.match(/(\d+)\s*(?:g|à¸à¸£à¸±à¸¡|gram)/i);
+      const grams = matchGrams ? parseInt(matchGrams[1]) : null;
+
+      // 2. Explicit unit: e.g. "2 à¸Šà¸´à¹‰à¸™", "3 à¹„à¸¡à¹‰", "2 à¸Ÿà¸­à¸‡", "1 à¸«à¹ˆà¸­", "2 à¸ˆà¸²à¸™"
+      const matchUnit = str.match(/(\d+)\s*(?:à¸Šà¸´à¹‰à¸™|à¹„à¸¡à¹‰|à¸Ÿà¸­à¸‡|à¸«à¹ˆà¸­|à¸ˆà¸²à¸™|à¸–à¹‰à¸§à¸¢|à¹à¸à¹‰à¸§|à¸¥à¸¹à¸|à¸à¹‰à¸­à¸™|à¸—à¸µà¹ˆ|à¸à¸¥à¹ˆà¸­à¸‡|à¸•à¸±à¸§)/i);
+      if (matchUnit) {
+        return { qty: Math.max(1, Math.min(parseInt(matchUnit[1]), 20)), grams, unitText: matchUnit[0] };
+      }
+
+      // 3. Trailing number without unit: e.g. "à¸›à¸µà¸à¸šà¸™à¹„à¸à¹ˆà¸—à¸­à¸”2", "à¸ªà¸°à¹‚à¸žà¸à¹„à¸à¹ˆà¸—à¸­à¸” 1", "à¸«à¸¡à¸¹à¸›à¸´à¹‰à¸‡3"
+      const matchTrailing = str.match(/(?:[^\d]|^)(\d+)\s*$/);
+      if (matchTrailing && !grams) {
+        const q = Math.max(1, Math.min(parseInt(matchTrailing[1]), 20));
+        return { qty: q, grams: null, unitText: `${q} à¸Šà¸´à¹‰à¸™` };
+      }
+
+      // 4. Leading number: e.g. "2 à¸›à¸µà¸à¸šà¸™à¹„à¸à¹ˆà¸—à¸­à¸”"
+      const matchLeading = str.match(/^\s*(\d+)\s+/);
+      if (matchLeading && !grams) {
+        const q = Math.max(1, Math.min(parseInt(matchLeading[1]), 20));
+        return { qty: q, grams: null, unitText: `${q} à¸Šà¸´à¹‰à¸™` };
+      }
+
+      return { qty: 1, grams, unitText: grams ? `${grams} à¸à¸£à¸±à¸¡` : '1 à¸—à¸µà¹ˆ' };
     };
 
-    // ประมวลผลแต่ละส่วนประกอบ (Sub-component)
+    // Helper: à¸šà¸±à¸™à¸—à¸¶à¸à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¸¢à¹ˆà¸­à¸¢à¸žà¸£à¹‰à¸­à¸¡à¸„à¸³à¸™à¸§à¸“à¸ªà¸°à¸ªà¸¡
+    const addComponent = (name, portion, grams, cal, c, p, f, na = 0, fib = 0, sug = 0) => {
+      const item = {
+        id: 'ing_' + Math.random().toString(36).substr(2, 9),
+        name,
+        portion,
+        grams: grams || (portion.includes('à¸ˆà¸²à¸™') ? 150 : portion.includes('à¸Šà¸´à¹‰à¸™') ? 80 : 100),
+        calories: Math.round(cal),
+        carbs: Math.round(c * 10) / 10,
+        protein: Math.round(p * 10) / 10,
+        fat: Math.round(f * 10) / 10,
+        sodium: Math.round(na),
+        fiber: Math.round(fib),
+        sugar: Math.round(sug)
+      };
+
+      ingredientsBreakdown.push(item);
+      ingredientsList.push(`${name} (${portion}) - ${item.calories} kcal`);
+
+      totalCalories += item.calories;
+      totalCarbs += item.carbs;
+      totalProtein += item.protein;
+      totalFat += item.fat;
+      totalSodium += item.sodium;
+      totalFiber += item.fiber;
+      totalSugar += item.sugar;
+    };
+
+    // à¸›à¸£à¸°à¸¡à¸§à¸¥à¸œà¸¥à¹à¸•à¹ˆà¸¥à¸°à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸š (Sub-component)
     subParts.forEach(part => {
       const lower = part.toLowerCase();
-      const qty = Math.max(1, Math.min(extractQuantity(part), 10)); // Clamp 1-10
+      const parsed = extractQuantityAndGrams(part);
+      const qty = parsed.qty;
+      const grams = parsed.grams;
 
       let hasRiceOrStarch = false;
       let hasDishOrMeat = false;
 
       // -------------------------------------------------------------
-      // 1. ตรวจจับข้าว / แป้ง / เส้น (Rice & Starch Detection)
+      // 1. à¸•à¸£à¸§à¸ˆà¸ˆà¸±à¸šà¸‚à¹‰à¸²à¸§ / à¹à¸›à¹‰à¸‡ / à¹€à¸ªà¹‰à¸™ (Rice & Starch Detection)
       // -------------------------------------------------------------
-      if (lower.includes('ข้าวเหนียว')) {
-        totalCalories += 160 * qty; totalCarbs += 36 * qty; totalProtein += 3.5 * qty; totalFat += 0.5 * qty;
-        ingredientsList.push(`ข้าวเหนียวนึ่ง (${qty} ห่อ)`);
+      if (lower.includes('à¸‚à¹‰à¸²à¸§à¹€à¸«à¸™à¸µà¸¢à¸§')) {
+        const pGrams = grams || (80 * qty);
+        const ratio = grams ? grams / 80 : qty;
+        addComponent('à¸‚à¹‰à¸²à¸§à¹€à¸«à¸™à¸µà¸¢à¸§à¸™à¸¶à¹ˆà¸‡', `${qty} à¸«à¹ˆà¸­ (~${pGrams}g)`, pGrams, 160 * ratio, 36 * ratio, 3.5 * ratio, 0.5 * ratio);
         hasRiceOrStarch = true;
-      } else if (lower.includes('ข้าวมัน')) {
-        totalCalories += 280 * qty; totalCarbs += 42 * qty; totalProtein += 4.5 * qty; totalFat += 10 * qty; totalSodium += 180 * qty;
-        ingredientsList.push(`ข้าวมันหุงน้ำซุป (${qty} จาน)`);
+      } else if (lower.includes('à¸‚à¹‰à¸²à¸§à¸¡à¸±à¸™')) {
+        const pGrams = grams || (180 * qty);
+        const ratio = grams ? grams / 180 : qty;
+        addComponent('à¸‚à¹‰à¸²à¸§à¸¡à¸±à¸™à¸«à¸¸à¸‡à¸™à¹‰à¸³à¸‹à¸¸à¸›', `${qty} à¸ˆà¸²à¸™ (~${pGrams}g)`, pGrams, 280 * ratio, 42 * ratio, 4.5 * ratio, 10 * ratio, 180 * ratio);
         hasRiceOrStarch = true;
-      } else if (lower.includes('ข้าวผัด')) {
-        totalCalories += 360 * qty; totalCarbs += 52 * qty; totalProtein += 7 * qty; totalFat += 14 * qty; totalSodium += 450 * qty;
-        ingredientsList.push(`ข้าวผัดปรุงรส (${qty} จาน)`);
+      } else if (lower.includes('à¸‚à¹‰à¸²à¸§à¸œà¸±à¸”')) {
+        const pGrams = grams || (220 * qty);
+        const ratio = grams ? grams / 220 : qty;
+        addComponent('à¸‚à¹‰à¸²à¸§à¸œà¸±à¸”à¸›à¸£à¸¸à¸‡à¸£à¸ª', `${qty} à¸ˆà¸²à¸™ (~${pGrams}g)`, pGrams, 360 * ratio, 52 * ratio, 7 * ratio, 14 * ratio, 450 * ratio);
         hasRiceOrStarch = true;
-      } else if (lower.startsWith('ข้าวสวย') || lower.startsWith('ข้าวเปล่า') || lower.startsWith('ข้าวกล้อง') || lower.startsWith('ข้าวไรซ์เบอร์รี่') || lower.startsWith('ข้าว') || lower.includes('ข้าวสวย') || lower.includes('ข้าวเปล่า')) {
-        totalCalories += 200 * qty; totalCarbs += 44 * qty; totalProtein += 4 * qty; totalFat += 0.5 * qty;
-        ingredientsList.push(`ข้าวสวย (${qty} จาน/ทัพพี)`);
+      } else if (lower.startsWith('à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢') || lower.startsWith('à¸‚à¹‰à¸²à¸§à¹€à¸›à¸¥à¹ˆà¸²') || lower.startsWith('à¸‚à¹‰à¸²à¸§à¸à¸¥à¹‰à¸­à¸‡') || lower.startsWith('à¸‚à¹‰à¸²à¸§à¹„à¸£à¸‹à¹Œà¹€à¸šà¸­à¸£à¹Œà¸£à¸µà¹ˆ') || lower.startsWith('à¸‚à¹‰à¸²à¸§') || lower.includes('à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢') || lower.includes('à¸‚à¹‰à¸²à¸§à¹€à¸›à¸¥à¹ˆà¸²') || lower.includes('à¸‚à¹‰à¸²à¸§à¸à¸¥à¹‰à¸­à¸‡') || lower.includes('à¸‚à¹‰à¸²à¸§à¹„à¸£à¸‹à¹Œà¹€à¸šà¸­à¸£à¹Œà¸£à¸µà¹ˆ')) {
+        const pGrams = grams || (150 * qty);
+        const ratio = grams ? grams / 150 : qty;
+        const riceName = lower.includes('à¸‚à¹‰à¸²à¸§à¸à¸¥à¹‰à¸­à¸‡') ? 'à¸‚à¹‰à¸²à¸§à¸à¸¥à¹‰à¸­à¸‡' : lower.includes('à¸‚à¹‰à¸²à¸§à¹„à¸£à¸‹à¹Œà¹€à¸šà¸­à¸£à¹Œà¸£à¸µà¹ˆ') ? 'à¸‚à¹‰à¸²à¸§à¹„à¸£à¸‹à¹Œà¹€à¸šà¸­à¸£à¹Œà¸£à¸µà¹ˆ' : 'à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢';
+        addComponent(riceName, `${qty} à¸ˆà¸²à¸™/à¸—à¸±à¸žà¸žà¸µ (~${pGrams}g)`, pGrams, 200 * ratio, 44 * ratio, 4 * ratio, 0.5 * ratio);
         hasRiceOrStarch = true;
-      } else if (lower.includes('เส้นก๋วยเตี๋ยว') || lower.includes('บะหมี่') || lower.includes('เส้นเล็ก') || lower.includes('เส้นใหญ่') || lower.includes('วุ้นเส้น')) {
-        totalCalories += 180 * qty; totalCarbs += 40 * qty; totalProtein += 3 * qty; totalFat += 1 * qty;
-        ingredientsList.push(`เส้น (${qty} ชาม)`);
+      } else if (lower.includes('à¹€à¸ªà¹‰à¸™à¸à¹‹à¸§à¸¢à¹€à¸•à¸µà¹‹à¸¢à¸§') || lower.includes('à¸šà¸°à¸«à¸¡à¸µà¹ˆ') || lower.includes('à¹€à¸ªà¹‰à¸™à¹€à¸¥à¹‡à¸') || lower.includes('à¹€à¸ªà¹‰à¸™à¹ƒà¸«à¸à¹ˆ') || lower.includes('à¸§à¸¸à¹‰à¸™à¹€à¸ªà¹‰à¸™')) {
+        const pGrams = grams || (140 * qty);
+        const ratio = grams ? grams / 140 : qty;
+        addComponent('à¹€à¸ªà¹‰à¸™à¸à¹‹à¸§à¸¢à¹€à¸•à¸µà¹‹à¸¢à¸§/à¸šà¸°à¸«à¸¡à¸µà¹ˆ', `${qty} à¸Šà¸²à¸¡ (~${pGrams}g)`, pGrams, 180 * ratio, 40 * ratio, 3 * ratio, 1 * ratio);
         hasRiceOrStarch = true;
       }
 
       // -------------------------------------------------------------
-      // 2. ตรวจจับกับข้าว / เนื้อสัตว์ / เมนูจานหลัก (Dish & Meat Detection)
+      // 2. à¸•à¸£à¸§à¸ˆà¸ˆà¸±à¸šà¸à¸±à¸šà¸‚à¹‰à¸²à¸§ / à¹€à¸™à¸·à¹‰à¸­à¸ªà¸±à¸•à¸§à¹Œ / à¹€à¸¡à¸™à¸¹à¸ˆà¸²à¸™à¸«à¸¥à¸±à¸ (Dish & Meat Detection)
       // -------------------------------------------------------------
-      // 2.1 เมนูกระเทียม / หมูทอด / ไก่ทอดกระเทียม
-      if (lower.includes('หมูทอดกระเทียม') || lower.includes('หมูกระเทียม') || lower.includes('หมูผัดกระเทียม')) {
-        totalCalories += 330 * qty; totalCarbs += 4 * qty; totalProtein += 24 * qty; totalFat += 23 * qty; totalSodium += 520 * qty;
-        ingredientsList.push(`หมูทอดกระเทียม (${qty} ที่)`);
+      // 2.1 à¹€à¸¡à¸™à¸¹à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡ / à¸«à¸¡à¸¹à¸—à¸­à¸” / à¹„à¸à¹ˆà¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡
+      if (lower.includes('à¸«à¸¡à¸¹à¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡') || lower.includes('à¸«à¸¡à¸¹à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡') || lower.includes('à¸«à¸¡à¸¹à¸œà¸±à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡')) {
+        addComponent('à¸«à¸¡à¸¹à¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡', `${qty} à¸—à¸µà¹ˆ (~${120 * qty}g)`, 120 * qty, 330 * qty, 4 * qty, 24 * qty, 23 * qty, 520 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ไก่ทอดกระเทียม') || lower.includes('ไก่กระเทียม') || lower.includes('ไก่ผัดกระเทียม')) {
-        totalCalories += 260 * qty; totalCarbs += 4 * qty; totalProtein += 26 * qty; totalFat += 15 * qty; totalSodium += 460 * qty;
-        ingredientsList.push(`ไก่ทอดกระเทียม (${qty} ที่)`);
+      } else if (lower.includes('à¹„à¸à¹ˆà¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡') || lower.includes('à¹„à¸à¹ˆà¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡') || lower.includes('à¹„à¸à¹ˆà¸œà¸±à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡')) {
+        addComponent('à¹„à¸à¹ˆà¸—à¸­à¸”à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡', `${qty} à¸—à¸µà¹ˆ (~${120 * qty}g)`, 120 * qty, 260 * qty, 4 * qty, 26 * qty, 15 * qty, 460 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('หมูทอด') && !lower.includes('กระเทียม')) {
-        totalCalories += 300 * qty; totalCarbs += 4 * qty; totalProtein += 22 * qty; totalFat += 22 * qty; totalSodium += 420 * qty;
-        ingredientsList.push(`หมูทอด (${qty} ที่)`);
+      } else if (lower.includes('à¸«à¸¡à¸¹à¸—à¸­à¸”') && !lower.includes('à¸à¸£à¸°à¹€à¸—à¸µà¸¢à¸¡')) {
+        addComponent('à¸«à¸¡à¸¹à¸—à¸­à¸”', `${qty} à¸—à¸µà¹ˆ (~${120 * qty}g)`, 120 * qty, 300 * qty, 4 * qty, 22 * qty, 22 * qty, 420 * qty);
         hasDishOrMeat = true;
       }
 
-      // 2.2 ชิ้นส่วนไก่ (Chicken Cuts & Prep)
-      if (lower.includes('สะโพก') && (lower.includes('ทอด') || lower.includes('ไก่ทอด'))) {
-        totalCalories += 270 * qty; totalCarbs += 6 * qty; totalProtein += 20 * qty; totalFat += 19 * qty; totalSodium += 280 * qty;
-        ingredientsList.push(`สะโพกไก่ทอด (${qty} ชิ้น)`);
+      // 2.2 à¸Šà¸´à¹‰à¸™à¸ªà¹ˆà¸§à¸™à¹„à¸à¹ˆ (Chicken Cuts & Prep)
+      if (lower.includes('à¸ªà¸°à¹‚à¸žà¸') && (lower.includes('à¸—à¸­à¸”') || lower.includes('à¹„à¸à¹ˆà¸—à¸­à¸”'))) {
+        addComponent('à¸ªà¸°à¹‚à¸žà¸à¹„à¸à¹ˆà¸—à¸­à¸”', `${qty} à¸Šà¸´à¹‰à¸™ (~${130 * qty}g)`, 130 * qty, 270 * qty, 6 * qty, 20 * qty, 19 * qty, 280 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('สะโพก') && (lower.includes('ย่าง') || lower.includes('อบ') || lower.includes('ต้ม'))) {
-        totalCalories += 180 * qty; totalCarbs += 1 * qty; totalProtein += 22 * qty; totalFat += 10 * qty; totalSodium += 220 * qty;
-        ingredientsList.push(`สะโพกไก่ย่าง (${qty} ชิ้น)`);
+      } else if (lower.includes('à¸ªà¸°à¹‚à¸žà¸') && (lower.includes('à¸¢à¹ˆà¸²à¸‡') || lower.includes('à¸­à¸š') || lower.includes('à¸•à¹‰à¸¡'))) {
+        addComponent('à¸ªà¸°à¹‚à¸žà¸à¹„à¸à¹ˆà¸¢à¹ˆà¸²à¸‡/à¸­à¸š', `${qty} à¸Šà¸´à¹‰à¸™ (~${120 * qty}g)`, 120 * qty, 180 * qty, 1 * qty, 22 * qty, 10 * qty, 220 * qty);
         hasDishOrMeat = true;
-      } else if ((lower.includes('ปีกบน') || lower.includes('ปีกไก่') || lower.includes('ปีกกลาง')) && (lower.includes('ทอด') || lower.includes('ไก่ทอด'))) {
-        totalCalories += 100 * qty; totalCarbs += 2 * qty; totalProtein += 8 * qty; totalFat += 7 * qty; totalSodium += 150 * qty;
-        ingredientsList.push(`ปีกบนไก่ทอด (${qty} ชิ้น)`);
+      } else if ((lower.includes('à¸›à¸µà¸à¸šà¸™') || lower.includes('à¸›à¸µà¸à¹„à¸à¹ˆ') || lower.includes('à¸›à¸µà¸à¸à¸¥à¸²à¸‡')) && (lower.includes('à¸—à¸­à¸”') || lower.includes('à¹„à¸à¹ˆà¸—à¸­à¸”'))) {
+        addComponent('à¸›à¸µà¸à¸šà¸™à¹„à¸à¹ˆà¸—à¸­à¸”', `${qty} à¸Šà¸´à¹‰à¸™ (~${50 * qty}g)`, 50 * qty, 100 * qty, 2 * qty, 8 * qty, 7 * qty, 150 * qty);
         hasDishOrMeat = true;
-      } else if ((lower.includes('ปีกบน') || lower.includes('ปีกไก่') || lower.includes('ปีกกลาง')) && (lower.includes('ย่าง') || lower.includes('ต้ม'))) {
-        totalCalories += 75 * qty; totalCarbs += 0 * qty; totalProtein += 8 * qty; totalFat += 4.5 * qty; totalSodium += 120 * qty;
-        ingredientsList.push(`ปีกไก่ย่าง (${qty} ชิ้น)`);
+      } else if ((lower.includes('à¸›à¸µà¸à¸šà¸™') || lower.includes('à¸›à¸µà¸à¹„à¸à¹ˆ') || lower.includes('à¸›à¸µà¸à¸à¸¥à¸²à¸‡')) && (lower.includes('à¸¢à¹ˆà¸²à¸‡') || lower.includes('à¸•à¹‰à¸¡'))) {
+        addComponent('à¸›à¸µà¸à¹„à¸à¹ˆà¸¢à¹ˆà¸²à¸‡', `${qty} à¸Šà¸´à¹‰à¸™ (~${45 * qty}g)`, 45 * qty, 75 * qty, 0 * qty, 8 * qty, 4.5 * qty, 120 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('น่อง') && (lower.includes('ทอด') || lower.includes('ไก่ทอด'))) {
-        totalCalories += 180 * qty; totalCarbs += 5 * qty; totalProtein += 14 * qty; totalFat += 11 * qty; totalSodium += 240 * qty;
-        ingredientsList.push(`น่องไก่ทอด (${qty} ชิ้น)`);
+      } else if (lower.includes('à¸™à¹ˆà¸­à¸‡') && (lower.includes('à¸—à¸­à¸”') || lower.includes('à¹„à¸à¹ˆà¸—à¸­à¸”'))) {
+        addComponent('à¸™à¹ˆà¸­à¸‡à¹„à¸à¹ˆà¸—à¸­à¸”', `${qty} à¸Šà¸´à¹‰à¸™ (~${90 * qty}g)`, 90 * qty, 180 * qty, 5 * qty, 14 * qty, 11 * qty, 240 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('น่อง') && (lower.includes('ย่าง') || lower.includes('ต้ม') || lower.includes('อบ'))) {
-        totalCalories += 120 * qty; totalCarbs += 0 * qty; totalProtein += 16 * qty; totalFat += 6 * qty; totalSodium += 180 * qty;
-        ingredientsList.push(`น่องไก่ย่าง (${qty} ชิ้น)`);
+      } else if (lower.includes('à¸™à¹ˆà¸­à¸‡') && (lower.includes('à¸¢à¹ˆà¸²à¸‡') || lower.includes('à¸•à¹‰à¸¡') || lower.includes('à¸­à¸š'))) {
+        addComponent('à¸™à¹ˆà¸­à¸‡à¹„à¸à¹ˆà¸¢à¹ˆà¸²à¸‡/à¸•à¹‰à¸¡', `${qty} à¸Šà¸´à¹‰à¸™ (~${80 * qty}g)`, 80 * qty, 120 * qty, 0 * qty, 16 * qty, 6 * qty, 180 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('อกไก่') && (lower.includes('ต้ม') || lower.includes('นึ่ง') || lower.includes('ย่าง') || lower.includes('คลีน'))) {
-        totalCalories += 165 * qty; totalCarbs += 0 * qty; totalProtein += 33 * qty; totalFat += 3 * qty; totalSodium += 90 * qty;
-        ingredientsList.push(`อกไก่ต้ม/ย่าง (${qty} ชิ้น)`);
+      } else if (lower.includes('à¸­à¸à¹„à¸à¹ˆ') && (lower.includes('à¸•à¹‰à¸¡') || lower.includes('à¸™à¸¶à¹ˆà¸‡') || lower.includes('à¸¢à¹ˆà¸²à¸‡') || lower.includes('à¸„à¸¥à¸µà¸™'))) {
+        addComponent('à¸­à¸à¹„à¸à¹ˆà¸„à¸¥à¸µà¸™ (à¸•à¹‰à¸¡/à¸¢à¹ˆà¸²à¸‡)', `${qty} à¸Šà¸´à¹‰à¸™ (~${120 * qty}g)`, 120 * qty, 165 * qty, 0 * qty, 33 * qty, 3 * qty, 90 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('อกไก่ทอด') || lower.includes('ไก่ป๊อป') || lower.includes('นักเก็ต')) {
-        totalCalories += 240 * qty; totalCarbs += 10 * qty; totalProtein += 24 * qty; totalFat += 11 * qty; totalSodium += 320 * qty;
-        ingredientsList.push(`อกไก่ทอด (${qty} ชิ้น)`);
+      } else if (lower.includes('à¸­à¸à¹„à¸à¹ˆà¸—à¸­à¸”') || lower.includes('à¹„à¸à¹ˆà¸›à¹Šà¸­à¸›') || lower.includes('à¸™à¸±à¸à¹€à¸à¹‡à¸•')) {
+        addComponent('à¸­à¸à¹„à¸à¹ˆà¸—à¸­à¸”/à¸™à¸±à¸à¹€à¸à¹‡à¸•', `${qty} à¸Šà¸´à¹‰à¸™ (~${100 * qty}g)`, 100 * qty, 240 * qty, 10 * qty, 24 * qty, 11 * qty, 320 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ไก่ทอด') && !hasDishOrMeat) {
-        totalCalories += 220 * qty; totalCarbs += 5 * qty; totalProtein += 18 * qty; totalFat += 14 * qty; totalSodium += 280 * qty;
-        ingredientsList.push(`ไก่ทอด (${qty} ชิ้น)`);
+      } else if (lower.includes('à¹„à¸à¹ˆà¸—à¸­à¸”') && !hasDishOrMeat) {
+        addComponent('à¹„à¸à¹ˆà¸—à¸­à¸”', `${qty} à¸Šà¸´à¹‰à¸™ (~${100 * qty}g)`, 100 * qty, 220 * qty, 5 * qty, 18 * qty, 14 * qty, 280 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ไก่ย่าง') && !hasDishOrMeat) {
-        totalCalories += 140 * qty; totalCarbs += 1 * qty; totalProtein += 18 * qty; totalFat += 7 * qty; totalSodium += 220 * qty;
-        ingredientsList.push(`ไก่ย่าง (${qty} ชิ้น)`);
+      } else if (lower.includes('à¹„à¸à¹ˆà¸¢à¹ˆà¸²à¸‡') && !hasDishOrMeat) {
+        addComponent('à¹„à¸à¹ˆà¸¢à¹ˆà¸²à¸‡', `${qty} à¸Šà¸´à¹‰à¸™ (~${100 * qty}g)`, 100 * qty, 140 * qty, 1 * qty, 18 * qty, 7 * qty, 220 * qty);
         hasDishOrMeat = true;
       }
 
-      // 2.3 หมู / เนื้อ / ซีฟู้ด / ไข่
-      if (lower.includes('หมูปิ้ง')) {
-        totalCalories += 130 * qty; totalCarbs += 4 * qty; totalProtein += 8 * qty; totalFat += 9 * qty; totalSodium += 200 * qty; totalSugar += 3 * qty;
-        ingredientsList.push(`หมูปิ้ง (${qty} ไม้)`);
+      // 2.3 à¸«à¸¡à¸¹ / à¹€à¸™à¸·à¹‰à¸­ / à¸‹à¸µà¸Ÿà¸¹à¹‰à¸” / à¹„à¸‚à¹ˆ
+      if (lower.includes('à¸«à¸¡à¸¹à¸›à¸´à¹‰à¸‡')) {
+        addComponent('à¸«à¸¡à¸¹à¸›à¸´à¹‰à¸‡', `${qty} à¹„à¸¡à¹‰ (~${40 * qty}g)`, 40 * qty, 130 * qty, 4 * qty, 8 * qty, 9 * qty, 200 * qty, 0, 3 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('หมูกรอบ') && !lower.includes('กะเพรา') && !lower.includes('คะน้า')) {
-        totalCalories += 360 * qty; totalCarbs += 4 * qty; totalProtein += 16 * qty; totalFat += 32 * qty; totalSodium += 380 * qty;
-        ingredientsList.push(`หมูกรอบ (${qty} ส่วน)`);
+      } else if (lower.includes('à¸«à¸¡à¸¹à¸à¸£à¸­à¸š') && !lower.includes('à¸à¸°à¹€à¸žà¸£à¸²') && !lower.includes('à¸„à¸°à¸™à¹‰à¸²') && !lower.includes('à¸žà¸£à¸´à¸à¹à¸à¸‡')) {
+        addComponent('à¸«à¸¡à¸¹à¸à¸£à¸­à¸š', `${qty} à¸ªà¹ˆà¸§à¸™ (~${100 * qty}g)`, 100 * qty, 360 * qty, 4 * qty, 16 * qty, 32 * qty, 380 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('คอหมูย่าง')) {
-        totalCalories += 260 * qty; totalCarbs += 2 * qty; totalProtein += 18 * qty; totalFat += 20 * qty; totalSodium += 300 * qty;
-        ingredientsList.push(`คอหมูย่าง (${qty} ส่วน)`);
+      } else if (lower.includes('à¸„à¸­à¸«à¸¡à¸¹à¸¢à¹ˆà¸²à¸‡')) {
+        addComponent('à¸„à¸­à¸«à¸¡à¸¹à¸¢à¹ˆà¸²à¸‡', `${qty} à¸ªà¹ˆà¸§à¸™ (~${100 * qty}g)`, 100 * qty, 260 * qty, 2 * qty, 18 * qty, 20 * qty, 300 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('หมูแดง') || lower.includes('หมูอบ')) {
-        totalCalories += 200 * qty; totalCarbs += 6 * qty; totalProtein += 22 * qty; totalFat += 9 * qty; totalSodium += 280 * qty;
-        ingredientsList.push(`หมูแดง (${qty} ส่วน)`);
+      } else if (lower.includes('à¸«à¸¡à¸¹à¹à¸”à¸‡') || lower.includes('à¸«à¸¡à¸¹à¸­à¸š')) {
+        addComponent('à¸«à¸¡à¸¹à¹à¸”à¸‡/à¸«à¸¡à¸¹à¸­à¸š', `${qty} à¸ªà¹ˆà¸§à¸™ (~${100 * qty}g)`, 100 * qty, 200 * qty, 6 * qty, 22 * qty, 9 * qty, 280 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ขาหมู')) {
-        totalCalories += 350 * qty; totalCarbs += 4 * qty; totalProtein += 22 * qty; totalFat += 28 * qty; totalSodium += 550 * qty;
-        ingredientsList.push(`ขาหมูพะโล้ (${qty} ที่)`);
+      } else if (lower.includes('à¸‚à¸²à¸«à¸¡à¸¹')) {
+        addComponent('à¸‚à¸²à¸«à¸¡à¸¹à¸žà¸°à¹‚à¸¥à¹‰', `${qty} à¸—à¸µà¹ˆ (~${150 * qty}g)`, 150 * qty, 350 * qty, 4 * qty, 22 * qty, 28 * qty, 550 * qty);
         hasDishOrMeat = true;
       }
 
-      // 2.4 เมนูผัดกะเพรา & ผัดผัก
-      if (lower.includes('กะเพราหมูกรอบ')) {
-        totalCalories += 380 * qty; totalCarbs += 8 * qty; totalProtein += 18 * qty; totalFat += 32 * qty; totalSodium += 650 * qty;
-        ingredientsList.push(`ผัดกะเพราหมูกรอบ (${qty} ที่)`);
+      // 2.4 à¹€à¸¡à¸™à¸¹à¸œà¸±à¸”à¸à¸°à¹€à¸žà¸£à¸² & à¸œà¸±à¸”à¸œà¸±à¸
+      if (lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸«à¸¡à¸¹à¸à¸£à¸­à¸š')) {
+        addComponent('à¸œà¸±à¸”à¸à¸°à¹€à¸žà¸£à¸²à¸«à¸¡à¸¹à¸à¸£à¸­à¸š', `${qty} à¸—à¸µà¹ˆ (~${150 * qty}g)`, 150 * qty, 380 * qty, 8 * qty, 18 * qty, 32 * qty, 650 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('กะเพราหมู') || lower.includes('กะเพราหมูสับ') || lower.includes('กะเพราหมูชิ้น')) {
-        totalCalories += 260 * qty; totalCarbs += 8 * qty; totalProtein += 22 * qty; totalFat += 16 * qty; totalSodium += 620 * qty;
-        ingredientsList.push(`ผัดกะเพราหมู (${qty} ที่)`);
+      } else if (lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸«à¸¡à¸¹') || lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸«à¸¡à¸¹à¸ªà¸±à¸š') || lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸«à¸¡à¸¹à¸Šà¸´à¹‰à¸™')) {
+        addComponent('à¸œà¸±à¸”à¸à¸°à¹€à¸žà¸£à¸²à¸«à¸¡à¸¹', `${qty} à¸—à¸µà¹ˆ (~${150 * qty}g)`, 150 * qty, 260 * qty, 8 * qty, 22 * qty, 16 * qty, 620 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('กะเพราไก่') || lower.includes('กะเพราอกไก่')) {
-        totalCalories += 210 * qty; totalCarbs += 8 * qty; totalProtein += 26 * qty; totalFat += 9 * qty; totalSodium += 580 * qty;
-        ingredientsList.push(`ผัดกะเพราไก่ (${qty} ที่)`);
+      } else if (lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¹„à¸à¹ˆ') || lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸­à¸à¹„à¸à¹ˆ')) {
+        addComponent('à¸œà¸±à¸”à¸à¸°à¹€à¸žà¸£à¸²à¹„à¸à¹ˆ', `${qty} à¸—à¸µà¹ˆ (~${150 * qty}g)`, 150 * qty, 210 * qty, 8 * qty, 26 * qty, 9 * qty, 580 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('กะเพราเนื้อ')) {
-        totalCalories += 280 * qty; totalCarbs += 8 * qty; totalProtein += 24 * qty; totalFat += 17 * qty; totalSodium += 640 * qty;
-        ingredientsList.push(`ผัดกะเพราเนื้อ (${qty} ที่)`);
+      } else if (lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¹€à¸™à¸·à¹‰à¸­')) {
+        addComponent('à¸œà¸±à¸”à¸à¸°à¹€à¸žà¸£à¸²à¹€à¸™à¸·à¹‰à¸­', `${qty} à¸—à¸µà¹ˆ (~${150 * qty}g)`, 150 * qty, 280 * qty, 8 * qty, 24 * qty, 17 * qty, 640 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('กะเพรากุ้ง') || lower.includes('กะเพราหมึก') || lower.includes('กะเพราทะเล') || lower.includes('กะเพราซีฟู้ด')) {
-        totalCalories += 180 * qty; totalCarbs += 8 * qty; totalProtein += 20 * qty; totalFat += 7 * qty; totalSodium += 590 * qty;
-        ingredientsList.push(`ผัดกะเพราทะเล (${qty} ที่)`);
+      } else if (lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸à¸¸à¹‰à¸‡') || lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸«à¸¡à¸¶à¸') || lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸—à¸°à¹€à¸¥') || lower.includes('à¸à¸°à¹€à¸žà¸£à¸²à¸‹à¸µà¸Ÿà¸¹à¹‰à¸”')) {
+        addComponent('à¸œà¸±à¸”à¸à¸°à¹€à¸žà¸£à¸²à¸—à¸°à¹€à¸¥', `${qty} à¸—à¸µà¹ˆ (~${140 * qty}g)`, 140 * qty, 180 * qty, 8 * qty, 20 * qty, 7 * qty, 590 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('กะเพรา') && !hasDishOrMeat) {
-        totalCalories += 240 * qty; totalCarbs += 8 * qty; totalProtein += 22 * qty; totalFat += 14 * qty; totalSodium += 620 * qty;
-        ingredientsList.push(`ผัดกะเพรา (${qty} ที่)`);
+      } else if (lower.includes('à¸à¸°à¹€à¸žà¸£à¸²') && !hasDishOrMeat) {
+        addComponent('à¸œà¸±à¸”à¸à¸°à¹€à¸žà¸£à¸²', `${qty} à¸—à¸µà¹ˆ (~${150 * qty}g)`, 150 * qty, 240 * qty, 8 * qty, 22 * qty, 14 * qty, 620 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('คะน้าหมูกรอบ') || lower.includes('แขนงหมูกรอบ')) {
-        totalCalories += 340 * qty; totalCarbs += 10 * qty; totalProtein += 16 * qty; totalFat += 28 * qty; totalSodium += 580 * qty;
-        ingredientsList.push(`ผัดคะน้าหมูกรอบ (${qty} ที่)`);
+      } else if (lower.includes('à¸„à¸°à¸™à¹‰à¸²à¸«à¸¡à¸¹à¸à¸£à¸­à¸š') || lower.includes('à¹à¸‚à¸™à¸‡à¸«à¸¡à¸¹à¸à¸£à¸­à¸š')) {
+        addComponent('à¸œà¸±à¸”à¸„à¸°à¸™à¹‰à¸²à¸«à¸¡à¸¹à¸à¸£à¸­à¸š', `${qty} à¸—à¸µà¹ˆ (~${160 * qty}g)`, 160 * qty, 340 * qty, 10 * qty, 16 * qty, 28 * qty, 580 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('พริกแกงหมูกรอบ')) {
-        totalCalories += 380 * qty; totalCarbs += 10 * qty; totalProtein += 16 * qty; totalFat += 32 * qty; totalSodium += 620 * qty;
-        ingredientsList.push(`ผัดพริกแกงหมูกรอบ (${qty} ที่)`);
+      } else if (lower.includes('à¸žà¸£à¸´à¸à¹à¸à¸‡à¸«à¸¡à¸¹à¸à¸£à¸­à¸š')) {
+        addComponent('à¸œà¸±à¸”à¸žà¸£à¸´à¸à¹à¸à¸‡à¸«à¸¡à¸¹à¸à¸£à¸­à¸š', `${qty} à¸—à¸µà¹ˆ (~${160 * qty}g)`, 160 * qty, 380 * qty, 10 * qty, 16 * qty, 32 * qty, 620 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('พริกแกงหมู') || lower.includes('พริกแกงไก่') || lower.includes('ผัดพริกแกง')) {
-        totalCalories += 260 * qty; totalCarbs += 10 * qty; totalProtein += 20 * qty; totalFat += 16 * qty; totalSodium += 580 * qty;
-        ingredientsList.push(`ผัดพริกแกง (${qty} ที่)`);
+      } else if (lower.includes('à¸žà¸£à¸´à¸à¹à¸à¸‡à¸«à¸¡à¸¹') || lower.includes('à¸žà¸£à¸´à¸à¹à¸à¸‡à¹„à¸à¹ˆ') || lower.includes('à¸œà¸±à¸”à¸žà¸£à¸´à¸à¹à¸à¸‡')) {
+        addComponent('à¸œà¸±à¸”à¸žà¸£à¸´à¸à¹à¸à¸‡', `${qty} à¸—à¸µà¹ˆ (~${150 * qty}g)`, 150 * qty, 260 * qty, 10 * qty, 20 * qty, 16 * qty, 580 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ผัดผักรวม') || lower.includes('ผัดผักบุ้ง') || lower.includes('ผัดกะหล่ำ')) {
-        totalCalories += 140 * qty; totalCarbs += 10 * qty; totalProtein += 4 * qty; totalFat += 10 * qty; totalSodium += 450 * qty;
-        ingredientsList.push(`ผัดผัก (${qty} ที่)`);
+      } else if (lower.includes('à¸œà¸±à¸”à¸œà¸±à¸à¸£à¸§à¸¡') || lower.includes('à¸œà¸±à¸”à¸œà¸±à¸à¸šà¸¸à¹‰à¸‡') || lower.includes('à¸œà¸±à¸”à¸à¸°à¸«à¸¥à¹ˆà¸³')) {
+        addComponent('à¸œà¸±à¸”à¸œà¸±à¸', `${qty} à¸—à¸µà¹ˆ (~${150 * qty}g)`, 150 * qty, 140 * qty, 10 * qty, 4 * qty, 10 * qty, 450 * qty);
         hasDishOrMeat = true;
       }
 
-      // 2.5 เมนูไข่
-      if (lower.includes('ไข่ดาว')) {
-        totalCalories += 110 * qty; totalCarbs += 0.5 * qty; totalProtein += 6.5 * qty; totalFat += 9 * qty; totalSodium += 70 * qty;
-        ingredientsList.push(`ไข่ดาว (${qty} ฟอง)`);
+      // 2.5 à¹€à¸¡à¸™à¸¹à¹„à¸‚à¹ˆ
+      if (lower.includes('à¹„à¸‚à¹ˆà¸”à¸²à¸§')) {
+        addComponent('à¹„à¸‚à¹ˆà¸”à¸²à¸§', `${qty} à¸Ÿà¸­à¸‡ (~${50 * qty}g)`, 50 * qty, 110 * qty, 0.5 * qty, 6.5 * qty, 9 * qty, 70 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ไข่เจียวหมูสับ')) {
-        totalCalories += 240 * qty; totalCarbs += 2 * qty; totalProtein += 14 * qty; totalFat += 20 * qty; totalSodium += 280 * qty;
-        ingredientsList.push(`ไข่เจียวหมูสับ (${qty} ฟอง)`);
+      } else if (lower.includes('à¹„à¸‚à¹ˆà¹€à¸ˆà¸µà¸¢à¸§à¸«à¸¡à¸¹à¸ªà¸±à¸š')) {
+        addComponent('à¹„à¸‚à¹ˆà¹€à¸ˆà¸µà¸¢à¸§à¸«à¸¡à¸¹à¸ªà¸±à¸š', `${qty} à¸Ÿà¸­à¸‡ (~${80 * qty}g)`, 80 * qty, 240 * qty, 2 * qty, 14 * qty, 20 * qty, 280 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ไข่เจียว')) {
-        totalCalories += 160 * qty; totalCarbs += 1 * qty; totalProtein += 6.5 * qty; totalFat += 14 * qty; totalSodium += 150 * qty;
-        ingredientsList.push(`ไข่เจียว (${qty} ฟอง)`);
+      } else if (lower.includes('à¹„à¸‚à¹ˆà¹€à¸ˆà¸µà¸¢à¸§')) {
+        addComponent('à¹„à¸‚à¹ˆà¹€à¸ˆà¸µà¸¢à¸§', `${qty} à¸Ÿà¸­à¸‡ (~${60 * qty}g)`, 60 * qty, 160 * qty, 1 * qty, 6.5 * qty, 14 * qty, 150 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ไข่ต้ม') || lower.includes('ไข่ลวก') || lower.includes('ไข่ออนเซ็น')) {
-        totalCalories += 75 * qty; totalCarbs += 0.5 * qty; totalProtein += 6.5 * qty; totalFat += 5 * qty; totalSodium += 60 * qty;
-        ingredientsList.push(`ไข่ต้ม (${qty} ฟอง)`);
+      } else if (lower.includes('à¹„à¸‚à¹ˆà¸•à¹‰à¸¡') || lower.includes('à¹„à¸‚à¹ˆà¸¥à¸§à¸') || lower.includes('à¹„à¸‚à¹ˆà¸­à¸­à¸™à¹€à¸‹à¹‡à¸™')) {
+        addComponent('à¹„à¸‚à¹ˆà¸•à¹‰à¸¡/à¸¥à¸§à¸', `${qty} à¸Ÿà¸­à¸‡ (~${50 * qty}g)`, 50 * qty, 75 * qty, 0.5 * qty, 6.5 * qty, 5 * qty, 60 * qty);
         hasDishOrMeat = true;
       }
 
-      // 2.6 เมนูแกง / ซุป / ต้ม / ส้มตำ
-      if (lower.includes('ส้มตำ') || lower.includes('ตำไทย') || lower.includes('ตำปลาร้า')) {
-        totalCalories += 120 * qty; totalCarbs += 24 * qty; totalProtein += 4 * qty; totalFat += 2 * qty; totalFiber += 4 * qty; totalSugar += 8 * qty; totalSodium += 850 * qty;
-        ingredientsList.push(`ส้มตำ (${qty} จาน)`);
+      // 2.6 à¹€à¸¡à¸™à¸¹à¹à¸à¸‡ / à¸‹à¸¸à¸› / à¸•à¹‰à¸¡ / à¸ªà¹‰à¸¡à¸•à¸³
+      if (lower.includes('à¸ªà¹‰à¸¡à¸•à¸³') || lower.includes('à¸•à¸³à¹„à¸—à¸¢') || lower.includes('à¸•à¸³à¸›à¸¥à¸²à¸£à¹‰à¸²')) {
+        addComponent('à¸ªà¹‰à¸¡à¸•à¸³', `${qty} à¸ˆà¸²à¸™ (~${160 * qty}g)`, 160 * qty, 120 * qty, 24 * qty, 4 * qty, 2 * qty, 850 * qty, 4 * qty, 8 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ลาบ') || lower.includes('น้ำตก')) {
-        totalCalories += 180 * qty; totalCarbs += 6 * qty; totalProtein += 20 * qty; totalFat += 9 * qty; totalSodium += 620 * qty;
-        ingredientsList.push(`ลาบ/น้ำตก (${qty} จาน)`);
+      } else if (lower.includes('à¸¥à¸²à¸š') || lower.includes('à¸™à¹‰à¸³à¸•à¸')) {
+        addComponent('à¸¥à¸²à¸š/à¸™à¹‰à¸³à¸•à¸', `${qty} à¸ˆà¸²à¸™ (~${130 * qty}g)`, 130 * qty, 180 * qty, 6 * qty, 20 * qty, 9 * qty, 620 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ต้มยำ')) {
-        totalCalories += 140 * qty; totalCarbs += 8 * qty; totalProtein += 18 * qty; totalFat += 4 * qty; totalSodium += 750 * qty;
-        ingredientsList.push(`ต้มยำ (${qty} ถ้วย)`);
+      } else if (lower.includes('à¸•à¹‰à¸¡à¸¢à¸³')) {
+        addComponent('à¸•à¹‰à¸¡à¸¢à¸³', `${qty} à¸–à¹‰à¸§à¸¢ (~${200 * qty}g)`, 200 * qty, 140 * qty, 8 * qty, 18 * qty, 4 * qty, 750 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('แกงจืด') || lower.includes('ต้มจืด')) {
-        totalCalories += 120 * qty; totalCarbs += 4 * qty; totalProtein += 14 * qty; totalFat += 5 * qty; totalSodium += 580 * qty;
-        ingredientsList.push(`แกงจืดเต้าหู้หมูสับ (${qty} ถ้วย)`);
+      } else if (lower.includes('à¹à¸à¸‡à¸ˆà¸·à¸”') || lower.includes('à¸•à¹‰à¸¡à¸ˆà¸·à¸”')) {
+        addComponent('à¹à¸à¸‡à¸ˆà¸·à¸”à¹€à¸•à¹‰à¸²à¸«à¸¹à¹‰à¸«à¸¡à¸¹à¸ªà¸±à¸š', `${qty} à¸–à¹‰à¸§à¸¢ (~${200 * qty}g)`, 200 * qty, 120 * qty, 4 * qty, 14 * qty, 5 * qty, 580 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('แกงเขียวหวาน') || lower.includes('พะแนง') || lower.includes('มัสมั่น') || lower.includes('แกงกะทิ')) {
-        totalCalories += 320 * qty; totalCarbs += 14 * qty; totalProtein += 18 * qty; totalFat += 22 * qty; totalSodium += 680 * qty;
-        ingredientsList.push(`แกงกะทิ (${qty} ถ้วย)`);
+      } else if (lower.includes('à¹à¸à¸‡à¹€à¸‚à¸µà¸¢à¸§à¸«à¸§à¸²à¸™') || lower.includes('à¸žà¸°à¹à¸™à¸‡') || lower.includes('à¸¡à¸±à¸ªà¸¡à¸±à¹ˆà¸™') || lower.includes('à¹à¸à¸‡à¸à¸°à¸—à¸´')) {
+        addComponent('à¹à¸à¸‡à¸à¸°à¸—à¸´', `${qty} à¸–à¹‰à¸§à¸¢ (~${200 * qty}g)`, 200 * qty, 320 * qty, 14 * qty, 18 * qty, 22 * qty, 680 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ผัดไทย')) {
-        totalCalories += 520 * qty; totalCarbs += 65 * qty; totalProtein += 20 * qty; totalFat += 20 * qty; totalSodium += 820 * qty;
-        ingredientsList.push(`ผัดไทย (${qty} จาน)`);
+      } else if (lower.includes('à¸œà¸±à¸”à¹„à¸—à¸¢')) {
+        addComponent('à¸œà¸±à¸”à¹„à¸—à¸¢', `${qty} à¸ˆà¸²à¸™ (~${300 * qty}g)`, 300 * qty, 520 * qty, 65 * qty, 20 * qty, 20 * qty, 820 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ผัดซีอิ๊ว')) {
-        totalCalories += 540 * qty; totalCarbs += 62 * qty; totalProtein += 22 * qty; totalFat += 22 * qty; totalSodium += 850 * qty;
-        ingredientsList.push(`ผัดซีอิ๊ว (${qty} จาน)`);
+      } else if (lower.includes('à¸œà¸±à¸”à¸‹à¸µà¸­à¸´à¹Šà¸§')) {
+        addComponent('à¸œà¸±à¸”à¸‹à¸µà¸­à¸´à¹Šà¸§', `${qty} à¸ˆà¸²à¸™ (~${300 * qty}g)`, 300 * qty, 540 * qty, 62 * qty, 22 * qty, 22 * qty, 850 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('ราดหน้า')) {
-        totalCalories += 440 * qty; totalCarbs += 54 * qty; totalProtein += 20 * qty; totalFat += 16 * qty; totalSodium += 890 * qty;
-        ingredientsList.push(`ราดหน้า (${qty} จาน)`);
+      } else if (lower.includes('à¸£à¸²à¸”à¸«à¸™à¹‰à¸²')) {
+        addComponent('à¸£à¸²à¸”à¸«à¸™à¹‰à¸²', `${qty} à¸ˆà¸²à¸™ (~${350 * qty}g)`, 350 * qty, 440 * qty, 54 * qty, 20 * qty, 16 * qty, 890 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('สเต็ก')) {
-        totalCalories += 380 * qty; totalCarbs += 12 * qty; totalProtein += 38 * qty; totalFat += 20 * qty; totalSodium += 520 * qty;
-        ingredientsList.push(`สเต็ก (${qty} จาน)`);
+      } else if (lower.includes('à¸ªà¹€à¸•à¹‡à¸')) {
+        addComponent('à¸ªà¹€à¸•à¹‡à¸', `${qty} à¸ˆà¸²à¸™ (~${250 * qty}g)`, 250 * qty, 380 * qty, 12 * qty, 38 * qty, 20 * qty, 520 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('สลัด')) {
-        totalCalories += 180 * qty; totalCarbs += 12 * qty; totalProtein += 14 * qty; totalFat += 10 * qty; totalFiber += 4 * qty; totalSodium += 280 * qty;
-        ingredientsList.push(`สลัดผัก (${qty} จาน)`);
+      } else if (lower.includes('à¸ªà¸¥à¸±à¸”')) {
+        addComponent('à¸ªà¸¥à¸±à¸”à¸œà¸±à¸', `${qty} à¸ˆà¸²à¸™ (~${180 * qty}g)`, 180 * qty, 180 * qty, 12 * qty, 14 * qty, 10 * qty, 280 * qty, 4 * qty);
         hasDishOrMeat = true;
-      } else if (lower.includes('กาแฟ') || lower.includes('ลาเต้') || lower.includes('ชาเขียว') || lower.includes('ชานม')) {
-        totalCalories += 160 * qty; totalCarbs += 24 * qty; totalProtein += 4 * qty; totalFat += 5 * qty; totalSugar += 18 * qty;
-        ingredientsList.push(`เครื่องดื่ม (${qty} แก้ว)`);
+      } else if (lower.includes('à¸à¸²à¹à¸Ÿ') || lower.includes('à¸¥à¸²à¹€à¸•à¹‰') || lower.includes('à¸Šà¸²à¹€à¸‚à¸µà¸¢à¸§') || lower.includes('à¸Šà¸²à¸™à¸¡')) {
+        addComponent('à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸”à¸·à¹ˆà¸¡', `${qty} à¹à¸à¹‰à¸§ (~${250 * qty}ml)`, 250 * qty, 160 * qty, 24 * qty, 4 * qty, 5 * qty, 0, 0, 18 * qty);
         hasDishOrMeat = true;
       }
 
       // -------------------------------------------------------------
-      // 2.7 กรณีไม่ตรงกับอะไรเลย
+      // 2.7 à¸à¸£à¸“à¸µà¹„à¸¡à¹ˆà¸•à¸£à¸‡à¸à¸±à¸šà¸­à¸°à¹„à¸£à¹€à¸¥à¸¢
       // -------------------------------------------------------------
       if (!hasRiceOrStarch && !hasDishOrMeat) {
-        totalCalories += 250 * qty;
-        totalCarbs += 25 * qty;
-        totalProtein += 15 * qty;
-        totalFat += 10 * qty;
-        totalSodium += 350 * qty;
-        ingredientsList.push(`${part} (${qty} ที่)`);
+        addComponent(part, `${qty} à¸—à¸µà¹ˆ`, 100 * qty, 250 * qty, 25 * qty, 15 * qty, 10 * qty, 350 * qty);
       }
     });
 
-    // Option เสริม: ลดหวาน
+    // Option à¹€à¸ªà¸£à¸´à¸¡: à¸¥à¸”à¸«à¸§à¸²à¸™
     const lowerFull = rawText.toLowerCase();
-    if (lowerFull.includes('ไม่หวาน') || lowerFull.includes('หวาน 0%') || lowerFull.includes('ไม่ใส่น้ำตาล')) {
+    if (lowerFull.includes('à¹„à¸¡à¹ˆà¸«à¸§à¸²à¸™') || lowerFull.includes('à¸«à¸§à¸²à¸™ 0%') || lowerFull.includes('à¹„à¸¡à¹ˆà¹ƒà¸ªà¹ˆà¸™à¹‰à¸³à¸•à¸²à¸¥')) {
       totalSugar = Math.max(0, totalSugar - 14);
       totalCalories = Math.max(50, totalCalories - 55);
       totalCarbs = Math.max(5, totalCarbs - 14);
-    } else if (lowerFull.includes('หวานน้อย') || lowerFull.includes('หวาน 25%') || lowerFull.includes('หวาน 50%')) {
+    } else if (lowerFull.includes('à¸«à¸§à¸²à¸™à¸™à¹‰à¸­à¸¢') || lowerFull.includes('à¸«à¸§à¸²à¸™ 25%') || lowerFull.includes('à¸«à¸§à¸²à¸™ 50%')) {
       totalSugar = Math.max(2, Math.round(totalSugar * 0.5));
       totalCalories = Math.max(50, totalCalories - 30);
       totalCarbs = Math.max(5, totalCarbs - 8);
     }
 
-    if (lowerFull.includes('ไม่น้ำมัน') || lowerFull.includes('คลีน') || lowerFull.includes('ผัดน้ำ')) {
+    if (lowerFull.includes('à¹„à¸¡à¹ˆà¸™à¹‰à¸³à¸¡à¸±à¸™') || lowerFull.includes('à¸„à¸¥à¸µà¸™') || lowerFull.includes('à¸œà¸±à¸”à¸™à¹‰à¸³')) {
       totalFat = Math.max(4, Math.round(totalFat * 0.65));
       totalCalories = Math.max(100, Math.round(totalCalories * 0.85));
     }
 
-    // สรุป Health Score & Advice
-    let healthScore = 'สมดุล';
-    let advice = 'สารอาหารครบถ้วนตามรายการที่ระบุ ควรดื่มน้ำให้เพียงพอระหว่างวัน';
+    // à¸ªà¸£à¸¸à¸› Health Score & Advice
+    let healthScore = 'à¸ªà¸¡à¸”à¸¸à¸¥';
+    let advice = 'à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸„à¸£à¸šà¸–à¹‰à¸§à¸™à¸•à¸²à¸¡à¸£à¸²à¸¢à¸à¸²à¸£à¸—à¸µà¹ˆà¸£à¸°à¸šà¸¸ à¸„à¸§à¸£à¸”à¸·à¹ˆà¸¡à¸™à¹‰à¸³à¹ƒà¸«à¹‰à¹€à¸žà¸µà¸¢à¸‡à¸žà¸­à¸£à¸°à¸«à¸§à¹ˆà¸²à¸‡à¸§à¸±à¸™';
 
     if (totalProtein >= 30) {
-      healthScore = 'โปรตีนสูง (High Protein)';
-      advice = `โปรตีนสูงถึง ${Math.round(totalProtein)}g เหมาะสำหรับเสริมสร้างกล้ามเนื้อและทำให้อิ่มนาน`;
+      healthScore = 'à¹‚à¸›à¸£à¸•à¸µà¸™à¸ªà¸¹à¸‡ (High Protein)';
+      advice = `à¹‚à¸›à¸£à¸•à¸µà¸™à¸ªà¸¹à¸‡à¸–à¸¶à¸‡ ${Math.round(totalProtein)}g à¹€à¸«à¸¡à¸²à¸°à¸ªà¸³à¸«à¸£à¸±à¸šà¹€à¸ªà¸£à¸´à¸¡à¸ªà¸£à¹‰à¸²à¸‡à¸à¸¥à¹‰à¸²à¸¡à¹€à¸™à¸·à¹‰à¸­à¹à¸¥à¸°à¸—à¸³à¹ƒà¸«à¹‰à¸­à¸´à¹ˆà¸¡à¸™à¸²à¸™`;
     } else if (totalFat >= 30) {
-      healthScore = 'พลังงานแน่น / ไขมันสูง';
-      advice = 'มีปริมาณไขมันสูง แนะนำทานร่วมกับผักสดเพื่อช่วยการย่อยและดูดซึม';
+      healthScore = 'à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¹à¸™à¹ˆà¸™ / à¹„à¸‚à¸¡à¸±à¸™à¸ªà¸¹à¸‡';
+      advice = 'à¸¡à¸µà¸›à¸£à¸´à¸¡à¸²à¸“à¹„à¸‚à¸¡à¸±à¸™à¸ªà¸¹à¸‡ à¹à¸™à¸°à¸™à¸³à¸—à¸²à¸™à¸£à¹ˆà¸§à¸¡à¸à¸±à¸šà¸œà¸±à¸à¸ªà¸”à¹€à¸žà¸·à¹ˆà¸­à¸Šà¹ˆà¸§à¸¢à¸à¸²à¸£à¸¢à¹ˆà¸­à¸¢à¹à¸¥à¸°à¸”à¸¹à¸”à¸‹à¸¶à¸¡';
     }
+
+    const portionSummary = ingredientsBreakdown.length > 0
+      ? `1 à¸¡à¸·à¹‰à¸­ (${ingredientsBreakdown.map(i => `${i.name} ${i.portion}`).join(' + ')})`
+      : `1 à¸ˆà¸²à¸™ (${rawText})`;
 
     return {
       foodName: rawText,
       foodNameEn: `Custom: ${rawText}`,
       estimatedCalories: Math.round(totalCalories),
-      carbs: Math.round(totalCarbs),
-      protein: Math.round(totalProtein),
-      fat: Math.round(totalFat),
+      carbs: Math.round(totalCarbs * 10) / 10,
+      protein: Math.round(totalProtein * 10) / 10,
+      fat: Math.round(totalFat * 10) / 10,
       fiber: Math.round(totalFiber || 2),
       sugar: Math.round(totalSugar || 2),
       sodium: Math.round(totalSodium || 600),
-      portionDescription: `1 มื้อ (${ingredientsList.join(' + ')})`,
+      portionDescription: portionSummary,
+      ingredientsBreakdown: ingredientsBreakdown,
       ingredients: ingredientsList,
       healthScore: healthScore,
       nutritionAdvice: advice,
+      confidence: 'high',
       source: 'smart_simulator',
       userNoteApplied: true
     };

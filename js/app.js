@@ -1,4 +1,4 @@
-/**
+﻿/**
  * NutriTrack AI - Main Application Controller
  * Manages State, UI Transitions, Event Listeners, and Data Binding
  */
@@ -84,14 +84,14 @@ const App = {
     // Demo Data Button
     document.getElementById('btn-seed-demo')?.addEventListener('click', () => {
       this.showConfirmDeleteModal(
-        'ยืนยันการโหลดข้อมูลตัวอย่าง (Demo)',
-        'คุณต้องการโหลดข้อมูลตัวอย่าง 30 วันเพื่อทดลองดูกราฟและสถิติหรือไม่? (ข้อมูลบันทึกปัจจุบันจะถูกแทนที่)',
+        'à¸¢à¸·à¸™à¸¢à¸±à¸™à¸à¸²à¸£à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡ (Demo)',
+        'à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡ 30 à¸§à¸±à¸™à¹€à¸žà¸·à¹ˆà¸­à¸—à¸”à¸¥à¸­à¸‡à¸”à¸¹à¸à¸£à¸²à¸Ÿà¹à¸¥à¸°à¸ªà¸–à¸´à¸•à¸´à¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ? (à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸šà¸±à¸™à¸—à¸¶à¸à¸›à¸±à¸ˆà¸ˆà¸¸à¸šà¸±à¸™à¸ˆà¸°à¸–à¸¹à¸à¹à¸—à¸™à¸—à¸µà¹ˆ)',
         () => {
           Storage.seedDemoData();
           this.state.selectedHistoryIds.clear();
           this.loadProfileToForm();
           this.refreshAll();
-          this.showToast('โหลดข้อมูลตัวอย่าง 30 วันเรียบร้อยแล้ว!', 'success');
+          this.showToast('à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡ 30 à¸§à¸±à¸™à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§!', 'success');
         }
       );
     });
@@ -139,13 +139,13 @@ const App = {
       if (count === 0) return;
 
       this.showConfirmDeleteModal(
-        `ยืนยันการลบ ${count} รายการที่เลือก`,
-        `คุณต้องการลบรายการอาหารที่เลือกทั้งหมด ${count} รายการใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้`,
+        `à¸¢à¸·à¸™à¸¢à¸±à¸™à¸à¸²à¸£à¸¥à¸š ${count} à¸£à¸²à¸¢à¸à¸²à¸£à¸—à¸µà¹ˆà¹€à¸¥à¸·à¸­à¸`,
+        `à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¹€à¸¥à¸·à¸­à¸à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” ${count} à¸£à¸²à¸¢à¸à¸²à¸£à¹ƒà¸Šà¹ˆà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ? à¸à¸²à¸£à¸à¸£à¸°à¸—à¸³à¸™à¸µà¹‰à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸šà¹„à¸”à¹‰`,
         () => {
           Storage.deleteMeals(Array.from(this.state.selectedHistoryIds));
           this.state.selectedHistoryIds.clear();
           this.refreshAll();
-          this.showToast(`ลบรายการอาหาร ${count} รายการเรียบร้อยแล้ว`, 'success');
+          this.showToast(`à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£ ${count} à¸£à¸²à¸¢à¸à¸²à¸£à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§`, 'success');
         }
       );
     });
@@ -260,34 +260,34 @@ const App = {
 
     if (budget.isOver) {
       const overAmount = Math.abs(budget.remaining);
-      remainingLabelEl.textContent = 'เกินเป้าหมายไป';
+      remainingLabelEl.textContent = 'à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¹„à¸›';
       remainingLabelEl.className = 'text-xs font-semibold text-rose-500';
       remainingValEl.textContent = `+${overAmount.toLocaleString()}`;
       remainingValEl.className = 'text-3xl font-extrabold tracking-tight text-rose-600';
       progressCircle.setAttribute('stroke', '#ef4444');
 
-      budgetStatusBadge.textContent = 'เกินเป้าหมาย';
+      budgetStatusBadge.textContent = 'à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢';
       budgetStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
 
       adviceBox.className = 'p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-rose-950 text-xs flex items-start space-x-2';
-      adviceText.textContent = `วันนี้คุณได้รับพลังงานเกินเป้าหมายไป ${overAmount} kcal ลองเพิ่มการขยับร่างกายหรือเดินเร็วเพื่อเผาผลาญส่วนเกิน`;
+      adviceText.textContent = `à¸§à¸±à¸™à¸™à¸µà¹‰à¸„à¸¸à¸“à¹„à¸”à¹‰à¸£à¸±à¸šà¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¹„à¸› ${overAmount} kcal à¸¥à¸­à¸‡à¹€à¸žà¸´à¹ˆà¸¡à¸à¸²à¸£à¸‚à¸¢à¸±à¸šà¸£à¹ˆà¸²à¸‡à¸à¸²à¸¢à¸«à¸£à¸·à¸­à¹€à¸”à¸´à¸™à¹€à¸£à¹‡à¸§à¹€à¸žà¸·à¹ˆà¸­à¹€à¸œà¸²à¸œà¸¥à¸²à¸à¸ªà¹ˆà¸§à¸™à¹€à¸à¸´à¸™`;
     } else {
-      remainingLabelEl.textContent = 'ทานได้อีก';
+      remainingLabelEl.textContent = 'à¸—à¸²à¸™à¹„à¸”à¹‰à¸­à¸µà¸';
       remainingLabelEl.className = 'text-xs font-medium text-slate-500';
       remainingValEl.textContent = budget.remaining.toLocaleString();
       remainingValEl.className = 'text-3xl font-extrabold tracking-tight text-slate-800';
       progressCircle.setAttribute('stroke', '#10b981');
 
-      budgetStatusBadge.textContent = budget.consumed === 0 ? 'ยังไม่มีข้อมูล' : 'ควบคุมได้ดี';
+      budgetStatusBadge.textContent = budget.consumed === 0 ? 'à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸‚à¹‰à¸­à¸¡à¸¹à¸¥' : 'à¸„à¸§à¸šà¸„à¸¸à¸¡à¹„à¸”à¹‰à¸”à¸µ';
       budgetStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
 
       adviceBox.className = 'p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs flex items-start space-x-2';
       if (budget.remaining > 500) {
-        adviceText.textContent = `คุณยังมีพลังงานเหลือ ${budget.remaining} kcal สำหรับมื้อต่อไป เลือกอาหารที่มีโปรตีนและผักเพื่อความอิ่ม`;
+        adviceText.textContent = `à¸„à¸¸à¸“à¸¢à¸±à¸‡à¸¡à¸µà¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¹€à¸«à¸¥à¸·à¸­ ${budget.remaining} kcal à¸ªà¸³à¸«à¸£à¸±à¸šà¸¡à¸·à¹‰à¸­à¸•à¹ˆà¸­à¹„à¸› à¹€à¸¥à¸·à¸­à¸à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¸¡à¸µà¹‚à¸›à¸£à¸•à¸µà¸™à¹à¸¥à¸°à¸œà¸±à¸à¹€à¸žà¸·à¹ˆà¸­à¸„à¸§à¸²à¸¡à¸­à¸´à¹ˆà¸¡`;
       } else if (budget.remaining > 0) {
-        adviceText.textContent = `เหลือพลังงานอีก ${budget.remaining} kcal ใกล้ถึงเป้าหมายประจำวันแล้ว`;
+        adviceText.textContent = `à¹€à¸«à¸¥à¸·à¸­à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¸­à¸µà¸ ${budget.remaining} kcal à¹ƒà¸à¸¥à¹‰à¸–à¸¶à¸‡à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¸›à¸£à¸°à¸ˆà¸³à¸§à¸±à¸™à¹à¸¥à¹‰à¸§`;
       } else {
-        adviceText.textContent = `ยินดีด้วย! คุณทานได้ครบตามเป้าหมายพอดีอย่างสมดุล`;
+        adviceText.textContent = `à¸¢à¸´à¸™à¸”à¸µà¸”à¹‰à¸§à¸¢! à¸„à¸¸à¸“à¸—à¸²à¸™à¹„à¸”à¹‰à¸„à¸£à¸šà¸•à¸²à¸¡à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¸žà¸­à¸”à¸µà¸­à¸¢à¹ˆà¸²à¸‡à¸ªà¸¡à¸”à¸¸à¸¥`;
       }
     }
 
@@ -322,7 +322,7 @@ const App = {
   renderMealCategories(meals) {
     const categories = ['breakfast', 'lunch', 'dinner', 'snack'];
     let totalCount = meals.length;
-    document.getElementById('dash-total-items-count').textContent = `รวม ${totalCount} รายการ`;
+    document.getElementById('dash-total-items-count').textContent = `à¸£à¸§à¸¡ ${totalCount} à¸£à¸²à¸¢à¸à¸²à¸£`;
 
     categories.forEach(cat => {
       const catMeals = meals.filter(m => m.mealType === cat);
@@ -337,7 +337,7 @@ const App = {
       if (catMeals.length === 0) {
         container.innerHTML = `
           <div class="text-center py-3 text-slate-300 text-xs">
-            ยังไม่มีรายการในมื้อนี้
+            à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸£à¸²à¸¢à¸à¸²à¸£à¹ƒà¸™à¸¡à¸·à¹‰à¸­à¸™à¸µà¹‰
           </div>
         `;
       } else {
@@ -350,14 +350,14 @@ const App = {
               <div class="truncate">
                 <p class="text-xs font-bold text-slate-800 truncate">${meal.foodName}</p>
                 <p class="text-[10px] text-slate-400">
-                  C: ${meal.carbs || 0}g • P: ${meal.protein || 0}g • F: ${meal.fat || 0}g
+                  C: ${meal.carbs || 0}g â€¢ P: ${meal.protein || 0}g â€¢ F: ${meal.fat || 0}g
                 </p>
               </div>
             </div>
 
             <div class="flex items-center space-x-2 flex-shrink-0">
               <span class="text-xs font-extrabold text-slate-700">${meal.calories} <span class="text-[10px] font-normal text-slate-400">kcal</span></span>
-              <button onclick="App.deleteMeal('${meal.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-80 group-hover:opacity-100 transition" title="ลบรายการ">
+              <button onclick="App.deleteMeal('${meal.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-80 group-hover:opacity-100 transition" title="à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -444,17 +444,17 @@ const App = {
   deleteMeal(id) {
     const meals = Storage.getMeals();
     const target = meals.find(m => m.id === id);
-    const name = target ? target.foodName : 'รายการอาหารนี้';
+    const name = target ? target.foodName : 'à¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸™à¸µà¹‰';
     const cal = target ? ` (${target.calories} kcal)` : '';
 
     this.showConfirmDeleteModal(
-      `ยืนยันการลบ "${name}"`,
-      `คุณต้องการลบรายการ "${name}"${cal} ใช่หรือไม่? ข้อมูลจะถูกลบออกจากระบบและไม่สามารถย้อนกลับได้`,
+      `à¸¢à¸·à¸™à¸¢à¸±à¸™à¸à¸²à¸£à¸¥à¸š "${name}"`,
+      `à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£ "${name}"${cal} à¹ƒà¸Šà¹ˆà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ? à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ˆà¸°à¸–à¸¹à¸à¸¥à¸šà¸­à¸­à¸à¸ˆà¸²à¸à¸£à¸°à¸šà¸šà¹à¸¥à¸°à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸šà¹„à¸”à¹‰`,
       () => {
         Storage.deleteMeal(id);
         this.state.selectedHistoryIds.delete(id);
         this.refreshAll();
-        this.showToast(`ลบรายการ "${name}" แล้ว`, 'info');
+        this.showToast(`à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£ "${name}" à¹à¸¥à¹‰à¸§`, 'info');
       }
     );
   },
@@ -499,7 +499,7 @@ const App = {
             if (blob) {
               this.handleImageSelected(blob);
               this.switchTab('scanner');
-              this.showToast('โหลดภาพอาหารจากคลิปบอร์ดแล้ว!', 'info');
+              this.showToast('à¹‚à¸«à¸¥à¸”à¸ à¸²à¸žà¸­à¸²à¸«à¸²à¸£à¸ˆà¸²à¸à¸„à¸¥à¸´à¸›à¸šà¸­à¸£à¹Œà¸”à¹à¸¥à¹‰à¸§!', 'info');
               break;
             }
           }
@@ -668,7 +668,7 @@ const App = {
       if (result.warning) {
         this.showToast(result.warning, 'info');
       } else {
-        this.showToast(`วิเคราะห์อาหารสำเร็จ: ${result.foodName}`, 'success');
+        this.showToast(`à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸­à¸²à¸«à¸²à¸£à¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ${result.foodName}`, 'success');
       }
 
     } catch (err) {
@@ -676,7 +676,7 @@ const App = {
       loadingState.classList.add('hidden');
       emptyState.classList.remove('hidden');
       if (scannerLine) scannerLine.classList.add('hidden');
-      this.showToast('เกิดข้อผิดพลาดในการวิเคราะห์: ' + err.message, 'error');
+      this.showToast('à¹€à¸à¸´à¸”à¸‚à¹‰à¸­à¸œà¸´à¸”à¸žà¸¥à¸²à¸”à¹ƒà¸™à¸à¸²à¸£à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œ: ' + err.message, 'error');
     }
   },
 
@@ -684,22 +684,73 @@ const App = {
   populateAnalysisResult(result) {
     const mult = this.state.currentPortionMultiplier;
     
+    // Save ingredients breakdown to state
+    this.state.currentIngredientsBreakdown = result.ingredientsBreakdown || [];
+
     const nameInput = document.getElementById('res-food-name-input');
-    if (nameInput) nameInput.value = result.foodName || 'อาหารที่ตรวจพบ';
+    if (nameInput) nameInput.value = result.foodName || 'à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¸•à¸£à¸§à¸ˆà¸žà¸š';
     
     const sourceBadge = document.getElementById('res-source-badge');
-    if (result.source === 'gemini_api') {
+            if (result.source === 'gemini_api') {
       sourceBadge.textContent = result.model || 'Gemini 2.5 Flash';
       sourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
     } else {
-      sourceBadge.textContent = result.userNoteApplied ? 'Smart AI (คำนวณตามเมนูที่คุณระบุ)' : 'Smart AI Simulator';
+      sourceBadge.textContent = result.userNoteApplied ? 'Smart AI (à¸„à¸³à¸™à¸§à¸“à¸•à¸²à¸¡à¹€à¸¡à¸™à¸¹à¸—à¸µà¹ˆà¸„à¸¸à¸“à¸£à¸°à¸šà¸¸)' : 'Smart AI Simulator';
       sourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
     }
 
+    // Detailed Per-Ingredient Breakdown Cards
+    const breakdownContainer = document.getElementById('res-ingredients-breakdown-list');
+    if (breakdownContainer) {
+      if (this.state.currentIngredientsBreakdown && this.state.currentIngredientsBreakdown.length > 0) {
+        breakdownContainer.innerHTML = this.state.currentIngredientsBreakdown.map(ing => {
+          const itemCal = Math.round((ing.calories || 0) * mult);
+          const itemC = Math.round((ing.carbs || 0) * mult * 10) / 10;
+          const itemP = Math.round((ing.protein || 0) * mult * 10) / 10;
+          const itemF = Math.round((ing.fat || 0) * mult * 10) / 10;
+          const itemGrams = ing.grams ? `~${Math.round(ing.grams * mult)}g` : '';
+
+          return `
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs hover:border-emerald-200 transition">
+              <div class="flex-1 pr-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-slate-800">${ing.name}</span>
+                  <span class="text-[11px] text-slate-500 font-normal">${ing.portion || ''} ${itemGrams ? `(${itemGrams})` : ''}</span>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] mt-1 flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 font-semibold">à¸„à¸²à¸£à¹Œà¸š ${itemC}g</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-800 font-semibold">à¹‚à¸›à¸£à¸•à¸µà¸™ ${itemP}g</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-amber-100/80 text-amber-800 font-semibold">à¹„à¸‚à¸¡à¸±à¸™ ${itemF}g</span>
+                </div>
+              </div>
+              <div class="text-right flex-shrink-0 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs">
+                <span class="font-extrabold text-emerald-700 text-sm">${itemCal}</span>
+                <span class="text-[10px] text-slate-400 block font-medium">kcal</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        breakdownContainer.innerHTML = `<p class="text-[11px] text-slate-400 italic">à¸„à¸³à¸™à¸§à¸“à¹à¸šà¸šà¸£à¸§à¸¡à¹€à¸›à¹‡à¸™ 1 à¸¡à¸·à¹‰à¸­à¸¡à¸²à¸•à¸£à¸à¸²à¸™</p>`;
+      }
+    }
+
+    // Ingredients
+    const tagsContainer = document.getElementById('res-ingredients-container');
+    if (tagsContainer) {
+      if (Array.isArray(result.ingredients) && result.ingredients.length > 0) {
+        tagsContainer.innerHTML = result.ingredients.map(ing => `
+          <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${ing}</span>
+        `).join('');
+      } else {
+        tagsContainer.innerHTML = '<span class="text-xs text-slate-400">à¸£à¸°à¸šà¸¸à¸•à¸²à¸¡à¸ à¸²à¸žà¸­à¸²à¸«à¸²à¸£</span>';
+      }
+    }
+
     const calVal = Math.round((result.estimatedCalories || 0) * mult);
-    const carbVal = Math.round((result.carbs || 0) * mult);
-    const protVal = Math.round((result.protein || 0) * mult);
-    const fatVal = Math.round((result.fat || 0) * mult);
+    const carbVal = Math.round((result.carbs || 0) * mult * 10) / 10;
+    const protVal = Math.round((result.protein || 0) * mult * 10) / 10;
+    const fatVal = Math.round((result.fat || 0) * mult * 10) / 10;
 
     const calInput = document.getElementById('res-calories-input');
     if (calInput) calInput.value = calVal;
@@ -715,10 +766,10 @@ const App = {
 
     // Macro kcal labels
     const carbKcalEl = document.getElementById('res-carbs-kcal');
-    if (carbKcalEl) carbKcalEl.textContent = `${carbVal * 4} kcal`;
+    if (carbKcalEl) carbKcalEl.textContent = `${Math.round(carbVal * 4)} kcal`;
 
     const protKcalEl = document.getElementById('res-protein-kcal');
-    if (protKcalEl) protKcalEl.textContent = `${protVal * 4} kcal`;
+    if (protKcalEl) protKcalEl.textContent = `${Math.round(protVal * 4)} kcal`;
 
     const fatKcalEl = document.getElementById('res-fat-kcal');
     if (fatKcalEl) fatKcalEl.textContent = `${fatVal * 9} kcal`;
@@ -727,8 +778,8 @@ const App = {
     document.getElementById('res-sugar').textContent = Math.round((result.sugar || 0) * mult);
     document.getElementById('res-sodium').textContent = Math.round((result.sodium || 0) * mult);
 
-    document.getElementById('res-portion-desc').textContent = result.portionDescription || '1 จาน';
-    document.getElementById('res-nutrition-advice').textContent = result.nutritionAdvice || 'ควรรับประทานอาหารให้หลากหลายครบ 5 หมู่';
+    document.getElementById('res-portion-desc').textContent = result.portionDescription || '1 à¸ˆà¸²à¸™';
+    document.getElementById('res-nutrition-advice').textContent = result.nutritionAdvice || 'à¸„à¸§à¸£à¸£à¸±à¸šà¸›à¸£à¸°à¸—à¸²à¸™à¸­à¸²à¸«à¸²à¸£à¹ƒà¸«à¹‰à¸«à¸¥à¸²à¸à¸«à¸¥à¸²à¸¢à¸„à¸£à¸š 5 à¸«à¸¡à¸¹à¹ˆ';
 
     // Ingredients
     const tagsContainer = document.getElementById('res-ingredients-container');
@@ -738,7 +789,7 @@ const App = {
           <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${ing}</span>
         `).join('');
       } else {
-        tagsContainer.innerHTML = '<span class="text-[11px] text-slate-400">ไม่ระบุส่วนประกอบย่อย</span>';
+        tagsContainer.innerHTML = '<span class="text-[11px] text-slate-400">à¹„à¸¡à¹ˆà¸£à¸°à¸šà¸¸à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¸¢à¹ˆà¸­à¸¢</span>';
       }
     }
 
@@ -770,7 +821,7 @@ const App = {
     const mealType = document.getElementById('select-meal-type')?.value || 'lunch';
 
     // Read directly from user-editable fields
-    const foodName = document.getElementById('res-food-name-input')?.value.trim() || res.foodName || 'อาหารสแกน AI';
+    const foodName = document.getElementById('res-food-name-input')?.value.trim() || res.foodName || 'à¸­à¸²à¸«à¸²à¸£à¸ªà¹à¸à¸™ AI';
     const calories = parseFloat(document.getElementById('res-calories-input')?.value) || Math.round((res.estimatedCalories || 0) * mult);
     const carbs = parseFloat(document.getElementById('res-carbs-input')?.value) || Math.round((res.carbs || 0) * mult);
     const protein = parseFloat(document.getElementById('res-protein-input')?.value) || Math.round((res.protein || 0) * mult);
@@ -788,14 +839,14 @@ const App = {
       sugar: Math.round((res.sugar || 0) * mult),
       sodium: Math.round((res.sodium || 0) * mult),
       portion: mult,
-      portionUnit: res.portionDescription || 'จาน',
+      portionUnit: res.portionDescription || 'à¸ˆà¸²à¸™',
       ingredients: res.ingredients || [],
-      healthScore: res.healthScore || 'สมดุล',
+      healthScore: res.healthScore || 'à¸ªà¸¡à¸”à¸¸à¸¥',
       notes: res.nutritionAdvice || ''
     };
 
     Storage.addMeal(newMeal);
-    this.showToast(`บันทึก ${newMeal.foodName} (${newMeal.calories} kcal) ลงในมื้ออาหารแล้ว!`, 'success');
+    this.showToast(`à¸šà¸±à¸™à¸—à¸¶à¸ ${newMeal.foodName} (${newMeal.calories} kcal) à¸¥à¸‡à¹ƒà¸™à¸¡à¸·à¹‰à¸­à¸­à¸²à¸«à¸²à¸£à¹à¸¥à¹‰à¸§!`, 'success');
     
     // Switch to dashboard to see updated remaining budget!
     this.switchTab('dashboard');
@@ -858,18 +909,18 @@ const App = {
     const avgDiff = avgCal - targetCalories;
     const statAvgDiffEl = document.getElementById('stat-avg-diff');
     if (avgCal === 0) {
-      statAvgDiffEl.textContent = 'ยังไม่มีข้อมูลช่วงนี้';
+      statAvgDiffEl.textContent = 'à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸Šà¹ˆà¸§à¸‡à¸™à¸µà¹‰';
     } else if (avgDiff <= 0) {
-      statAvgDiffEl.textContent = `ต่ำกว่าเป้าหมาย ${Math.abs(avgDiff)} kcal (ยอดเยี่ยม)`;
+      statAvgDiffEl.textContent = `à¸•à¹ˆà¸³à¸à¸§à¹ˆà¸²à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢ ${Math.abs(avgDiff)} kcal (à¸¢à¸­à¸”à¹€à¸¢à¸µà¹ˆà¸¢à¸¡)`;
       statAvgDiffEl.className = 'text-[11px] text-emerald-600 font-medium';
     } else {
-      statAvgDiffEl.textContent = `เกินเป้าหมาย +${avgDiff} kcal`;
+      statAvgDiffEl.textContent = `à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢ +${avgDiff} kcal`;
       statAvgDiffEl.className = 'text-[11px] text-amber-600 font-medium';
     }
 
     const adherenceRate = daysWithLogs > 0 ? Math.round((onTargetDays / daysWithLogs) * 100) : 0;
     document.getElementById('stat-adherence-rate').textContent = adherenceRate;
-    document.getElementById('stat-adherence-count').textContent = `${onTargetDays} / ${daysWithLogs} วันที่บันทึก`;
+    document.getElementById('stat-adherence-count').textContent = `${onTargetDays} / ${daysWithLogs} à¸§à¸±à¸™à¸—à¸µà¹ˆà¸šà¸±à¸™à¸—à¸¶à¸`;
 
     document.getElementById('stat-total-meals').textContent = allMeals.length.toLocaleString();
 
@@ -913,7 +964,7 @@ const App = {
     if (meals.length === 0) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="7" class="text-center py-6 text-slate-400">ไม่พบรายการอาหาร</td>
+          <td colspan="7" class="text-center py-6 text-slate-400">à¹„à¸¡à¹ˆà¸žà¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£</td>
         </tr>
       `;
       this.updateBatchActionsBar();
@@ -921,10 +972,10 @@ const App = {
     }
 
     const mealTypeLabels = {
-      breakfast: '🍳 มื้อเช้า',
-      lunch: '🍲 มื้อเที่ยง',
-      dinner: '🥗 มื้อเย็น',
-      snack: '☕ ของว่าง'
+      breakfast: 'ðŸ³ à¸¡à¸·à¹‰à¸­à¹€à¸Šà¹‰à¸²',
+      lunch: 'ðŸ² à¸¡à¸·à¹‰à¸­à¹€à¸—à¸µà¹ˆà¸¢à¸‡',
+      dinner: 'ðŸ¥— à¸¡à¸·à¹‰à¸­à¹€à¸¢à¹‡à¸™',
+      snack: 'â˜• à¸‚à¸­à¸‡à¸§à¹ˆà¸²à¸‡'
     };
 
     tableBody.innerHTML = meals.map(m => `
@@ -938,7 +989,7 @@ const App = {
         <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${m.calories} <span class="text-[10px] text-slate-400 font-normal">kcal</span></td>
         <td class="py-2.5 px-3 text-center text-slate-500">${m.carbs || 0}g / ${m.protein || 0}g / ${m.fat || 0}g</td>
         <td class="py-2.5 px-3 text-right">
-          <button onclick="App.deleteMeal('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบรายการนี้">
+          <button onclick="App.deleteMeal('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰">
             <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
           </button>
         </td>
@@ -1018,12 +1069,12 @@ const App = {
       const notes = document.getElementById('input-weight-notes').value || '';
 
       if (!val || val < 20 || val > 300) {
-        this.showToast('กรุณากรอกน้ำหนักที่ถูกต้อง (20 - 300 กก.)', 'error');
+        this.showToast('à¸à¸£à¸¸à¸“à¸²à¸à¸£à¸­à¸à¸™à¹‰à¸³à¸«à¸™à¸±à¸à¸—à¸µà¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡ (20 - 300 à¸à¸.)', 'error');
         return;
       }
 
       Storage.logWeight(date, val, notes);
-      this.showToast(`บันทึกน้ำหนัก ${val} กก. สำหรับวันที่ ${date} แล้ว!`, 'success');
+      this.showToast(`à¸šà¸±à¸™à¸—à¸¶à¸à¸™à¹‰à¸³à¸«à¸™à¸±à¸ ${val} à¸à¸. à¸ªà¸³à¸«à¸£à¸±à¸šà¸§à¸±à¸™à¸—à¸µà¹ˆ ${date} à¹à¸¥à¹‰à¸§!`, 'success');
       document.getElementById('input-weight-val').value = '';
       this.refreshAll();
     });
@@ -1096,14 +1147,181 @@ const App = {
 
     if (carbEl) carbEl.textContent = `${targetMacros.carbs}g`;
     if (protEl) protEl.textContent = `${targetMacros.protein}g`;
-    if (protRatioEl) protRatioEl.textContent = `(${targetMacros.proteinPerKg}g/กก.)`;
+    if (protRatioEl) protRatioEl.textContent = `(${targetMacros.proteinPerKg}g/à¸à¸.)`;
     if (fatEl) fatEl.textContent = `${targetMacros.fat}g`;
 
     document.getElementById('calc-bmi').textContent = bmiData.bmi;
     const bmiStatusEl = document.getElementById('calc-bmi-status');
     bmiStatusEl.textContent = bmiData.status.split('(')[0].trim();
     bmiStatusEl.className = `px-2 py-0.5 ml-2 rounded-full font-semibold ${bmiData.statusBg}`;
-    document.getElementById('calc-ideal-weight').textContent = `${bmiData.idealMinWeight} - ${bmiData.idealMaxWeight} กก.`;
+    document.getElementById('calc-ideal-weight').textContent = `${bmiData.idealMinWeight} - ${bmiData.idealMaxWeight} à¸à¸.`;
+  },
+
+  // -------------------------------------------------------------
+  // Edit Components & Grams Modal Implementation
+  // -------------------------------------------------------------
+  openEditComponentsModal() {
+    if (!this.state.currentIngredientsBreakdown || this.state.currentIngredientsBreakdown.length === 0) {
+      const res = this.state.currentScannedResult || {};
+      this.state.tempEditingIngredients = [
+        {
+          id: 'ing_' + Math.random().toString(36).substr(2, 9),
+          name: res.foodName || 'à¹€à¸¡à¸™à¸¹à¸«à¸¥à¸±à¸',
+          portion: res.portionDescription || '1 à¸ˆà¸²à¸™',
+          grams: 250,
+          calories: res.estimatedCalories || 450,
+          carbs: res.carbs || 50,
+          protein: res.protein || 25,
+          fat: res.fat || 15
+        }
+      ];
+    } else {
+      this.state.tempEditingIngredients = JSON.parse(JSON.stringify(this.state.currentIngredientsBreakdown));
+    }
+
+    this.renderEditComponentsList();
+    document.getElementById('modal-edit-components')?.classList.remove('hidden');
+  },
+
+  renderEditComponentsList() {
+    const container = document.getElementById('edit-components-list');
+    if (!container) return;
+
+    if (!this.state.tempEditingIngredients || this.state.tempEditingIngredients.length === 0) {
+      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸š à¸à¸” "+ à¹€à¸žà¸´à¹ˆà¸¡à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¹ƒà¸«à¸¡à¹ˆ" à¸”à¹‰à¸²à¸™à¸¥à¹ˆà¸²à¸‡</p>';
+      return;
+    }
+
+    container.innerHTML = this.state.tempEditingIngredients.map((item, idx) => `
+      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 ingredient-edit-row" data-idx="${idx}">
+        <div class="flex items-center justify-between gap-2">
+          <input type="text" class="edit-ing-name font-bold text-xs text-slate-800 bg-white px-2.5 py-1 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 flex-1" value="${item.name || ''}" placeholder="à¸Šà¸·à¹ˆà¸­à¸§à¸±à¸•à¸–à¸¸à¸”à¸´à¸š (à¹€à¸Šà¹ˆà¸™ à¸‚à¹‰à¸²à¸§à¸ªà¸§à¸¢, à¸«à¸¡à¸¹à¸—à¸­à¸”)">
+          <div class="flex items-center space-x-1">
+            <span class="text-[11px] text-slate-400">à¸™à¸™.</span>
+            <input type="number" class="edit-ing-grams w-16 text-center text-xs font-semibold bg-white px-1.5 py-1 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500" value="${item.grams || 0}" placeholder="à¸à¸£à¸±à¸¡">
+            <span class="text-[11px] text-slate-500">g</span>
+            <button type="button" onclick="App.deleteCustomIngredientRow(${idx})" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg ml-1" title="à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰">
+              <i data-lucide="trash-2" class="w-4 h-4 text-rose-500"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">
+          <div class="bg-white p-1.5 rounded-xl border border-slate-200">
+            <span class="text-[10px] text-slate-400 block font-medium">à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™</span>
+            <input type="number" class="edit-ing-cal w-full text-center font-bold text-emerald-700 focus:outline-none" value="${item.calories || 0}">
+            <span class="text-[9px] text-slate-400">kcal</span>
+          </div>
+          <div class="bg-white p-1.5 rounded-xl border border-slate-200">
+            <span class="text-[10px] text-emerald-600 block font-medium">à¸„à¸²à¸£à¹Œà¸š</span>
+            <input type="number" class="edit-ing-carbs w-full text-center font-bold text-emerald-900 focus:outline-none" value="${item.carbs || 0}">
+            <span class="text-[9px] text-slate-400">g</span>
+          </div>
+          <div class="bg-white p-1.5 rounded-xl border border-slate-200">
+            <span class="text-[10px] text-blue-600 block font-medium">à¹‚à¸›à¸£à¸•à¸µà¸™</span>
+            <input type="number" class="edit-ing-prot w-full text-center font-bold text-blue-900 focus:outline-none" value="${item.protein || 0}">
+            <span class="text-[9px] text-slate-400">g</span>
+          </div>
+          <div class="bg-white p-1.5 rounded-xl border border-slate-200">
+            <span class="text-[10px] text-amber-600 block font-medium">à¹„à¸‚à¸¡à¸±à¸™</span>
+            <input type="number" class="edit-ing-fat w-full text-center font-bold text-amber-900 focus:outline-none" value="${item.fat || 0}">
+            <span class="text-[9px] text-slate-400">g</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    if (window.lucide) lucide.createIcons();
+
+    // Bind change listeners to update tempEditingIngredients
+    container.querySelectorAll('.ingredient-edit-row').forEach(row => {
+      const idx = parseInt(row.getAttribute('data-idx'));
+      const nameInp = row.querySelector('.edit-ing-name');
+      const gramsInp = row.querySelector('.edit-ing-grams');
+      const calInp = row.querySelector('.edit-ing-cal');
+      const carbsInp = row.querySelector('.edit-ing-carbs');
+      const protInp = row.querySelector('.edit-ing-prot');
+      const fatInp = row.querySelector('.edit-ing-fat');
+
+      const updateRow = () => {
+        if (this.state.tempEditingIngredients[idx]) {
+          this.state.tempEditingIngredients[idx].name = nameInp.value;
+          this.state.tempEditingIngredients[idx].grams = parseFloat(gramsInp.value) || 0;
+          this.state.tempEditingIngredients[idx].calories = parseFloat(calInp.value) || 0;
+          this.state.tempEditingIngredients[idx].carbs = parseFloat(carbsInp.value) || 0;
+          this.state.tempEditingIngredients[idx].protein = parseFloat(protInp.value) || 0;
+          this.state.tempEditingIngredients[idx].fat = parseFloat(fatInp.value) || 0;
+        }
+      };
+
+      nameInp?.addEventListener('input', updateRow);
+      gramsInp?.addEventListener('input', updateRow);
+      calInp?.addEventListener('input', updateRow);
+      carbsInp?.addEventListener('input', updateRow);
+      protInp?.addEventListener('input', updateRow);
+      fatInp?.addEventListener('input', updateRow);
+    });
+  },
+
+  addCustomIngredientRow() {
+    if (!this.state.tempEditingIngredients) this.state.tempEditingIngredients = [];
+    this.state.tempEditingIngredients.push({
+      id: 'ing_' + Math.random().toString(36).substr(2, 9),
+      name: 'à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¹ƒà¸«à¸¡à¹ˆ',
+      portion: '1 à¸ªà¹ˆà¸§à¸™',
+      grams: 50,
+      calories: 80,
+      carbs: 6,
+      protein: 5,
+      fat: 4
+    });
+    this.renderEditComponentsList();
+  },
+
+  deleteCustomIngredientRow(idx) {
+    if (this.state.tempEditingIngredients && this.state.tempEditingIngredients[idx]) {
+      this.state.tempEditingIngredients.splice(idx, 1);
+      this.renderEditComponentsList();
+    }
+  },
+
+  applyEditedComponents() {
+    if (!this.state.tempEditingIngredients || this.state.tempEditingIngredients.length === 0) {
+      this.showToast('à¸à¸£à¸¸à¸“à¸²à¸£à¸°à¸šà¸¸à¸­à¸¢à¹ˆà¸²à¸‡à¸™à¹‰à¸­à¸¢ 1 à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸š', 'error');
+      return;
+    }
+
+    let sumCal = 0;
+    let sumCarbs = 0;
+    let sumProtein = 0;
+    let sumFat = 0;
+    const ingNames = [];
+
+    this.state.tempEditingIngredients.forEach(item => {
+      sumCal += (parseFloat(item.calories) || 0);
+      sumCarbs += (parseFloat(item.carbs) || 0);
+      sumProtein += (parseFloat(item.protein) || 0);
+      sumFat += (parseFloat(item.fat) || 0);
+      ingNames.push(`${item.name} (~${item.grams || 0}g)`);
+    });
+
+    this.state.currentIngredientsBreakdown = JSON.parse(JSON.stringify(this.state.tempEditingIngredients));
+
+    if (!this.state.currentScannedResult) {
+      this.state.currentScannedResult = {};
+    }
+
+    this.state.currentScannedResult.estimatedCalories = Math.round(sumCal);
+    this.state.currentScannedResult.carbs = Math.round(sumCarbs * 10) / 10;
+    this.state.currentScannedResult.protein = Math.round(sumProtein * 10) / 10;
+    this.state.currentScannedResult.fat = Math.round(sumFat * 10) / 10;
+    this.state.currentScannedResult.ingredientsBreakdown = this.state.currentIngredientsBreakdown;
+    this.state.currentScannedResult.ingredients = ingNames;
+    this.state.currentScannedResult.portionDescription = `1 à¸¡à¸·à¹‰à¸­ (${this.state.tempEditingIngredients.map(i => `${i.name} ${i.grams ? `${i.grams}g` : ''}`).join(' + ')})`;
+
+    this.populateAnalysisResult(this.state.currentScannedResult);
+    document.getElementById('modal-edit-components')?.classList.add('hidden');
+    this.showToast('à¸›à¸£à¸±à¸šà¹à¸•à¹ˆà¸‡à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¹à¸¥à¸°à¸„à¸³à¸™à¸§à¸“à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¹ƒà¸«à¸¡à¹ˆà¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§!', 'success');
   },
 
   // Save Profile From Form
@@ -1134,7 +1352,7 @@ const App = {
     };
 
     Storage.saveProfile(updated);
-    this.showToast('บันทึกข้อมูลโปรไฟล์และปรับเป้าหมายพลังงานเรียบร้อยแล้ว!', 'success');
+    this.showToast('à¸šà¸±à¸™à¸—à¸¶à¸à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹‚à¸›à¸£à¹„à¸Ÿà¸¥à¹Œà¹à¸¥à¸°à¸›à¸£à¸±à¸šà¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§!', 'success');
     this.refreshAll();
   },
 
@@ -1162,7 +1380,7 @@ const App = {
       const model = document.getElementById('select-gemini-model').value;
       Storage.saveSettings({ geminiApiKey: apiKey, model: model });
       document.getElementById('modal-settings').classList.add('hidden');
-      this.showToast('บันทึกการตั้งค่า Gemini API เรียบร้อยแล้ว', 'success');
+      this.showToast('à¸šà¸±à¸™à¸—à¸¶à¸à¸à¸²à¸£à¸•à¸±à¹‰à¸‡à¸„à¹ˆà¸² Gemini API à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§', 'success');
     });
 
     // Open Backup Modal
@@ -1180,7 +1398,7 @@ const App = {
       a.download = `nutritrack_backup_${this.getTodayDate()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      this.showToast('ส่งออกไฟล์สำรองข้อมูลสำเร็จ!', 'success');
+      this.showToast('à¸ªà¹ˆà¸‡à¸­à¸­à¸à¹„à¸Ÿà¸¥à¹Œà¸ªà¸³à¸£à¸­à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ªà¸³à¹€à¸£à¹‡à¸ˆ!', 'success');
     });
 
     // Import JSON
@@ -1208,14 +1426,14 @@ const App = {
     document.getElementById('btn-reset-all-data')?.addEventListener('click', () => {
       document.getElementById('modal-backup')?.classList.add('hidden');
       this.showConfirmDeleteModal(
-        'ยืนยันการล้างข้อมูลทั้งหมด',
-        'คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลบันทึกทั้งหมดในระบบ? ข้อมูลประวัติการกินทั้งหมดจะสูญหายและไม่สามารถกู้คืนได้',
+        'à¸¢à¸·à¸™à¸¢à¸±à¸™à¸à¸²à¸£à¸¥à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”',
+        'à¸„à¸¸à¸“à¹à¸™à¹ˆà¹ƒà¸ˆà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆà¸§à¹ˆà¸²à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸šà¸±à¸™à¸—à¸¶à¸à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¹ƒà¸™à¸£à¸°à¸šà¸š? à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸›à¸£à¸°à¸§à¸±à¸•à¸´à¸à¸²à¸£à¸à¸´à¸™à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¸ˆà¸°à¸ªà¸¹à¸à¸«à¸²à¸¢à¹à¸¥à¸°à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸à¸¹à¹‰à¸„à¸·à¸™à¹„à¸”à¹‰',
         () => {
           Storage.clearAll();
           this.state.selectedHistoryIds.clear();
           this.loadProfileToForm();
           this.refreshAll();
-          this.showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว', 'info');
+          this.showToast('à¸¥à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§', 'info');
         }
       );
     });
@@ -1227,9 +1445,46 @@ const App = {
       });
     });
 
-    // Manual Meal Entry Modal
+    // Manual Meal Entry Modal & AI Auto-Estimate
     document.getElementById('btn-manual-add-meal')?.addEventListener('click', () => {
       this.openAddMealModal('lunch');
+    });
+
+    // Auto-Estimate Button inside Manual Meal Entry Modal
+    document.getElementById('btn-auto-estimate-manual')?.addEventListener('click', () => {
+      const nameInput = document.getElementById('input-manual-name');
+      const foodName = nameInput?.value ? nameInput.value.trim() : '';
+
+      if (!foodName) {
+        this.showToast('à¸à¸£à¸¸à¸“à¸²à¸à¸£à¸­à¸à¸Šà¸·à¹ˆà¸­à¸­à¸²à¸«à¸²à¸£à¸à¹ˆà¸­à¸™à¸à¸”à¸ˆà¸³à¸¥à¸­à¸‡à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£', 'error');
+        nameInput?.focus();
+        return;
+      }
+
+      const simResult = GeminiService.simulateAnalysis(foodName);
+
+      document.getElementById('input-manual-calories').value = simResult.estimatedCalories || 0;
+      document.getElementById('input-manual-portion').value = simResult.portionDescription || '1 à¸ˆà¸²à¸™';
+      document.getElementById('input-manual-carbs').value = simResult.carbs || 0;
+      document.getElementById('input-manual-protein').value = simResult.protein || 0;
+      document.getElementById('input-manual-fat').value = simResult.fat || 0;
+
+      const feedbackEl = document.getElementById('manual-estimate-feedback');
+      if (feedbackEl) {
+        feedbackEl.innerHTML = `
+          <div class="flex items-center gap-1 font-bold text-emerald-800">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>à¸ˆà¸³à¸¥à¸­à¸‡à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ${simResult.estimatedCalories} kcal</span>
+          </div>
+          <div class="text-[10px] text-slate-600">
+            à¸„à¸²à¸£à¹Œà¸š: ${simResult.carbs}g | à¹‚à¸›à¸£à¸•à¸µà¸™: ${simResult.protein}g | à¹„à¸‚à¸¡à¸±à¸™: ${simResult.fat}g (à¸›à¸£à¸±à¸šà¹à¸•à¹ˆà¸‡à¸•à¸±à¸§à¹€à¸¥à¸‚à¹„à¸”à¹‰à¸•à¸²à¸¡à¸•à¹‰à¸­à¸‡à¸à¸²à¸£)
+          </div>
+        `;
+        feedbackEl.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      this.showToast(`à¸ˆà¸³à¸¥à¸­à¸‡à¸„à¹ˆà¸²à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸ªà¸³à¸«à¸£à¸±à¸š "${foodName}" à¹à¸¥à¹‰à¸§`, 'success');
     });
 
     document.getElementById('form-manual-meal')?.addEventListener('submit', (e) => {
@@ -1238,7 +1493,7 @@ const App = {
       const mealType = document.getElementById('input-manual-meal-type').value;
       const foodName = document.getElementById('input-manual-name').value;
       const calories = parseFloat(document.getElementById('input-manual-calories').value) || 0;
-      const portion = document.getElementById('input-manual-portion').value || '1 จาน';
+      const portion = document.getElementById('input-manual-portion').value || '1 à¸ˆà¸²à¸™';
       const carbs = parseFloat(document.getElementById('input-manual-carbs').value) || 0;
       const protein = parseFloat(document.getElementById('input-manual-protein').value) || 0;
       const fat = parseFloat(document.getElementById('input-manual-fat').value) || 0;
@@ -1256,7 +1511,7 @@ const App = {
       });
 
       document.getElementById('modal-meal-entry').classList.add('hidden');
-      this.showToast(`เพิ่ม ${foodName} (${calories} kcal) แล้ว`, 'success');
+      this.showToast(`à¹€à¸žà¸´à¹ˆà¸¡ ${foodName} (${calories} kcal) à¹à¸¥à¹‰à¸§`, 'success');
       this.refreshAll();
     });
   },
@@ -1270,6 +1525,8 @@ const App = {
     document.getElementById('input-manual-carbs').value = '';
     document.getElementById('input-manual-protein').value = '';
     document.getElementById('input-manual-fat').value = '';
+    const feedbackEl = document.getElementById('manual-estimate-feedback');
+    if (feedbackEl) feedbackEl.classList.add('hidden');
     document.getElementById('modal-meal-entry').classList.remove('hidden');
   },
 
