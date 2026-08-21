@@ -108,12 +108,25 @@ const Storage = {
     }
   },
 
+  // Local Date Formatter (YYYY-MM-DD) avoiding UTC timezone shifts
+  formatLocalDate(dateObj) {
+    const d = dateObj || new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  },
+
+  getTodayDate() {
+    return this.formatLocalDate(new Date());
+  },
+
   // Add a Single Meal
   addMeal(meal) {
     const meals = this.getMeals();
     const newMeal = {
       id: 'meal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
-      date: meal.date || new Date().toISOString().split('T')[0], // YYYY-MM-DD
+      date: meal.date || this.getTodayDate(), // YYYY-MM-DD
       mealType: meal.mealType || 'lunch', // 'breakfast', 'lunch', 'dinner', 'snack'
       foodName: meal.foodName || 'อาหารทั่วไป',
       calories: Number(meal.calories) || 0,
@@ -318,7 +331,7 @@ const Storage = {
     for (let i = 30; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = this.formatLocalDate(d);
 
       // Realistic weight fluctuation with overall downward trend
       const dailyDrop = 0.12 + (Math.random() * 0.1 - 0.05);
@@ -369,7 +382,7 @@ const Storage = {
     for (let i = 30; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = this.formatLocalDate(d);
 
       // Pick meals for this day
       const bMeal = sampleFoods.breakfast[Math.floor(Math.random() * sampleFoods.breakfast.length)];

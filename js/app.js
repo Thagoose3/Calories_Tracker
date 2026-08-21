@@ -6,7 +6,7 @@
 const App = {
   state: {
     currentTab: 'dashboard',
-    selectedDate: new Date().toISOString().split('T')[0], // YYYY-MM-DD
+    selectedDate: '', // Initialized to local today in init()
     activeScannedResult: null,
     currentPortionMultiplier: 1.0,
     selectedImageFile: null,
@@ -15,18 +15,25 @@ const App = {
     pendingDeleteAction: null
   },
 
+  // Local Date Formatter (YYYY-MM-DD) avoiding UTC timezone shifts
+  formatLocalDate(dateObj) {
+    const d = dateObj || new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  },
+
+  getTodayDate() {
+    return this.formatLocalDate(new Date());
+  },
+
   // Initialize App on DOM Ready
   init() {
+    this.state.selectedDate = this.getTodayDate();
     this.bindEvents();
     this.loadProfileToForm();
     this.refreshAll();
-
-    // Check if initial storage is empty, offer seed demo if first time
-    const meals = Storage.getMeals();
-    if (meals.length === 0) {
-      Storage.seedDemoData();
-      this.refreshAll();
-    }
 
     if (window.lucide) {
       lucide.createIcons();
@@ -48,7 +55,7 @@ const App = {
     if (datePicker) {
       datePicker.value = this.state.selectedDate;
       datePicker.addEventListener('change', (e) => {
-        this.state.selectedDate = e.target.value;
+        this.state.selectedDate = e.target.value || this.getTodayDate();
         this.renderDashboard();
       });
     }
@@ -56,7 +63,7 @@ const App = {
     document.getElementById('btn-prev-day')?.addEventListener('click', () => this.shiftDate(-1));
     document.getElementById('btn-next-day')?.addEventListener('click', () => this.shiftDate(1));
     document.getElementById('btn-set-today')?.addEventListener('click', () => {
-      this.state.selectedDate = new Date().toISOString().split('T')[0];
+      this.state.selectedDate = this.getTodayDate();
       if (datePicker) datePicker.value = this.state.selectedDate;
       this.renderDashboard();
     });
@@ -196,10 +203,10 @@ const App = {
 
   // Shift selected date by delta days
   shiftDate(delta) {
-    const parts = this.state.selectedDate.split('-');
+    const parts = (this.state.selectedDate || this.getTodayDate()).split('-').map(Number);
     const curr = new Date(parts[0], parts[1] - 1, parts[2]);
     curr.setDate(curr.getDate() + delta);
-    this.state.selectedDate = curr.toISOString().split('T')[0];
+    this.state.selectedDate = this.formatLocalDate(curr);
     const datePicker = document.getElementById('selected-date-picker');
     if (datePicker) datePicker.value = this.state.selectedDate;
     this.renderDashboard();
@@ -787,7 +794,7 @@ const App = {
     for (let i = daysCount - 1; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = this.formatLocalDate(d);
 
       const dayMeals = allMeals.filter(m => m.date === dateStr);
       const dayCalories = dayMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
@@ -974,7 +981,7 @@ const App = {
     // Log Weight Form Submit
     document.getElementById('form-log-weight')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const date = document.getElementById('input-weight-date').value || new Date().toISOString().split('T')[0];
+      const date = document.getElementById('input-weight-date').value || this.getTodayDate();
       const val = parseFloat(document.getElementById('input-weight-val').value);
       const notes = document.getElementById('input-weight-notes').value || '';
 
@@ -991,7 +998,7 @@ const App = {
 
     // Set default weight date to today
     const weightDateInput = document.getElementById('input-weight-date');
-    if (weightDateInput) weightDateInput.value = new Date().toISOString().split('T')[0];
+    if (weightDateInput) weightDateInput.value = this.getTodayDate();
   },
 
   // Load Saved Profile into Form
@@ -1125,7 +1132,7 @@ const App = {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `nutritrack_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `nutritrack_backup_${this.getTodayDate()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       this.showToast('ส่งออกไฟล์สำรองข้อมูลสำเร็จ!', 'success');
