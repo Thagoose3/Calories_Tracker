@@ -48,17 +48,14 @@ const GeminiService = {
     } else if (typeof imageInput === 'string' && imageInput.startsWith('data:')) {
       mimeType = imageInput.split(',')[0].split(':')[1].split(';')[0];
       base64Data = imageInput.split(',')[1];
-    } else if (!imageInput && customNote) {
-      // No image provided: use Smart AI Simulator directly
-      return this.simulateAnalysis(customNote);
     } else {
-      throw new Error('กรุณาเลือกรูปภาพอาหารหรือระบุชื่อเมนู');
+      throw new Error('รูปแบบไฟล์รูปภาพไม่ถูกต้อง');
     }
 
     // หากไม่มี API Key ให้ใช้ Smart Simulator แบบคำนวณตามข้อความที่ระบุ
     if (!apiKey) {
       console.warn('Gemini API Key not set. Using smart AI simulator with custom note priority.');
-      await new Promise(r => setTimeout(r, 800)); // Simulate AI delay
+      await new Promise(r => setTimeout(r, 1200)); // Simulate AI delay
       return this.simulateAnalysis(customNote, imageInput);
     }
 
@@ -76,32 +73,28 @@ const GeminiService = {
 
 กฎเหล็กในการวิเคราะห์ (STRICT RULES):
 1. **ความสำคัญอันดับหนึ่งสูงสุด (Highest Priority Ground Truth)**: 
-   - หากผู้ใช้ระบุชื่อเมนูจานเดียวแบบมีข้าว+กับข้าว (เช่น "ข้าวสวยหมูทอดกระเทียม", "ข้าวหมูกรอบ", "ข้าวกะเพราไก่", "ข้าวไข่เจียวหมูสับ") หรือมีการบวกเพิ่ม (เช่น "ข้าวสวย+ปีกบนไก่ทอด2 +สะโพกไก่ทอด1", "ข้าวหมูทอดไข่ดาว", "ข้าวเหนียว 2 ห่อ + หมูปิ้ง 3 ไม้")
-   - คุณต้องแจกแจงสารอาหารของแต่ละส่วนประกอบอย่างละเอียด (ข้าว, เนื้อสัตว์แต่ละชิ้นส่วน, จำนวนชิ้น/ฟอง/ไม้, เครื่องเคียง) ในอาเรย์ "ingredientsBreakdown" และคำนวณแคลลอรี่และสารอาหารรวมของทุกรายการ
-2. **การคำนวณสารอาหารตามหลักวิทยาศาสตร์**:
+   - หากผู้ใช้ระบุชื่อเมนูจานเดียวแบบมีข้าว+กับข้าว (เช่น "ข้าวสวยหมูทอดกระเทียม", "ข้าวหมูกรอบ", "ข้าวกะเพราไก่", "ข้าวไข่เจียวหมูสับ") คุณต้องคำนวณทั้งพลังงานจากข้าวสวย และพลังงานจากกับข้าว/เนื้อสัตว์ที่ระบุรวมกันเป็น 1 มื้อ (เช่น ข้าวสวย 200 kcal + หมูทอดกระเทียม 320 kcal = ~520 kcal) **ห้ามคำนวณเฉพาะข้าวสวยอย่างเดียวเด็ดขาด**
+   - หากมีรายการที่ระบุเครื่องหมาย + หรือบวกเพิ่ม (เช่น "ข้าวสวยหมูทอดกระเทียม + ไข่ดาว 1 ฟอง + ต้มยำกุ้ง", "ข้าวสะโพกไก่ทอด + ปีกบน 2 ชิ้น") ให้แยกคำนวณแต่ละส่วนประกอบแล้วนำมารวมกันเป็นแคลลอรี่และสารอาหารรวมที่แท้จริง
+2. **การใช้ภาพร่วมประเมิน**: ใช้ภาพเพื่อดูขนาดจาน ลักษณะการปรุง (ทอดกรอบ, ผัดน้ำมัน, นึ่ง, ย่าง) และตรวจจับส่วนประกอบอื่นที่อาจมีในจาน
+3. **การคำนวณสารอาหารตามหลักวิทยาศาสตร์**:
    - พลังงานรวม (kcal) = (Carbs × 4) + (Protein × 4) + (Fat × 9)
    - ระบุ Carbs, Protein, Fat, Fiber, Sugar, Sodium ให้สมดุลตามเมนูจริง
 
 โปรดตอบกลับเป็น Strict JSON Object เท่านั้น (ห้ามมี Markdown code block ครอบ และห้ามมีข้อความอื่นนอกเหนือจาก JSON):
 {
-  "foodName": "ชื่อเมนูตามที่ผู้ใช้ระบุและภาพ (เช่น ข้าวสวยหมูทอดกระเทียม + ไข่ดาว)",
-  "foodNameEn": "Garlic Fried Pork on Rice with Fried Egg",
-  "estimatedCalories": 640,
-  "carbs": 48.5,
-  "protein": 34.5,
-  "fat": 32.5,
+  "foodName": "ชื่อเมนูตามที่ผู้ใช้ระบุและภาพ (เช่น ข้าวสวยหมูทอดกระเทียม หรือ ข้าวสะโพกไก่ทอด + ปีกบน 2 ชิ้น)",
+  "foodNameEn": "English Dish Name with components",
+  "estimatedCalories": 540,
+  "carbs": 48,
+  "protein": 28,
+  "fat": 24,
   "fiber": 2,
   "sugar": 1,
-  "sodium": 750,
-  "portionDescription": "1 จาน (ข้าวสวย + หมูทอดกระเทียม + ไข่ดาว 1 ฟอง)",
-  "ingredientsBreakdown": [
-    { "name": "ข้าวสวย", "portion": "1 จาน (~150g)", "grams": 150, "calories": 200, "carbs": 44, "protein": 4, "fat": 0.5 },
-    { "name": "หมูทอดกระเทียม", "portion": "1 ที่ (~120g)", "grams": 120, "calories": 330, "carbs": 4, "protein": 24, "fat": 23 },
-    { "name": "ไข่ดาว", "portion": "1 ฟอง (~50g)", "grams": 50, "calories": 110, "carbs": 0.5, "protein": 6.5, "fat": 9 }
-  ],
-  "ingredients": ["ข้าวสวย 1 จาน (200 kcal)", "หมูทอดกระเทียม (330 kcal)", "ไข่ดาว (110 kcal)"],
+  "sodium": 680,
+  "portionDescription": "1 จานมาตรฐาน (ข้าวสวย + หมูทอดกระเทียม)",
+  "ingredients": ["ข้าวสวย 1 จาน (~200 kcal)", "หมูทอดกระเทียม 1 ที่ (~320-340 kcal)"],
   "healthScore": "โปรตีนสูง / อิ่มนาน",
-  "nutritionAdvice": "มีโปรตีนคุณภาพดี ควรรับประทานร่วมกับผักสดเพื่อเพิ่มใยอาหารและวิตามิน",
+  "nutritionAdvice": "มีโปรตีนคุณภาพดี ควรรับประทานร่วมกับผักเคียงสดเพื่อเพิ่มใยอาหารและช่วยการย่อย",
   "confidence": "high"
 }
 `;
@@ -197,11 +190,6 @@ const GeminiService = {
         sugar: 2,
         sodium: 740,
         portionDescription: '1 จานมาตรฐาน (~350 กรัม)',
-        ingredientsBreakdown: [
-          { name: 'ข้าวสวย', portion: '1 จาน (~150g)', grams: 150, calories: 200, carbs: 44, protein: 4, fat: 0.5 },
-          { name: 'กะเพราอกไก่', portion: '1 ที่ (~150g)', grams: 150, calories: 210, carbs: 13.5, protein: 23.5, fat: 6.5 },
-          { name: 'ไข่ดาว', portion: '1 ฟอง (~50g)', grams: 50, calories: 110, carbs: 0.5, protein: 6.5, fat: 9 }
-        ],
         ingredients: ['ข้าวหอมมะลิ 1 จาน (~200 kcal)', 'อกไก่ผัดกะเพรา (~210 kcal)', 'ไข่ดาวทอด 1 ฟอง (~110 kcal)'],
         healthScore: 'ดีเยี่ยม (High Protein)',
         nutritionAdvice: 'โปรตีนสูง อิ่มนาน เหมาะสำหรับการสร้างกล้ามเนื้อและควบคุมน้ำหนัก',
@@ -218,11 +206,6 @@ const GeminiService = {
         sugar: 10,
         sodium: 920,
         portionDescription: '1 จาน (~350 กรัม)',
-        ingredientsBreakdown: [
-          { name: 'เส้นจันท์ผัดซอส', portion: '1 ที่ (~200g)', grams: 200, calories: 340, carbs: 58, protein: 6, fat: 10 },
-          { name: 'กุ้งสดและเต้าหู้', portion: '1 ที่ (~100g)', grams: 100, calories: 140, carbs: 4, protein: 14, fat: 6 },
-          { name: 'ไข่ไก่และผักเคียง', portion: '1 ชุด', grams: 50, calories: 80, carbs: 6, protein: 2, fat: 6 }
-        ],
         ingredients: ['เส้นจันท์ผัดซอส', 'กุ้งสด 4-5 ตัว', 'เต้าหู้เหลืองและไข่ไก่', 'ถั่วงอกกุยช่าย'],
         healthScore: 'ปานกลาง (คาร์โบไฮเดรตสูง)',
         nutritionAdvice: 'แนะนำลดการใส่น้ำตาลเพิ่ม และเพิ่มผักเคียงสดเพื่อชะลอการดูดซึมน้ำตาล',
@@ -239,11 +222,6 @@ const GeminiService = {
         sugar: 3,
         sodium: 420,
         portionDescription: '1 ชามสลัด (~320 กรัม)',
-        ingredientsBreakdown: [
-          { name: 'สเต็กแซลมอนย่าง', portion: '1 ชิ้น (~120g)', grams: 120, calories: 240, carbs: 0, protein: 26, fat: 15 },
-          { name: 'อะโวคาโด', portion: 'ครึ่งผล (~70g)', grams: 70, calories: 110, carbs: 6, protein: 1.5, fat: 10 },
-          { name: 'ผักสลัดและน้ำสลัด', portion: '1 ชุด', grams: 130, calories: 100, carbs: 12, protein: 4.5, fat: 3 }
-        ],
         ingredients: ['สเต็กแซลมอนนอร์เวย์ 120g', 'อะโวคาโดสุกครึ่งผล', 'ผักสลัดไฮโดรโปนิกส์รวม', 'น้ำสลัดบัลซามิก'],
         healthScore: 'ดีเยี่ยม (Good Healthy Fats)',
         nutritionAdvice: 'อุดมด้วยโอเมก้า 3 และไขมันดีจากอะโวคาโด ช่วยบำรุงสมองและหัวใจ',
@@ -260,11 +238,6 @@ const GeminiService = {
         sugar: 8,
         sodium: 890,
         portionDescription: '1 เซ็ตมาตรฐาน',
-        ingredientsBreakdown: [
-          { name: 'ส้มตำไทย', portion: '1 จาน (~150g)', grams: 150, calories: 120, carbs: 24, protein: 4, fat: 2 },
-          { name: 'น่องสะโพกไก่ย่าง', portion: '1 ชิ้น (~130g)', grams: 130, calories: 200, carbs: 1, protein: 24, fat: 11.5 },
-          { name: 'ข้าวเหนียวนึ่ง', portion: '1 ห่อ (~80g)', grams: 80, calories: 160, carbs: 27, protein: 4, fat: 0.5 }
-        ],
         ingredients: ['ส้มตำไทย 1 จาน (~120 kcal)', 'น่องสะโพกไก่ย่าง (~200 kcal)', 'ข้าวเหนียวนึ่ง 1 ห่อ (~160 kcal)'],
         healthScore: 'สมดุล (แคลลอรี่กำลังดี)',
         nutritionAdvice: 'มีไฟเบอร์สูงและโปรตีนแน่น แนะนำทานข้าวเหนียวในปริมาณพอเหมาะ',
@@ -281,8 +254,8 @@ const GeminiService = {
   },
 
   /**
-   * คำนวณสารอาหารแบบ Multi-Component Break-down พร้อมแจกแจงรายส่วนประกอบ (Per-Ingredient Breakdown)
-   * รองรับทั้งแบบเมนูจานเดียว (ข้าวหมูทอดไข่ดาว) และแบบบวกเพิ่ม (+ ปีกบนไก่ทอด2 + สะโพกไก่ทอด1)
+   * คำนวณสารอาหารแบบ Multi-Component Break-down ตามชื่อเมนูและส่วนประกอบในข้อความ
+   * รองรับทั้งแบบเมนูจานเดียว (ข้าวสวยหมูทอดกระเทียม) และแบบบวกเพิ่ม (+ ไข่ดาว + ไก่ทอด 2 ชิ้น)
    */
   computeDynamicNutritionFromNote(note) {
     const rawText = note.trim();
@@ -299,73 +272,18 @@ const GeminiService = {
     let totalFiber = 0;
     let totalSugar = 0;
     let totalSodium = 0;
-    
-    const ingredientsBreakdown = [];
-    const ingredientsList = [];
+    let ingredientsList = [];
 
-    // Helper: ดึงจำนวนชิ้น / กรัม / ตัวเลขติดท้ายคำ เช่น "ปีกบนไก่ทอด2", "สะโพกไก่ทอด 1", "ข้าว 150g"
-    const extractQuantityAndGrams = (str) => {
-      // 1. Grams: e.g. "ข้าว 150g", "หมู 100 กรัม", "200 กรัม"
-      const matchGrams = str.match(/(\d+)\s*(?:g|กรัม|gram)/i);
-      const grams = matchGrams ? parseInt(matchGrams[1]) : null;
-
-      // 2. Explicit unit: e.g. "2 ชิ้น", "3 ไม้", "2 ฟอง", "1 ห่อ", "2 จาน"
-      const matchUnit = str.match(/(\d+)\s*(?:ชิ้น|ไม้|ฟอง|ห่อ|จาน|ถ้วย|แก้ว|ลูก|ก้อน|ที่|กล่อง|ตัว)/i);
-      if (matchUnit) {
-        return { qty: Math.max(1, Math.min(parseInt(matchUnit[1]), 20)), grams, unitText: matchUnit[0] };
-      }
-
-      // 3. Trailing number without unit: e.g. "ปีกบนไก่ทอด2", "สะโพกไก่ทอด 1", "หมูปิ้ง3"
-      const matchTrailing = str.match(/(?:[^\d]|^)(\d+)\s*$/);
-      if (matchTrailing && !grams) {
-        const q = Math.max(1, Math.min(parseInt(matchTrailing[1]), 20));
-        return { qty: q, grams: null, unitText: `${q} ชิ้น` };
-      }
-
-      // 4. Leading number: e.g. "2 ปีกบนไก่ทอด"
-      const matchLeading = str.match(/^\s*(\d+)\s+/);
-      if (matchLeading && !grams) {
-        const q = Math.max(1, Math.min(parseInt(matchLeading[1]), 20));
-        return { qty: q, grams: null, unitText: `${q} ชิ้น` };
-      }
-
-      return { qty: 1, grams, unitText: grams ? `${grams} กรัม` : '1 ที่' };
-    };
-
-    // Helper: บันทึกส่วนประกอบย่อยพร้อมคำนวณสะสม
-    const addComponent = (name, portion, grams, cal, c, p, f, na = 0, fib = 0, sug = 0) => {
-      const item = {
-        id: 'ing_' + Math.random().toString(36).substr(2, 9),
-        name,
-        portion,
-        grams: grams || (portion.includes('จาน') ? 150 : portion.includes('ชิ้น') ? 80 : 100),
-        calories: Math.round(cal),
-        carbs: Math.round(c * 10) / 10,
-        protein: Math.round(p * 10) / 10,
-        fat: Math.round(f * 10) / 10,
-        sodium: Math.round(na),
-        fiber: Math.round(fib),
-        sugar: Math.round(sug)
-      };
-
-      ingredientsBreakdown.push(item);
-      ingredientsList.push(`${name} (${portion}) - ${item.calories} kcal`);
-
-      totalCalories += item.calories;
-      totalCarbs += item.carbs;
-      totalProtein += item.protein;
-      totalFat += item.fat;
-      totalSodium += item.sodium;
-      totalFiber += item.fiber;
-      totalSugar += item.sugar;
+    // Helper: ดึงจำนวนชิ้น / ไม้ / ฟอง / ห่อ / จาน / ถ้วย
+    const extractQuantity = (str) => {
+      const match = str.match(/(\d+)\s*(?:ชิ้น|ไม้|ฟอง|ห่อ|จาน|ถ้วย|แก้ว|ลูก|ก้อน|ที่|กล่อง|ตัว)/i);
+      return match ? parseInt(match[1]) : 1;
     };
 
     // ประมวลผลแต่ละส่วนประกอบ (Sub-component)
     subParts.forEach(part => {
       const lower = part.toLowerCase();
-      const parsed = extractQuantityAndGrams(part);
-      const qty = parsed.qty;
-      const grams = parsed.grams;
+      const qty = Math.max(1, Math.min(extractQuantity(part), 10)); // Clamp 1-10
 
       let hasRiceOrStarch = false;
       let hasDishOrMeat = false;
@@ -374,30 +292,24 @@ const GeminiService = {
       // 1. ตรวจจับข้าว / แป้ง / เส้น (Rice & Starch Detection)
       // -------------------------------------------------------------
       if (lower.includes('ข้าวเหนียว')) {
-        const pGrams = grams || (80 * qty);
-        const ratio = grams ? grams / 80 : qty;
-        addComponent('ข้าวเหนียวนึ่ง', `${qty} ห่อ (~${pGrams}g)`, pGrams, 160 * ratio, 36 * ratio, 3.5 * ratio, 0.5 * ratio);
+        totalCalories += 160 * qty; totalCarbs += 36 * qty; totalProtein += 3.5 * qty; totalFat += 0.5 * qty;
+        ingredientsList.push(`ข้าวเหนียวนึ่ง (${qty} ห่อ)`);
         hasRiceOrStarch = true;
       } else if (lower.includes('ข้าวมัน')) {
-        const pGrams = grams || (180 * qty);
-        const ratio = grams ? grams / 180 : qty;
-        addComponent('ข้าวมันหุงน้ำซุป', `${qty} จาน (~${pGrams}g)`, pGrams, 280 * ratio, 42 * ratio, 4.5 * ratio, 10 * ratio, 180 * ratio);
+        totalCalories += 280 * qty; totalCarbs += 42 * qty; totalProtein += 4.5 * qty; totalFat += 10 * qty; totalSodium += 180 * qty;
+        ingredientsList.push(`ข้าวมันหุงน้ำซุป (${qty} จาน)`);
         hasRiceOrStarch = true;
       } else if (lower.includes('ข้าวผัด')) {
-        const pGrams = grams || (220 * qty);
-        const ratio = grams ? grams / 220 : qty;
-        addComponent('ข้าวผัดปรุงรส', `${qty} จาน (~${pGrams}g)`, pGrams, 360 * ratio, 52 * ratio, 7 * ratio, 14 * ratio, 450 * ratio);
+        totalCalories += 360 * qty; totalCarbs += 52 * qty; totalProtein += 7 * qty; totalFat += 14 * qty; totalSodium += 450 * qty;
+        ingredientsList.push(`ข้าวผัดปรุงรส (${qty} จาน)`);
         hasRiceOrStarch = true;
-      } else if (lower.startsWith('ข้าวสวย') || lower.startsWith('ข้าวเปล่า') || lower.startsWith('ข้าวกล้อง') || lower.startsWith('ข้าวไรซ์เบอร์รี่') || lower.startsWith('ข้าว') || lower.includes('ข้าวสวย') || lower.includes('ข้าวเปล่า') || lower.includes('ข้าวกล้อง') || lower.includes('ข้าวไรซ์เบอร์รี่')) {
-        const pGrams = grams || (150 * qty);
-        const ratio = grams ? grams / 150 : qty;
-        const riceName = lower.includes('ข้าวกล้อง') ? 'ข้าวกล้อง' : lower.includes('ข้าวไรซ์เบอร์รี่') ? 'ข้าวไรซ์เบอร์รี่' : 'ข้าวสวย';
-        addComponent(riceName, `${qty} จาน/ทัพพี (~${pGrams}g)`, pGrams, 200 * ratio, 44 * ratio, 4 * ratio, 0.5 * ratio);
+      } else if (lower.startsWith('ข้าวสวย') || lower.startsWith('ข้าวเปล่า') || lower.startsWith('ข้าวกล้อง') || lower.startsWith('ข้าวไรซ์เบอร์รี่') || lower.startsWith('ข้าว') || lower.includes('ข้าวสวย') || lower.includes('ข้าวเปล่า')) {
+        totalCalories += 200 * qty; totalCarbs += 44 * qty; totalProtein += 4 * qty; totalFat += 0.5 * qty;
+        ingredientsList.push(`ข้าวสวย (${qty} จาน/ทัพพี)`);
         hasRiceOrStarch = true;
       } else if (lower.includes('เส้นก๋วยเตี๋ยว') || lower.includes('บะหมี่') || lower.includes('เส้นเล็ก') || lower.includes('เส้นใหญ่') || lower.includes('วุ้นเส้น')) {
-        const pGrams = grams || (140 * qty);
-        const ratio = grams ? grams / 140 : qty;
-        addComponent('เส้นก๋วยเตี๋ยว/บะหมี่', `${qty} ชาม (~${pGrams}g)`, pGrams, 180 * ratio, 40 * ratio, 3 * ratio, 1 * ratio);
+        totalCalories += 180 * qty; totalCarbs += 40 * qty; totalProtein += 3 * qty; totalFat += 1 * qty;
+        ingredientsList.push(`เส้น (${qty} ชาม)`);
         hasRiceOrStarch = true;
       }
 
@@ -405,149 +317,192 @@ const GeminiService = {
       // 2. ตรวจจับกับข้าว / เนื้อสัตว์ / เมนูจานหลัก (Dish & Meat Detection)
       // -------------------------------------------------------------
       // 2.1 เมนูกระเทียม / หมูทอด / ไก่ทอดกระเทียม
-      if (lower.includes('หมูทอดกระเทียม') || lower.includes('หมูกระเทียม') || lower.includes('หมูผัดกระเทียม') || (lower.includes('หมูทอด') && lower.includes('กระเทียม'))) {
-        addComponent('หมูทอดกระเทียม', `${qty} ที่ (~${120 * qty}g)`, 120 * qty, 330 * qty, 4 * qty, 24 * qty, 23 * qty, 520 * qty);
+      if (lower.includes('หมูทอดกระเทียม') || lower.includes('หมูกระเทียม') || lower.includes('หมูผัดกระเทียม')) {
+        totalCalories += 330 * qty; totalCarbs += 4 * qty; totalProtein += 24 * qty; totalFat += 23 * qty; totalSodium += 520 * qty;
+        ingredientsList.push(`หมูทอดกระเทียม (${qty} ที่)`);
         hasDishOrMeat = true;
-      } else if (lower.includes('ไก่ทอดกระเทียม') || lower.includes('ไก่กระเทียม') || lower.includes('ไก่ผัดกระเทียม') || (lower.includes('ไก่ทอด') && lower.includes('กระเทียม'))) {
-        addComponent('ไก่ทอดกระเทียม', `${qty} ที่ (~${120 * qty}g)`, 120 * qty, 260 * qty, 4 * qty, 26 * qty, 15 * qty, 460 * qty);
+      } else if (lower.includes('ไก่ทอดกระเทียม') || lower.includes('ไก่กระเทียม') || lower.includes('ไก่ผัดกระเทียม')) {
+        totalCalories += 260 * qty; totalCarbs += 4 * qty; totalProtein += 26 * qty; totalFat += 15 * qty; totalSodium += 460 * qty;
+        ingredientsList.push(`ไก่ทอดกระเทียม (${qty} ที่)`);
         hasDishOrMeat = true;
-      } else if (lower.includes('หมูทอด') && !hasDishOrMeat) {
-        addComponent('หมูทอด', `${qty} ที่ (~${120 * qty}g)`, 120 * qty, 300 * qty, 4 * qty, 22 * qty, 22 * qty, 420 * qty);
+      } else if (lower.includes('หมูทอด') && !lower.includes('กระเทียม')) {
+        totalCalories += 300 * qty; totalCarbs += 4 * qty; totalProtein += 22 * qty; totalFat += 22 * qty; totalSodium += 420 * qty;
+        ingredientsList.push(`หมูทอด (${qty} ที่)`);
         hasDishOrMeat = true;
       }
 
       // 2.2 ชิ้นส่วนไก่ (Chicken Cuts & Prep)
       if (lower.includes('สะโพก') && (lower.includes('ทอด') || lower.includes('ไก่ทอด'))) {
-        addComponent('สะโพกไก่ทอด', `${qty} ชิ้น (~${130 * qty}g)`, 130 * qty, 270 * qty, 6 * qty, 20 * qty, 19 * qty, 280 * qty);
+        totalCalories += 270 * qty; totalCarbs += 6 * qty; totalProtein += 20 * qty; totalFat += 19 * qty; totalSodium += 280 * qty;
+        ingredientsList.push(`สะโพกไก่ทอด (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if (lower.includes('สะโพก') && (lower.includes('ย่าง') || lower.includes('อบ') || lower.includes('ต้ม'))) {
-        addComponent('สะโพกไก่ย่าง/อบ', `${qty} ชิ้น (~${120 * qty}g)`, 120 * qty, 180 * qty, 1 * qty, 22 * qty, 10 * qty, 220 * qty);
+        totalCalories += 180 * qty; totalCarbs += 1 * qty; totalProtein += 22 * qty; totalFat += 10 * qty; totalSodium += 220 * qty;
+        ingredientsList.push(`สะโพกไก่ย่าง (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if ((lower.includes('ปีกบน') || lower.includes('ปีกไก่') || lower.includes('ปีกกลาง')) && (lower.includes('ทอด') || lower.includes('ไก่ทอด'))) {
-        addComponent('ปีกบนไก่ทอด', `${qty} ชิ้น (~${50 * qty}g)`, 50 * qty, 100 * qty, 2 * qty, 8 * qty, 7 * qty, 150 * qty);
+        totalCalories += 100 * qty; totalCarbs += 2 * qty; totalProtein += 8 * qty; totalFat += 7 * qty; totalSodium += 150 * qty;
+        ingredientsList.push(`ปีกบนไก่ทอด (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if ((lower.includes('ปีกบน') || lower.includes('ปีกไก่') || lower.includes('ปีกกลาง')) && (lower.includes('ย่าง') || lower.includes('ต้ม'))) {
-        addComponent('ปีกไก่ย่าง', `${qty} ชิ้น (~${45 * qty}g)`, 45 * qty, 75 * qty, 0 * qty, 8 * qty, 4.5 * qty, 120 * qty);
+        totalCalories += 75 * qty; totalCarbs += 0 * qty; totalProtein += 8 * qty; totalFat += 4.5 * qty; totalSodium += 120 * qty;
+        ingredientsList.push(`ปีกไก่ย่าง (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if (lower.includes('น่อง') && (lower.includes('ทอด') || lower.includes('ไก่ทอด'))) {
-        addComponent('น่องไก่ทอด', `${qty} ชิ้น (~${90 * qty}g)`, 90 * qty, 180 * qty, 5 * qty, 14 * qty, 11 * qty, 240 * qty);
+        totalCalories += 180 * qty; totalCarbs += 5 * qty; totalProtein += 14 * qty; totalFat += 11 * qty; totalSodium += 240 * qty;
+        ingredientsList.push(`น่องไก่ทอด (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if (lower.includes('น่อง') && (lower.includes('ย่าง') || lower.includes('ต้ม') || lower.includes('อบ'))) {
-        addComponent('น่องไก่ย่าง/ต้ม', `${qty} ชิ้น (~${80 * qty}g)`, 80 * qty, 120 * qty, 0 * qty, 16 * qty, 6 * qty, 180 * qty);
+        totalCalories += 120 * qty; totalCarbs += 0 * qty; totalProtein += 16 * qty; totalFat += 6 * qty; totalSodium += 180 * qty;
+        ingredientsList.push(`น่องไก่ย่าง (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if (lower.includes('อกไก่') && (lower.includes('ต้ม') || lower.includes('นึ่ง') || lower.includes('ย่าง') || lower.includes('คลีน'))) {
-        addComponent('อกไก่คลีน (ต้ม/ย่าง)', `${qty} ชิ้น (~${120 * qty}g)`, 120 * qty, 165 * qty, 0 * qty, 33 * qty, 3 * qty, 90 * qty);
+        totalCalories += 165 * qty; totalCarbs += 0 * qty; totalProtein += 33 * qty; totalFat += 3 * qty; totalSodium += 90 * qty;
+        ingredientsList.push(`อกไก่ต้ม/ย่าง (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if (lower.includes('อกไก่ทอด') || lower.includes('ไก่ป๊อป') || lower.includes('นักเก็ต')) {
-        addComponent('อกไก่ทอด/นักเก็ต', `${qty} ชิ้น (~${100 * qty}g)`, 100 * qty, 240 * qty, 10 * qty, 24 * qty, 11 * qty, 320 * qty);
+        totalCalories += 240 * qty; totalCarbs += 10 * qty; totalProtein += 24 * qty; totalFat += 11 * qty; totalSodium += 320 * qty;
+        ingredientsList.push(`อกไก่ทอด (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ไก่ทอด') && !hasDishOrMeat) {
-        addComponent('ไก่ทอด', `${qty} ชิ้น (~${100 * qty}g)`, 100 * qty, 220 * qty, 5 * qty, 18 * qty, 14 * qty, 280 * qty);
+        totalCalories += 220 * qty; totalCarbs += 5 * qty; totalProtein += 18 * qty; totalFat += 14 * qty; totalSodium += 280 * qty;
+        ingredientsList.push(`ไก่ทอด (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ไก่ย่าง') && !hasDishOrMeat) {
-        addComponent('ไก่ย่าง', `${qty} ชิ้น (~${100 * qty}g)`, 100 * qty, 140 * qty, 1 * qty, 18 * qty, 7 * qty, 220 * qty);
+        totalCalories += 140 * qty; totalCarbs += 1 * qty; totalProtein += 18 * qty; totalFat += 7 * qty; totalSodium += 220 * qty;
+        ingredientsList.push(`ไก่ย่าง (${qty} ชิ้น)`);
         hasDishOrMeat = true;
       }
 
       // 2.3 หมู / เนื้อ / ซีฟู้ด / ไข่
       if (lower.includes('หมูปิ้ง')) {
-        addComponent('หมูปิ้ง', `${qty} ไม้ (~${40 * qty}g)`, 40 * qty, 130 * qty, 4 * qty, 8 * qty, 9 * qty, 200 * qty, 0, 3 * qty);
+        totalCalories += 130 * qty; totalCarbs += 4 * qty; totalProtein += 8 * qty; totalFat += 9 * qty; totalSodium += 200 * qty; totalSugar += 3 * qty;
+        ingredientsList.push(`หมูปิ้ง (${qty} ไม้)`);
         hasDishOrMeat = true;
-      } else if (lower.includes('หมูกรอบ') && !lower.includes('กะเพรา') && !lower.includes('คะน้า') && !lower.includes('พริกแกง')) {
-        addComponent('หมูกรอบ', `${qty} ส่วน (~${100 * qty}g)`, 100 * qty, 360 * qty, 4 * qty, 16 * qty, 32 * qty, 380 * qty);
+      } else if (lower.includes('หมูกรอบ') && !lower.includes('กะเพรา') && !lower.includes('คะน้า')) {
+        totalCalories += 360 * qty; totalCarbs += 4 * qty; totalProtein += 16 * qty; totalFat += 32 * qty; totalSodium += 380 * qty;
+        ingredientsList.push(`หมูกรอบ (${qty} ส่วน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('คอหมูย่าง')) {
-        addComponent('คอหมูย่าง', `${qty} ส่วน (~${100 * qty}g)`, 100 * qty, 260 * qty, 2 * qty, 18 * qty, 20 * qty, 300 * qty);
+        totalCalories += 260 * qty; totalCarbs += 2 * qty; totalProtein += 18 * qty; totalFat += 20 * qty; totalSodium += 300 * qty;
+        ingredientsList.push(`คอหมูย่าง (${qty} ส่วน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('หมูแดง') || lower.includes('หมูอบ')) {
-        addComponent('หมูแดง/หมูอบ', `${qty} ส่วน (~${100 * qty}g)`, 100 * qty, 200 * qty, 6 * qty, 22 * qty, 9 * qty, 280 * qty);
+        totalCalories += 200 * qty; totalCarbs += 6 * qty; totalProtein += 22 * qty; totalFat += 9 * qty; totalSodium += 280 * qty;
+        ingredientsList.push(`หมูแดง (${qty} ส่วน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ขาหมู')) {
-        addComponent('ขาหมูพะโล้', `${qty} ที่ (~${150 * qty}g)`, 150 * qty, 350 * qty, 4 * qty, 22 * qty, 28 * qty, 550 * qty);
+        totalCalories += 350 * qty; totalCarbs += 4 * qty; totalProtein += 22 * qty; totalFat += 28 * qty; totalSodium += 550 * qty;
+        ingredientsList.push(`ขาหมูพะโล้ (${qty} ที่)`);
         hasDishOrMeat = true;
       }
 
       // 2.4 เมนูผัดกะเพรา & ผัดผัก
       if (lower.includes('กะเพราหมูกรอบ')) {
-        addComponent('ผัดกะเพราหมูกรอบ', `${qty} ที่ (~${150 * qty}g)`, 150 * qty, 380 * qty, 8 * qty, 18 * qty, 32 * qty, 650 * qty);
+        totalCalories += 380 * qty; totalCarbs += 8 * qty; totalProtein += 18 * qty; totalFat += 32 * qty; totalSodium += 650 * qty;
+        ingredientsList.push(`ผัดกะเพราหมูกรอบ (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('กะเพราหมู') || lower.includes('กะเพราหมูสับ') || lower.includes('กะเพราหมูชิ้น')) {
-        addComponent('ผัดกะเพราหมู', `${qty} ที่ (~${150 * qty}g)`, 150 * qty, 260 * qty, 8 * qty, 22 * qty, 16 * qty, 620 * qty);
+        totalCalories += 260 * qty; totalCarbs += 8 * qty; totalProtein += 22 * qty; totalFat += 16 * qty; totalSodium += 620 * qty;
+        ingredientsList.push(`ผัดกะเพราหมู (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('กะเพราไก่') || lower.includes('กะเพราอกไก่')) {
-        addComponent('ผัดกะเพราไก่', `${qty} ที่ (~${150 * qty}g)`, 150 * qty, 210 * qty, 8 * qty, 26 * qty, 9 * qty, 580 * qty);
+        totalCalories += 210 * qty; totalCarbs += 8 * qty; totalProtein += 26 * qty; totalFat += 9 * qty; totalSodium += 580 * qty;
+        ingredientsList.push(`ผัดกะเพราไก่ (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('กะเพราเนื้อ')) {
-        addComponent('ผัดกะเพราเนื้อ', `${qty} ที่ (~${150 * qty}g)`, 150 * qty, 280 * qty, 8 * qty, 24 * qty, 17 * qty, 640 * qty);
+        totalCalories += 280 * qty; totalCarbs += 8 * qty; totalProtein += 24 * qty; totalFat += 17 * qty; totalSodium += 640 * qty;
+        ingredientsList.push(`ผัดกะเพราเนื้อ (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('กะเพรากุ้ง') || lower.includes('กะเพราหมึก') || lower.includes('กะเพราทะเล') || lower.includes('กะเพราซีฟู้ด')) {
-        addComponent('ผัดกะเพราทะเล', `${qty} ที่ (~${140 * qty}g)`, 140 * qty, 180 * qty, 8 * qty, 20 * qty, 7 * qty, 590 * qty);
+        totalCalories += 180 * qty; totalCarbs += 8 * qty; totalProtein += 20 * qty; totalFat += 7 * qty; totalSodium += 590 * qty;
+        ingredientsList.push(`ผัดกะเพราทะเล (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('กะเพรา') && !hasDishOrMeat) {
-        addComponent('ผัดกะเพรา', `${qty} ที่ (~${150 * qty}g)`, 150 * qty, 240 * qty, 8 * qty, 22 * qty, 14 * qty, 620 * qty);
+        totalCalories += 240 * qty; totalCarbs += 8 * qty; totalProtein += 22 * qty; totalFat += 14 * qty; totalSodium += 620 * qty;
+        ingredientsList.push(`ผัดกะเพรา (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('คะน้าหมูกรอบ') || lower.includes('แขนงหมูกรอบ')) {
-        addComponent('ผัดคะน้าหมูกรอบ', `${qty} ที่ (~${160 * qty}g)`, 160 * qty, 340 * qty, 10 * qty, 16 * qty, 28 * qty, 580 * qty);
+        totalCalories += 340 * qty; totalCarbs += 10 * qty; totalProtein += 16 * qty; totalFat += 28 * qty; totalSodium += 580 * qty;
+        ingredientsList.push(`ผัดคะน้าหมูกรอบ (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('พริกแกงหมูกรอบ')) {
-        addComponent('ผัดพริกแกงหมูกรอบ', `${qty} ที่ (~${160 * qty}g)`, 160 * qty, 380 * qty, 10 * qty, 16 * qty, 32 * qty, 620 * qty);
+        totalCalories += 380 * qty; totalCarbs += 10 * qty; totalProtein += 16 * qty; totalFat += 32 * qty; totalSodium += 620 * qty;
+        ingredientsList.push(`ผัดพริกแกงหมูกรอบ (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('พริกแกงหมู') || lower.includes('พริกแกงไก่') || lower.includes('ผัดพริกแกง')) {
-        addComponent('ผัดพริกแกง', `${qty} ที่ (~${150 * qty}g)`, 150 * qty, 260 * qty, 10 * qty, 20 * qty, 16 * qty, 580 * qty);
+        totalCalories += 260 * qty; totalCarbs += 10 * qty; totalProtein += 20 * qty; totalFat += 16 * qty; totalSodium += 580 * qty;
+        ingredientsList.push(`ผัดพริกแกง (${qty} ที่)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ผัดผักรวม') || lower.includes('ผัดผักบุ้ง') || lower.includes('ผัดกะหล่ำ')) {
-        addComponent('ผัดผัก', `${qty} ที่ (~${150 * qty}g)`, 150 * qty, 140 * qty, 10 * qty, 4 * qty, 10 * qty, 450 * qty);
+        totalCalories += 140 * qty; totalCarbs += 10 * qty; totalProtein += 4 * qty; totalFat += 10 * qty; totalSodium += 450 * qty;
+        ingredientsList.push(`ผัดผัก (${qty} ที่)`);
         hasDishOrMeat = true;
       }
 
       // 2.5 เมนูไข่
       if (lower.includes('ไข่ดาว')) {
-        addComponent('ไข่ดาว', `${qty} ฟอง (~${50 * qty}g)`, 50 * qty, 110 * qty, 0.5 * qty, 6.5 * qty, 9 * qty, 70 * qty);
+        totalCalories += 110 * qty; totalCarbs += 0.5 * qty; totalProtein += 6.5 * qty; totalFat += 9 * qty; totalSodium += 70 * qty;
+        ingredientsList.push(`ไข่ดาว (${qty} ฟอง)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ไข่เจียวหมูสับ')) {
-        addComponent('ไข่เจียวหมูสับ', `${qty} ฟอง (~${80 * qty}g)`, 80 * qty, 240 * qty, 2 * qty, 14 * qty, 20 * qty, 280 * qty);
+        totalCalories += 240 * qty; totalCarbs += 2 * qty; totalProtein += 14 * qty; totalFat += 20 * qty; totalSodium += 280 * qty;
+        ingredientsList.push(`ไข่เจียวหมูสับ (${qty} ฟอง)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ไข่เจียว')) {
-        addComponent('ไข่เจียว', `${qty} ฟอง (~${60 * qty}g)`, 60 * qty, 160 * qty, 1 * qty, 6.5 * qty, 14 * qty, 150 * qty);
+        totalCalories += 160 * qty; totalCarbs += 1 * qty; totalProtein += 6.5 * qty; totalFat += 14 * qty; totalSodium += 150 * qty;
+        ingredientsList.push(`ไข่เจียว (${qty} ฟอง)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ไข่ต้ม') || lower.includes('ไข่ลวก') || lower.includes('ไข่ออนเซ็น')) {
-        addComponent('ไข่ต้ม/ลวก', `${qty} ฟอง (~${50 * qty}g)`, 50 * qty, 75 * qty, 0.5 * qty, 6.5 * qty, 5 * qty, 60 * qty);
+        totalCalories += 75 * qty; totalCarbs += 0.5 * qty; totalProtein += 6.5 * qty; totalFat += 5 * qty; totalSodium += 60 * qty;
+        ingredientsList.push(`ไข่ต้ม (${qty} ฟอง)`);
         hasDishOrMeat = true;
       }
 
       // 2.6 เมนูแกง / ซุป / ต้ม / ส้มตำ
       if (lower.includes('ส้มตำ') || lower.includes('ตำไทย') || lower.includes('ตำปลาร้า')) {
-        addComponent('ส้มตำ', `${qty} จาน (~${160 * qty}g)`, 160 * qty, 120 * qty, 24 * qty, 4 * qty, 2 * qty, 850 * qty, 4 * qty, 8 * qty);
+        totalCalories += 120 * qty; totalCarbs += 24 * qty; totalProtein += 4 * qty; totalFat += 2 * qty; totalFiber += 4 * qty; totalSugar += 8 * qty; totalSodium += 850 * qty;
+        ingredientsList.push(`ส้มตำ (${qty} จาน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ลาบ') || lower.includes('น้ำตก')) {
-        addComponent('ลาบ/น้ำตก', `${qty} จาน (~${130 * qty}g)`, 130 * qty, 180 * qty, 6 * qty, 20 * qty, 9 * qty, 620 * qty);
+        totalCalories += 180 * qty; totalCarbs += 6 * qty; totalProtein += 20 * qty; totalFat += 9 * qty; totalSodium += 620 * qty;
+        ingredientsList.push(`ลาบ/น้ำตก (${qty} จาน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ต้มยำ')) {
-        addComponent('ต้มยำ', `${qty} ถ้วย (~${200 * qty}g)`, 200 * qty, 140 * qty, 8 * qty, 18 * qty, 4 * qty, 750 * qty);
+        totalCalories += 140 * qty; totalCarbs += 8 * qty; totalProtein += 18 * qty; totalFat += 4 * qty; totalSodium += 750 * qty;
+        ingredientsList.push(`ต้มยำ (${qty} ถ้วย)`);
         hasDishOrMeat = true;
       } else if (lower.includes('แกงจืด') || lower.includes('ต้มจืด')) {
-        addComponent('แกงจืดเต้าหู้หมูสับ', `${qty} ถ้วย (~${200 * qty}g)`, 200 * qty, 120 * qty, 4 * qty, 14 * qty, 5 * qty, 580 * qty);
+        totalCalories += 120 * qty; totalCarbs += 4 * qty; totalProtein += 14 * qty; totalFat += 5 * qty; totalSodium += 580 * qty;
+        ingredientsList.push(`แกงจืดเต้าหู้หมูสับ (${qty} ถ้วย)`);
         hasDishOrMeat = true;
       } else if (lower.includes('แกงเขียวหวาน') || lower.includes('พะแนง') || lower.includes('มัสมั่น') || lower.includes('แกงกะทิ')) {
-        addComponent('แกงกะทิ', `${qty} ถ้วย (~${200 * qty}g)`, 200 * qty, 320 * qty, 14 * qty, 18 * qty, 22 * qty, 680 * qty);
+        totalCalories += 320 * qty; totalCarbs += 14 * qty; totalProtein += 18 * qty; totalFat += 22 * qty; totalSodium += 680 * qty;
+        ingredientsList.push(`แกงกะทิ (${qty} ถ้วย)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ผัดไทย')) {
-        addComponent('ผัดไทย', `${qty} จาน (~${300 * qty}g)`, 300 * qty, 520 * qty, 65 * qty, 20 * qty, 20 * qty, 820 * qty);
+        totalCalories += 520 * qty; totalCarbs += 65 * qty; totalProtein += 20 * qty; totalFat += 20 * qty; totalSodium += 820 * qty;
+        ingredientsList.push(`ผัดไทย (${qty} จาน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ผัดซีอิ๊ว')) {
-        addComponent('ผัดซีอิ๊ว', `${qty} จาน (~${300 * qty}g)`, 300 * qty, 540 * qty, 62 * qty, 22 * qty, 22 * qty, 850 * qty);
+        totalCalories += 540 * qty; totalCarbs += 62 * qty; totalProtein += 22 * qty; totalFat += 22 * qty; totalSodium += 850 * qty;
+        ingredientsList.push(`ผัดซีอิ๊ว (${qty} จาน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('ราดหน้า')) {
-        addComponent('ราดหน้า', `${qty} จาน (~${350 * qty}g)`, 350 * qty, 440 * qty, 54 * qty, 20 * qty, 16 * qty, 890 * qty);
+        totalCalories += 440 * qty; totalCarbs += 54 * qty; totalProtein += 20 * qty; totalFat += 16 * qty; totalSodium += 890 * qty;
+        ingredientsList.push(`ราดหน้า (${qty} จาน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('สเต็ก')) {
-        addComponent('สเต็ก', `${qty} จาน (~${250 * qty}g)`, 250 * qty, 380 * qty, 12 * qty, 38 * qty, 20 * qty, 520 * qty);
+        totalCalories += 380 * qty; totalCarbs += 12 * qty; totalProtein += 38 * qty; totalFat += 20 * qty; totalSodium += 520 * qty;
+        ingredientsList.push(`สเต็ก (${qty} จาน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('สลัด')) {
-        addComponent('สลัดผัก', `${qty} จาน (~${180 * qty}g)`, 180 * qty, 180 * qty, 12 * qty, 14 * qty, 10 * qty, 280 * qty, 4 * qty);
+        totalCalories += 180 * qty; totalCarbs += 12 * qty; totalProtein += 14 * qty; totalFat += 10 * qty; totalFiber += 4 * qty; totalSodium += 280 * qty;
+        ingredientsList.push(`สลัดผัก (${qty} จาน)`);
         hasDishOrMeat = true;
       } else if (lower.includes('กาแฟ') || lower.includes('ลาเต้') || lower.includes('ชาเขียว') || lower.includes('ชานม')) {
-        addComponent('เครื่องดื่ม', `${qty} แก้ว (~${250 * qty}ml)`, 250 * qty, 160 * qty, 24 * qty, 4 * qty, 5 * qty, 0, 0, 18 * qty);
+        totalCalories += 160 * qty; totalCarbs += 24 * qty; totalProtein += 4 * qty; totalFat += 5 * qty; totalSugar += 18 * qty;
+        ingredientsList.push(`เครื่องดื่ม (${qty} แก้ว)`);
         hasDishOrMeat = true;
       }
 
@@ -555,7 +510,12 @@ const GeminiService = {
       // 2.7 กรณีไม่ตรงกับอะไรเลย
       // -------------------------------------------------------------
       if (!hasRiceOrStarch && !hasDishOrMeat) {
-        addComponent(part, `${qty} ที่`, 100 * qty, 250 * qty, 25 * qty, 15 * qty, 10 * qty, 350 * qty);
+        totalCalories += 250 * qty;
+        totalCarbs += 25 * qty;
+        totalProtein += 15 * qty;
+        totalFat += 10 * qty;
+        totalSodium += 350 * qty;
+        ingredientsList.push(`${part} (${qty} ที่)`);
       }
     });
 
@@ -588,26 +548,20 @@ const GeminiService = {
       advice = 'มีปริมาณไขมันสูง แนะนำทานร่วมกับผักสดเพื่อช่วยการย่อยและดูดซึม';
     }
 
-    const portionSummary = ingredientsBreakdown.length > 0
-      ? `1 มื้อ (${ingredientsBreakdown.map(i => `${i.name} ${i.portion}`).join(' + ')})`
-      : `1 จาน (${rawText})`;
-
     return {
       foodName: rawText,
       foodNameEn: `Custom: ${rawText}`,
       estimatedCalories: Math.round(totalCalories),
-      carbs: Math.round(totalCarbs * 10) / 10,
-      protein: Math.round(totalProtein * 10) / 10,
-      fat: Math.round(totalFat * 10) / 10,
+      carbs: Math.round(totalCarbs),
+      protein: Math.round(totalProtein),
+      fat: Math.round(totalFat),
       fiber: Math.round(totalFiber || 2),
       sugar: Math.round(totalSugar || 2),
       sodium: Math.round(totalSodium || 600),
-      portionDescription: portionSummary,
-      ingredientsBreakdown: ingredientsBreakdown,
+      portionDescription: `1 มื้อ (${ingredientsList.join(' + ')})`,
       ingredients: ingredientsList,
       healthScore: healthScore,
       nutritionAdvice: advice,
-      confidence: 'high',
       source: 'smart_simulator',
       userNoteApplied: true
     };

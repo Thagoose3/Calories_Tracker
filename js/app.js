@@ -1,18 +1,13 @@
 /**
- * NutriTrack AI - Main Application Controller (SPA)
- * Coordinates UI events, Tab Navigation, Gemini AI scanning,
- * Per-Ingredient Breakdown, Custom Grams & Components Editor,
- * Analytics charts, and LocalStorage data binding.
+ * NutriTrack AI - Main Application Controller
+ * Manages State, UI Transitions, Event Listeners, and Data Binding
  */
 
 const App = {
-  // Application Reactive State
   state: {
     currentTab: 'dashboard',
-    selectedDate: '',
+    selectedDate: '', // Initialized to local today in init()
     activeScannedResult: null,
-    currentIngredientsBreakdown: [],
-    tempEditingIngredients: [],
     currentPortionMultiplier: 1.0,
     selectedImageFile: null,
     analyticsDays: 30,
@@ -49,7 +44,7 @@ const App = {
   bindEvents() {
     // Nav Tabs
     document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
         const tab = btn.getAttribute('data-tab');
         this.switchTab(tab);
       });
@@ -83,14 +78,14 @@ const App = {
     // Profile Calculator Form Events
     this.bindProfileEvents();
 
-    // Modals & Pop-ups
+    // Modals
     this.bindModalEvents();
 
     // Demo Data Button
     document.getElementById('btn-seed-demo')?.addEventListener('click', () => {
       this.showConfirmDeleteModal(
-        'โหลดข้อมูลตัวอย่าง (Demo)',
-        'คุณต้องการโหลดชุดข้อมูลจำลอง 30 วันเพื่อทดลองดูสถิติและกราฟหรือไม่? (ข้อมูลเดิมของคุณจะถูกลบและแทนที่)',
+        'ยืนยันการโหลดข้อมูลตัวอย่าง (Demo)',
+        'คุณต้องการโหลดข้อมูลตัวอย่าง 30 วันเพื่อทดลองดูกราฟและสถิติหรือไม่? (ข้อมูลบันทึกปัจจุบันจะถูกแทนที่)',
         () => {
           Storage.seedDemoData();
           this.state.selectedHistoryIds.clear();
@@ -105,10 +100,10 @@ const App = {
     document.querySelectorAll('.btn-analytics-range').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.btn-analytics-range').forEach(b => {
-          b.classList.remove('active', 'bg-white', 'text-emerald-700', 'shadow-xs');
+          b.classList.remove('active', 'bg-white', 'text-emerald-700', 'shadow-sm');
           b.classList.add('text-slate-600');
         });
-        btn.classList.add('active', 'bg-white', 'text-emerald-700', 'shadow-xs');
+        btn.classList.add('active', 'bg-white', 'text-emerald-700', 'shadow-sm');
         btn.classList.remove('text-slate-600');
         this.state.analyticsDays = parseInt(btn.getAttribute('data-days')) || 30;
         this.renderAnalytics();
@@ -145,7 +140,7 @@ const App = {
 
       this.showConfirmDeleteModal(
         `ยืนยันการลบ ${count} รายการที่เลือก`,
-        `คุณต้องการลบรายการอาหารที่เลือกไว้ทั้งหมด ${count} รายการนี้ใช่หรือไม่? ข้อมูลจะไม่สามารถกู้คืนได้`,
+        `คุณต้องการลบรายการอาหารที่เลือกทั้งหมด ${count} รายการใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้`,
         () => {
           Storage.deleteMeals(Array.from(this.state.selectedHistoryIds));
           this.state.selectedHistoryIds.clear();
@@ -173,11 +168,11 @@ const App = {
     document.querySelectorAll('.nav-tab').forEach(btn => {
       const isTarget = btn.getAttribute('data-tab') === tabName;
       if (isTarget) {
-        btn.classList.add('active', 'bg-emerald-500', 'text-white', 'shadow-xs', 'shadow-emerald-500/20');
-        btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        btn.classList.add('active', 'text-emerald-700', 'bg-emerald-50');
+        btn.classList.remove('text-slate-600');
       } else {
-        btn.classList.remove('active', 'bg-emerald-500', 'text-white', 'shadow-xs', 'shadow-emerald-500/20');
-        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        btn.classList.remove('active', 'text-emerald-700', 'bg-emerald-50');
+        btn.classList.add('text-slate-600');
       }
     });
 
@@ -186,17 +181,19 @@ const App = {
       view.classList.add('hidden');
     });
 
-    const activeView = document.getElementById(`view-${tabName}`);
-    if (activeView) {
-      activeView.classList.remove('hidden');
+    const targetView = document.getElementById(`view-${tabName}`);
+    if (targetView) {
+      targetView.classList.remove('hidden');
     }
 
+    // Refresh specific view
     if (tabName === 'dashboard') {
       this.renderDashboard();
     } else if (tabName === 'analytics') {
       this.renderAnalytics();
     } else if (tabName === 'profile') {
       this.loadProfileToForm();
+      this.recalculateProfileForm();
     }
 
     if (window.lucide) {
@@ -204,257 +201,251 @@ const App = {
     }
   },
 
-  // Shift Selected Date (+1 or -1 day)
-  shiftDate(offsetDays) {
-    const parts = this.state.selectedDate.split('-');
-    const cur = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-    cur.setDate(cur.getDate() + offsetDays);
-
-    this.state.selectedDate = this.formatLocalDate(cur);
+  // Shift selected date by delta days
+  shiftDate(delta) {
+    const parts = (this.state.selectedDate || this.getTodayDate()).split('-').map(Number);
+    const curr = new Date(parts[0], parts[1] - 1, parts[2]);
+    curr.setDate(curr.getDate() + delta);
+    this.state.selectedDate = this.formatLocalDate(curr);
     const datePicker = document.getElementById('selected-date-picker');
     if (datePicker) datePicker.value = this.state.selectedDate;
-
     this.renderDashboard();
   },
 
-  // Refresh All Active Views
+  // Refresh All Application Views
   refreshAll() {
     this.renderDashboard();
-    if (this.state.currentTab === 'analytics') {
-      this.renderAnalytics();
+    this.renderAnalytics();
+    if (window.lucide) {
+      lucide.createIcons();
     }
-    this.renderWaterWidget();
   },
 
-  // Render Dashboard
+  // =========================================================================
+  // DASHBOARD RENDERING
+  // =========================================================================
   renderDashboard() {
     const profile = Storage.getProfile();
-    const date = this.state.selectedDate;
-
     const bmr = Calculator.calculateBMR(profile.gender, profile.weight, profile.height, profile.age);
     const tdee = Calculator.calculateTDEE(bmr, profile.activityLevel);
-    const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customCaloriesTarget);
+    const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customTarget);
     const targetMacros = Calculator.calculateMacros(targetCalories, profile.macroPreset, profile.weight);
 
-    const meals = Storage.getMealsByDate(date);
-    const consumed = meals.reduce((acc, m) => {
-      const p = m.portion || 1;
-      return {
-        calories: acc.calories + (m.calories * p),
-        carbs: acc.carbs + ((m.carbs || 0) * p),
-        protein: acc.protein + ((m.protein || 0) * p),
-        fat: acc.fat + ((m.fat || 0) * p)
-      };
-    }, { calories: 0, carbs: 0, protein: 0, fat: 0 });
+    const meals = Storage.getMealsByDate(this.state.selectedDate);
+    const budget = Calculator.calculateDailyBudget(targetCalories, meals);
 
-    const budget = Calculator.calculateBudget(targetCalories, consumed.calories);
+    // Update Quick Profile Box
+    document.getElementById('dash-weight').textContent = profile.weight.toFixed(1);
+    const bmiData = Calculator.calculateBMI(profile.weight, profile.height);
+    document.getElementById('dash-bmi').textContent = bmiData.bmi;
+    document.getElementById('dash-bmr').textContent = bmr.toLocaleString();
+    document.getElementById('dash-tdee').textContent = targetCalories.toLocaleString();
 
-    // Update Calorie Display Numbers
-    const targetCalEl = document.getElementById('dash-target-cal');
-    if (targetCalEl) targetCalEl.textContent = targetCalories.toLocaleString();
+    // Update Hero Calorie Ring
+    document.getElementById('val-target-kcal').textContent = targetCalories.toLocaleString();
+    document.getElementById('val-consumed-kcal').textContent = budget.consumed.toLocaleString();
+    document.getElementById('val-consumed-percent').textContent = `${budget.rawPercentage}%`;
 
-    const consumedCalEl = document.getElementById('dash-consumed-cal');
-    if (consumedCalEl) consumedCalEl.textContent = Math.round(consumed.calories).toLocaleString();
+    const remainingValEl = document.getElementById('val-remaining-kcal');
+    const remainingLabelEl = document.getElementById('label-remaining-title');
+    const budgetStatusBadge = document.getElementById('badge-budget-status');
+    const adviceBox = document.getElementById('box-remaining-tip');
+    const adviceText = document.getElementById('text-remaining-advice');
+    const progressCircle = document.getElementById('calorie-progress-circle');
 
-    const remainEl = document.getElementById('dash-remaining-cal');
-    const remainDesc = document.getElementById('dash-remaining-label');
+    const circumference = 251.2;
+    const progressPct = Math.min(budget.rawPercentage, 100);
+    const offset = circumference - (circumference * (progressPct / 100));
+    progressCircle.style.strokeDashoffset = offset;
 
-    if (remainEl && remainDesc) {
-      if (budget.isOver) {
-        remainEl.textContent = `+${Math.round(budget.overAmount).toLocaleString()}`;
-        remainEl.className = 'text-3xl sm:text-4xl font-extrabold text-rose-600 tracking-tight';
-        remainDesc.textContent = 'เกินงบประมาณ (kcal)';
-        remainDesc.className = 'text-xs text-rose-500 font-semibold mt-1';
+    if (budget.isOver) {
+      const overAmount = Math.abs(budget.remaining);
+      remainingLabelEl.textContent = 'เกินเป้าหมายไป';
+      remainingLabelEl.className = 'text-xs font-semibold text-rose-500';
+      remainingValEl.textContent = `+${overAmount.toLocaleString()}`;
+      remainingValEl.className = 'text-3xl font-extrabold tracking-tight text-rose-600';
+      progressCircle.setAttribute('stroke', '#ef4444');
+
+      budgetStatusBadge.textContent = 'เกินเป้าหมาย';
+      budgetStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+
+      adviceBox.className = 'p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-rose-950 text-xs flex items-start space-x-2';
+      adviceText.textContent = `วันนี้คุณได้รับพลังงานเกินเป้าหมายไป ${overAmount} kcal ลองเพิ่มการขยับร่างกายหรือเดินเร็วเพื่อเผาผลาญส่วนเกิน`;
+    } else {
+      remainingLabelEl.textContent = 'ทานได้อีก';
+      remainingLabelEl.className = 'text-xs font-medium text-slate-500';
+      remainingValEl.textContent = budget.remaining.toLocaleString();
+      remainingValEl.className = 'text-3xl font-extrabold tracking-tight text-slate-800';
+      progressCircle.setAttribute('stroke', '#10b981');
+
+      budgetStatusBadge.textContent = budget.consumed === 0 ? 'ยังไม่มีข้อมูล' : 'ควบคุมได้ดี';
+      budgetStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+      adviceBox.className = 'p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs flex items-start space-x-2';
+      if (budget.remaining > 500) {
+        adviceText.textContent = `คุณยังมีพลังงานเหลือ ${budget.remaining} kcal สำหรับมื้อต่อไป เลือกอาหารที่มีโปรตีนและผักเพื่อความอิ่ม`;
+      } else if (budget.remaining > 0) {
+        adviceText.textContent = `เหลือพลังงานอีก ${budget.remaining} kcal ใกล้ถึงเป้าหมายประจำวันแล้ว`;
       } else {
-        remainEl.textContent = Math.round(budget.remaining).toLocaleString();
-        remainEl.className = 'text-3xl sm:text-4xl font-extrabold text-emerald-600 tracking-tight';
-        remainDesc.textContent = 'ทานได้อีก (kcal)';
-        remainDesc.className = 'text-xs text-slate-500 font-semibold mt-1';
+        adviceText.textContent = `ยินดีด้วย! คุณทานได้ครบตามเป้าหมายพอดีอย่างสมดุล`;
       }
     }
 
-    // Dynamic Ring SVG Circle
-    const circle = document.getElementById('dash-ring-progress');
-    if (circle) {
-      const circumference = 2 * Math.PI * 80;
-      const progressPercent = Math.min(100, budget.percentage);
-      const offset = circumference - (progressPercent / 100 * circumference);
-      circle.style.strokeDashoffset = offset;
-      circle.style.stroke = budget.isOver ? '#f43f5e' : '#10b981';
-    }
+    // Update Macro Progress Bars
+    document.getElementById('macro-carbs-cur').textContent = budget.macros.carbs;
+    document.getElementById('macro-carbs-target').textContent = targetMacros.carbs;
+    const carbPct = Math.min(Math.round((budget.macros.carbs / targetMacros.carbs) * 100), 100);
+    document.getElementById('bar-macro-carbs').style.width = `${carbPct}%`;
 
-    // Advice text
-    const adviceEl = document.getElementById('dash-nutrition-advice');
-    if (adviceEl) {
-      if (budget.isOver) {
-        adviceEl.textContent = `วันนี้คุณทานเกินเป้าหมายไป ${Math.round(budget.overAmount)} kcal แนะนำเดินย่อยหรือปรับลดของหวานในมื้อถัดไป`;
-      } else if (budget.remaining < 300) {
-        adviceEl.textContent = `ยอดเยี่ยม! คุณใกล้ถึงเป้าหมายแคลลอรี่วันนี้แล้ว (เหลืออีก ${Math.round(budget.remaining)} kcal)`;
-      } else {
-        adviceEl.textContent = `คุณยังมีพลังงานคงเหลืออีก ${Math.round(budget.remaining)} kcal อย่าลืมทานโปรตีนและดื่มน้ำให้เพียงพอ`;
-      }
-    }
+    document.getElementById('macro-protein-cur').textContent = budget.macros.protein;
+    document.getElementById('macro-protein-target').textContent = targetMacros.protein;
+    const proteinPct = Math.min(Math.round((budget.macros.protein / targetMacros.protein) * 100), 100);
+    document.getElementById('bar-macro-protein').style.width = `${proteinPct}%`;
 
-    // Macronutrient Bars
-    this.updateMacroBar('carbs', consumed.carbs, targetMacros.carbs, 'bg-emerald-500');
-    this.updateMacroBar('protein', consumed.protein, targetMacros.protein, 'bg-blue-500');
-    this.updateMacroBar('fat', consumed.fat, targetMacros.fat, 'bg-amber-500');
+    document.getElementById('macro-fat-cur').textContent = budget.macros.fat;
+    document.getElementById('macro-fat-target').textContent = targetMacros.fat;
+    const fatPct = Math.min(Math.round((budget.macros.fat / targetMacros.fat) * 100), 100);
+    document.getElementById('bar-macro-fat').style.width = `${fatPct}%`;
 
-    // Render Meals by Categories
+    // Render Water Tracker
+    this.renderWaterWidget(profile.weight);
+
+    // Render Meal Categories
     this.renderMealCategories(meals);
-    this.renderWaterWidget();
 
-    // Date header label
-    const isToday = date === this.getTodayDate();
-    const dateLabelEl = document.getElementById('dash-date-badge');
-    if (dateLabelEl) {
-      dateLabelEl.textContent = isToday ? 'วันนี้' : date;
+    if (window.lucide) {
+      lucide.createIcons();
     }
   },
 
-  updateMacroBar(type, currentVal, targetVal, colorClass) {
-    const valEl = document.getElementById(`dash-${type}-val`);
-    const targetEl = document.getElementById(`dash-${type}-target`);
-    const barEl = document.getElementById(`dash-${type}-bar`);
-
-    const cur = Math.round(currentVal);
-    const tgt = Math.round(targetVal);
-    const pct = tgt > 0 ? Math.min(100, Math.round((cur / tgt) * 100)) : 0;
-
-    if (valEl) valEl.textContent = `${cur}g`;
-    if (targetEl) targetEl.textContent = `/ ${tgt}g (${pct}%)`;
-    if (barEl) barEl.style.width = `${pct}%`;
-  },
-
-  // Render Categorized Meals in Dashboard
+  // Render Meal Categories (Breakfast, Lunch, Dinner, Snack)
   renderMealCategories(meals) {
     const categories = ['breakfast', 'lunch', 'dinner', 'snack'];
+    let totalCount = meals.length;
+    document.getElementById('dash-total-items-count').textContent = `รวม ${totalCount} รายการ`;
 
     categories.forEach(cat => {
-      const container = document.getElementById(`list-meals-${cat}`);
-      const calBadge = document.getElementById(`cal-${cat}-badge`);
-      if (!container) return;
-
       const catMeals = meals.filter(m => m.mealType === cat);
-      const catCal = catMeals.reduce((sum, m) => sum + (m.calories * (m.portion || 1)), 0);
+      const container = document.getElementById(`list-${cat}`);
+      const kcalTotalEl = document.getElementById(`kcal-${cat}`);
 
-      if (calBadge) {
-        calBadge.textContent = `${Math.round(catCal)} kcal`;
-      }
+      const totalKcal = catMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
+      if (kcalTotalEl) kcalTotalEl.textContent = totalKcal.toLocaleString();
+
+      if (!container) return;
 
       if (catMeals.length === 0) {
         container.innerHTML = `
-          <div class="py-3 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
-            ยังไม่มีรายการอาหารในมื้อนี้
+          <div class="text-center py-3 text-slate-300 text-xs">
+            ยังไม่มีรายการในมื้อนี้
           </div>
         `;
       } else {
         container.innerHTML = catMeals.map(meal => `
-          <div class="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-between group hover:border-emerald-300 transition">
-            <div class="flex-1 pr-3">
-              <div class="flex items-center space-x-2">
-                <span class="font-bold text-xs text-slate-800">${meal.foodName}</span>
-                ${meal.portion && meal.portion !== 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">${meal.portion}x</span>` : ''}
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition group">
+            <div class="flex items-center space-x-2.5 overflow-hidden">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100/60 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">
+                ${meal.portion ? `${meal.portion}x` : '1x'}
               </div>
-              <div class="flex items-center space-x-2 text-[10px] text-slate-400 mt-0.5">
-                <span>คาร์บ: ${Math.round(meal.carbs || 0)}g</span>
-                <span>•</span>
-                <span>โปรตีน: ${Math.round(meal.protein || 0)}g</span>
-                <span>•</span>
-                <span>ไขมัน: ${Math.round(meal.fat || 0)}g</span>
+              <div class="truncate">
+                <p class="text-xs font-bold text-slate-800 truncate">${meal.foodName}</p>
+                <p class="text-[10px] text-slate-400">
+                  C: ${meal.carbs || 0}g • P: ${meal.protein || 0}g • F: ${meal.fat || 0}g
+                </p>
               </div>
             </div>
-            <div class="flex items-center space-x-3">
-              <span class="font-extrabold text-xs text-emerald-700">${Math.round(meal.calories * (meal.portion || 1))} kcal</span>
-              <button onclick="App.deleteMeal('${meal.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-80 group-hover:opacity-100 transition" title="ลบรายการนี้">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
+
+            <div class="flex items-center space-x-2 flex-shrink-0">
+              <span class="text-xs font-extrabold text-slate-700">${meal.calories} <span class="text-[10px] font-normal text-slate-400">kcal</span></span>
+              <button onclick="App.deleteMeal('${meal.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-80 group-hover:opacity-100 transition" title="ลบรายการ">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
         `).join('');
       }
     });
+  },
 
+  // Render Water Tracker Widget
+  renderWaterWidget(weight) {
+    const targetWater = Calculator.calculateDailyWater(weight);
+    const currentWater = Storage.getWaterByDate(this.state.selectedDate);
+
+    document.getElementById('dash-water-target').textContent = targetWater.toLocaleString();
+    document.getElementById('dash-water-cur').textContent = currentWater.toLocaleString();
+
+    const glassCount = 8;
+    const waterPerGlass = targetWater / glassCount;
+    const filledGlasses = Math.floor(currentWater / 250);
+
+    const iconsContainer = document.getElementById('water-glasses-icons');
+    if (iconsContainer) {
+      let html = '';
+      for (let i = 0; i < glassCount; i++) {
+        const isFilled = i < filledGlasses;
+        html += `
+          <div class="w-5 h-7 rounded-sm border ${isFilled ? 'bg-sky-400 border-sky-500 shadow-sm' : 'bg-slate-100 border-slate-200'} transition-all duration-300"></div>
+        `;
+      }
+      iconsContainer.innerHTML = html;
+    }
+  },
+
+  // Adjust Water (ml)
+  adjustWater(deltaMl) {
+    const current = Storage.getWaterByDate(this.state.selectedDate);
+    const updated = Math.max(0, current + deltaMl);
+    Storage.setWater(this.state.selectedDate, updated);
+    this.renderWaterWidget(Storage.getProfile().weight);
+  },
+
+  // Show Modern Confirm Delete Modal
+  showConfirmDeleteModal(title, desc, onConfirm) {
+    this.state.pendingDeleteAction = onConfirm;
+    const titleEl = document.getElementById('modal-confirm-title');
+    const descEl = document.getElementById('modal-confirm-desc');
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.textContent = desc;
+    document.getElementById('modal-confirm-delete')?.classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
   },
 
-  // Render Water Intake Widget
-  renderWaterWidget() {
-    const profile = Storage.getProfile();
-    const targetWater = Calculator.calculateDailyWater(profile.weight);
-    const currentWater = Storage.getWaterLog(this.state.selectedDate);
-
-    const valEl = document.getElementById('dash-water-val');
-    const targetEl = document.getElementById('dash-water-target');
-    const barEl = document.getElementById('dash-water-bar');
-    const glassesEl = document.getElementById('dash-water-glasses');
-
-    if (valEl) valEl.textContent = `${currentWater.toLocaleString()} มล.`;
-    if (targetEl) targetEl.textContent = `/ เป้าหมาย ${targetWater.toLocaleString()} มล.`;
-
-    const pct = targetWater > 0 ? Math.min(100, Math.round((currentWater / targetWater) * 100)) : 0;
-    if (barEl) barEl.style.width = `${pct}%`;
-
-    const glasses = (currentWater / 250).toFixed(1);
-    if (glassesEl) glassesEl.textContent = `(~${glasses} แก้ว)`;
-  },
-
-  adjustWater(delta) {
-    Storage.adjustWater(this.state.selectedDate, delta);
-    this.renderWaterWidget();
-    this.showToast(`บันทึกน้ำดื่มแล้ว (${delta > 0 ? `+${delta}` : delta} มล.)`, 'info');
-  },
-
-  // Confirmation Delete Modal Helper
-  showConfirmDeleteModal(title, description, onConfirmCallback) {
-    const modal = document.getElementById('modal-confirm-delete');
-    const titleEl = document.getElementById('modal-confirm-title');
-    const descEl = document.getElementById('modal-confirm-desc');
-
-    if (titleEl) titleEl.textContent = title;
-    if (descEl) descEl.textContent = description;
-
-    this.state.pendingDeleteAction = onConfirmCallback;
-    if (modal) modal.classList.remove('hidden');
-  },
-
-  // Update Batch Actions Bar State
+  // Update Batch Actions Toolbar & Select All state
   updateBatchActionsBar() {
-    const bar = document.getElementById('batch-actions-bar');
-    const countEl = document.getElementById('batch-selected-count');
     const count = this.state.selectedHistoryIds.size;
+    const batchBox = document.getElementById('box-batch-actions');
+    const batchCountEl = document.getElementById('val-batch-count');
+    const selectAllCb = document.getElementById('check-select-all-history');
 
-    if (!bar) return;
+    if (batchCountEl) batchCountEl.textContent = count;
 
     if (count > 0) {
-      if (countEl) countEl.textContent = count;
-      bar.classList.remove('hidden');
-      bar.classList.add('flex');
+      batchBox?.classList.remove('hidden');
+      batchBox?.classList.add('flex');
     } else {
-      bar.classList.add('hidden');
-      bar.classList.remove('flex');
+      batchBox?.classList.add('hidden');
+      batchBox?.classList.remove('flex');
     }
 
-    // Refresh history rows highlight
-    document.querySelectorAll('.check-history-item').forEach(cb => {
-      const id = cb.getAttribute('data-id');
-      const row = cb.closest('tr');
-      if (row && id) {
-        if (this.state.selectedHistoryIds.has(id)) {
-          row.classList.add('bg-emerald-50/40');
-        } else {
-          row.classList.remove('bg-emerald-50/40');
-        }
-      }
-    });
+    // Update Select All Checkbox state
+    const allItemCheckboxes = document.querySelectorAll('.check-history-item');
+    if (allItemCheckboxes.length > 0 && selectAllCb) {
+      const allChecked = Array.from(allItemCheckboxes).every(cb => cb.checked);
+      selectAllCb.checked = allChecked;
+      selectAllCb.indeterminate = !allChecked && count > 0;
+    } else if (selectAllCb) {
+      selectAllCb.checked = false;
+      selectAllCb.indeterminate = false;
+    }
   },
 
-  // Delete Individual Meal
+  // Delete Meal with confirmation popup
   deleteMeal(id) {
     const meals = Storage.getMeals();
-    const targetMeal = meals.find(m => m.id === id);
-    const name = targetMeal ? targetMeal.foodName : 'รายการอาหารนี้';
-    const cal = targetMeal ? ` (${Math.round(targetMeal.calories * (targetMeal.portion || 1))} kcal)` : '';
+    const target = meals.find(m => m.id === id);
+    const name = target ? target.foodName : 'รายการอาหารนี้';
+    const cal = target ? ` (${target.calories} kcal)` : '';
 
     this.showConfirmDeleteModal(
       `ยืนยันการลบ "${name}"`,
@@ -463,36 +454,28 @@ const App = {
         Storage.deleteMeal(id);
         this.state.selectedHistoryIds.delete(id);
         this.refreshAll();
-        this.showToast(`ลบ "${name}" แล้ว`, 'info');
+        this.showToast(`ลบรายการ "${name}" แล้ว`, 'info');
       }
     );
   },
 
-  // Scanner UI Event Handlers
+  // =========================================================================
+  // AI SCANNER & FOOD RECOGNITION
+  // =========================================================================
   bindScannerEvents() {
     const fileInput = document.getElementById('file-input-food');
     const cameraInput = document.getElementById('camera-input-food');
-    const uploadPlaceholder = document.getElementById('upload-placeholder');
+    const dropzone = document.getElementById('dropzone');
     const btnTriggerUpload = document.getElementById('btn-trigger-upload');
     const btnTriggerCamera = document.getElementById('btn-trigger-camera');
     const btnClearImage = document.getElementById('btn-clear-image');
     const btnAnalyze = document.getElementById('btn-analyze-food');
     const btnSaveMeal = document.getElementById('btn-save-scanned-meal');
 
-    // Click anywhere on placeholder triggers upload (unless clicking camera button)
-    uploadPlaceholder?.addEventListener('click', (e) => {
-      if (e.target.closest('#btn-trigger-camera')) return;
-      fileInput?.click();
-    });
-
-    btnTriggerUpload?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      fileInput?.click();
-    });
+    btnTriggerUpload?.addEventListener('click', () => fileInput?.click());
     
-    // Camera trigger
-    btnTriggerCamera?.addEventListener('click', (e) => {
-      e.stopPropagation();
+    // Robust camera trigger with fallback across all mobile brands
+    const openCamera = () => {
       if (cameraInput) {
         try {
           cameraInput.click();
@@ -502,28 +485,11 @@ const App = {
       } else {
         fileInput?.click();
       }
-    });
+    };
 
-    // Drag and Drop
-    uploadPlaceholder?.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      uploadPlaceholder.classList.add('border-emerald-500', 'bg-emerald-50/60');
-    });
+    btnTriggerCamera?.addEventListener('click', openCamera);
 
-    uploadPlaceholder?.addEventListener('dragleave', (e) => {
-      e.preventDefault();
-      uploadPlaceholder.classList.remove('border-emerald-500', 'bg-emerald-50/60');
-    });
-
-    uploadPlaceholder?.addEventListener('drop', (e) => {
-      e.preventDefault();
-      uploadPlaceholder.classList.remove('border-emerald-500', 'bg-emerald-50/60');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        this.handleImageSelected(e.dataTransfer.files[0]);
-      }
-    });
-
-    // Global Clipboard Paste (Ctrl+V)
+    // Global Clipboard Paste (Ctrl+V or mobile paste) for instant image scan
     window.addEventListener('paste', (e) => {
       const items = e.clipboardData?.items;
       if (items) {
@@ -553,9 +519,51 @@ const App = {
       }
     });
 
-    btnClearImage?.addEventListener('click', () => this.clearSelectedImage());
+    // Drag & Drop
+    dropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
 
-    // Portion Buttons (0.5x, 1x, 1.5x, 2x)
+    dropzone?.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        this.handleImageSelected(e.dataTransfer.files[0]);
+      }
+    });
+
+    dropzone?.addEventListener('click', (e) => {
+      if (e.target !== btnClearImage && !this.state.selectedImageFile) {
+        fileInput?.click();
+      }
+    });
+
+    btnClearImage?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.clearSelectedImage();
+    });
+
+    // Quick Sample Food Chips
+    document.querySelectorAll('.btn-sample-food').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const foodName = btn.getAttribute('data-name');
+        document.getElementById('input-custom-note').value = foodName;
+        this.executeAnalyze(foodName);
+      });
+    });
+
+    // Analyze Button
+    btnAnalyze?.addEventListener('click', () => {
+      const note = document.getElementById('input-custom-note')?.value || '';
+      this.executeAnalyze(note);
+    });
+
+    // Portion Size Multipliers
     document.querySelectorAll('.btn-portion').forEach(btn => {
       btn.addEventListener('click', () => {
         const mult = parseFloat(btn.getAttribute('data-mult')) || 1.0;
@@ -563,113 +571,52 @@ const App = {
       });
     });
 
-    // Preset food suggestion chips
-    document.querySelectorAll('.btn-quick-dish').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const dishName = chip.getAttribute('data-dish');
-        const noteInput = document.getElementById('input-custom-note');
-        if (noteInput && dishName) {
-          noteInput.value = dishName;
-          this.showToast(`เลือกเมนู "${dishName}" แล้ว`, 'info');
-        }
-      });
-    });
-
-    // Analyze Button
-    btnAnalyze?.addEventListener('click', async () => {
-      const note = document.getElementById('input-custom-note')?.value || '';
-      
-      const emptyState = document.getElementById('analysis-empty-state');
-      const loadingState = document.getElementById('analysis-loading-state');
-      const resultCard = document.getElementById('analysis-result-card');
-
-      emptyState?.classList.add('hidden');
-      resultCard?.classList.add('hidden');
-      loadingState?.classList.remove('hidden');
-
-      try {
-        let analysisResult;
-        if (this.state.selectedImageFile) {
-          analysisResult = await GeminiService.analyzeFoodImage(this.state.selectedImageFile, note);
-        } else {
-          // No image provided: use Smart AI Simulator
-          analysisResult = GeminiService.simulateAnalysis(note);
-        }
-
-        this.state.activeScannedResult = analysisResult;
-        this.state.currentPortionMultiplier = 1.0;
-        this.populateAnalysisResult(analysisResult);
-
-        loadingState?.classList.add('hidden');
-        resultCard?.classList.remove('hidden');
-        this.showToast('วิเคราะห์อาหารและคำนวณแคลลอรี่สำเร็จ!', 'success');
-
-      } catch (err) {
-        console.error('Analysis error:', err);
-        loadingState?.classList.add('hidden');
-        emptyState?.classList.remove('hidden');
-        this.showToast(`เกิดข้อผิดพลาดในการวิเคราะห์: ${err.message}`, 'error');
-      }
-    });
-
-    // Save Scanned Meal to Database
-    btnSaveMeal?.addEventListener('click', () => this.saveActiveScannedMeal());
-
-    // Open Edit Components Modal
-    document.getElementById('btn-open-edit-components')?.addEventListener('click', () => {
-      this.openEditComponentsModal();
-    });
-
-    document.getElementById('btn-add-custom-ingredient')?.addEventListener('click', () => {
-      this.addCustomIngredientRow();
-    });
-
-    document.getElementById('btn-apply-edited-components')?.addEventListener('click', () => {
-      this.applyEditedComponents();
-    });
-
-    // Inline edit listeners on result card to auto-recalc kcal
+    // Live Macro & Calorie Editing on AI Result Card
     const updateCardKcalFromMacros = () => {
-      const c = parseFloat(document.getElementById('res-carbs-input')?.value) || 0;
-      const p = parseFloat(document.getElementById('res-protein-input')?.value) || 0;
-      const f = parseFloat(document.getElementById('res-fat-input')?.value) || 0;
-      const computed = Math.round((c * 4) + (p * 4) + (f * 9));
-      
+      const carbs = parseFloat(document.getElementById('res-carbs-input')?.value) || 0;
+      const protein = parseFloat(document.getElementById('res-protein-input')?.value) || 0;
+      const fat = parseFloat(document.getElementById('res-fat-input')?.value) || 0;
+
+      const carbKcal = carbs * 4;
+      const protKcal = protein * 4;
+      const fatKcal = fat * 9;
+      const totalKcal = Math.round(carbKcal + protKcal + fatKcal);
+
+      const carbEl = document.getElementById('res-carbs-kcal');
+      if (carbEl) carbEl.textContent = `${carbKcal} kcal`;
+
+      const protEl = document.getElementById('res-protein-kcal');
+      if (protEl) protEl.textContent = `${protKcal} kcal`;
+
+      const fatEl = document.getElementById('res-fat-kcal');
+      if (fatEl) fatEl.textContent = `${fatKcal} kcal`;
+
       const calInput = document.getElementById('res-calories-input');
-      if (calInput) calInput.value = computed;
-
-      const carbKcalEl = document.getElementById('res-carbs-kcal');
-      if (carbKcalEl) carbKcalEl.textContent = `${Math.round(c * 4)} kcal`;
-
-      const protKcalEl = document.getElementById('res-protein-kcal');
-      if (protKcalEl) protKcalEl.textContent = `${Math.round(p * 4)} kcal`;
-
-      const fatKcalEl = document.getElementById('res-fat-kcal');
-      if (fatKcalEl) fatKcalEl.textContent = `${Math.round(f * 9)} kcal`;
+      if (calInput && totalKcal > 0) calInput.value = totalKcal;
     };
 
     document.getElementById('res-carbs-input')?.addEventListener('input', updateCardKcalFromMacros);
     document.getElementById('res-protein-input')?.addEventListener('input', updateCardKcalFromMacros);
     document.getElementById('res-fat-input')?.addEventListener('input', updateCardKcalFromMacros);
+
+    // Save Scanned Meal
+    btnSaveMeal?.addEventListener('click', () => {
+      this.saveActiveScannedMeal();
+    });
   },
 
-  // Image Selection Handler
+  // Image Selected Handler
   handleImageSelected(file) {
-    if (!file) return;
     this.state.selectedImageFile = file;
-    const preview = document.getElementById('img-food-preview');
-    const previewContainer = document.getElementById('image-preview-container');
-    const uploadPlaceholder = document.getElementById('upload-placeholder');
+    const previewContainer = document.getElementById('scanner-preview-container');
+    const imagePreview = document.getElementById('scanner-image-preview');
+    const placeholder = document.getElementById('scanner-placeholder');
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      if (preview) preview.src = e.target.result;
-      previewContainer?.classList.remove('hidden');
-      uploadPlaceholder?.classList.add('hidden');
-      this.showToast('โหลดรูปภาพอาหารสำเร็จ!', 'info');
-    };
-    reader.onerror = () => {
-      this.showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+      imagePreview.src = e.target.result;
+      previewContainer.classList.remove('hidden');
+      placeholder.classList.add('hidden');
     };
     reader.readAsDataURL(file);
   },
@@ -677,40 +624,82 @@ const App = {
   // Clear Selected Image
   clearSelectedImage() {
     this.state.selectedImageFile = null;
+    const previewContainer = document.getElementById('scanner-preview-container');
+    const placeholder = document.getElementById('scanner-placeholder');
     const fileInput = document.getElementById('file-input-food');
     const cameraInput = document.getElementById('camera-input-food');
+
+    if (previewContainer) previewContainer.classList.add('hidden');
+    if (placeholder) placeholder.classList.remove('hidden');
     if (fileInput) fileInput.value = '';
     if (cameraInput) cameraInput.value = '';
+  },
 
-    document.getElementById('image-preview-container')?.classList.add('hidden');
-    document.getElementById('upload-placeholder')?.classList.remove('hidden');
+  // Execute AI Analysis
+  async executeAnalyze(customNote = '') {
+    const emptyState = document.getElementById('analysis-empty-state');
+    const loadingState = document.getElementById('analysis-loading-state');
+    const resultCard = document.getElementById('analysis-result-card');
+    const scannerLine = document.getElementById('scanner-line');
+
+    emptyState.classList.add('hidden');
+    resultCard.classList.add('hidden');
+    loadingState.classList.remove('hidden');
+    if (scannerLine) scannerLine.classList.remove('hidden');
+
+    try {
+      let imageInput = this.state.selectedImageFile;
+
+      // If no file selected, create a dummy placeholder image for test
+      if (!imageInput) {
+        imageInput = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      }
+
+      const result = await GeminiService.analyzeFoodImage(imageInput, customNote);
+      this.state.activeScannedResult = result;
+      this.state.currentPortionMultiplier = 1.0;
+
+      this.populateAnalysisResult(result);
+
+      loadingState.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+      if (scannerLine) scannerLine.classList.add('hidden');
+
+      if (result.warning) {
+        this.showToast(result.warning, 'info');
+      } else {
+        this.showToast(`วิเคราะห์อาหารสำเร็จ: ${result.foodName}`, 'success');
+      }
+
+    } catch (err) {
+      console.error(err);
+      loadingState.classList.add('hidden');
+      emptyState.classList.remove('hidden');
+      if (scannerLine) scannerLine.classList.add('hidden');
+      this.showToast('เกิดข้อผิดพลาดในการวิเคราะห์: ' + err.message, 'error');
+    }
   },
 
   // Populate Analysis Result to UI Card
   populateAnalysisResult(result) {
     const mult = this.state.currentPortionMultiplier;
     
-    // Save ingredients breakdown to state
-    this.state.currentIngredientsBreakdown = result.ingredientsBreakdown || [];
-
     const nameInput = document.getElementById('res-food-name-input');
     if (nameInput) nameInput.value = result.foodName || 'อาหารที่ตรวจพบ';
     
     const sourceBadge = document.getElementById('res-source-badge');
-    if (sourceBadge) {
-      if (result.source === 'gemini_api') {
-        sourceBadge.textContent = result.model || 'Gemini 2.5 Flash';
-        sourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
-      } else {
-        sourceBadge.textContent = result.userNoteApplied ? 'Smart AI (คำนวณตามเมนูที่คุณระบุ)' : 'Smart AI Simulator';
-        sourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
-      }
+    if (result.source === 'gemini_api') {
+      sourceBadge.textContent = result.model || 'Gemini 2.5 Flash';
+      sourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+    } else {
+      sourceBadge.textContent = result.userNoteApplied ? 'Smart AI (คำนวณตามเมนูที่คุณระบุ)' : 'Smart AI Simulator';
+      sourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
     }
 
     const calVal = Math.round((result.estimatedCalories || 0) * mult);
-    const carbVal = Math.round((result.carbs || 0) * mult * 10) / 10;
-    const protVal = Math.round((result.protein || 0) * mult * 10) / 10;
-    const fatVal = Math.round((result.fat || 0) * mult * 10) / 10;
+    const carbVal = Math.round((result.carbs || 0) * mult);
+    const protVal = Math.round((result.protein || 0) * mult);
+    const fatVal = Math.round((result.fat || 0) * mult);
 
     const calInput = document.getElementById('res-calories-input');
     if (calInput) calInput.value = calVal;
@@ -726,66 +715,22 @@ const App = {
 
     // Macro kcal labels
     const carbKcalEl = document.getElementById('res-carbs-kcal');
-    if (carbKcalEl) carbKcalEl.textContent = `${Math.round(carbVal * 4)} kcal`;
+    if (carbKcalEl) carbKcalEl.textContent = `${carbVal * 4} kcal`;
 
     const protKcalEl = document.getElementById('res-protein-kcal');
-    if (protKcalEl) protKcalEl.textContent = `${Math.round(protVal * 4)} kcal`;
+    if (protKcalEl) protKcalEl.textContent = `${protVal * 4} kcal`;
 
     const fatKcalEl = document.getElementById('res-fat-kcal');
-    if (fatKcalEl) fatKcalEl.textContent = `${Math.round(fatVal * 9)} kcal`;
+    if (fatKcalEl) fatKcalEl.textContent = `${fatVal * 9} kcal`;
     
-    const fiberEl = document.getElementById('res-fiber');
-    if (fiberEl) fiberEl.textContent = Math.round((result.fiber || 0) * mult);
+    document.getElementById('res-fiber').textContent = Math.round((result.fiber || 0) * mult);
+    document.getElementById('res-sugar').textContent = Math.round((result.sugar || 0) * mult);
+    document.getElementById('res-sodium').textContent = Math.round((result.sodium || 0) * mult);
 
-    const sugarEl = document.getElementById('res-sugar');
-    if (sugarEl) sugarEl.textContent = Math.round((result.sugar || 0) * mult);
+    document.getElementById('res-portion-desc').textContent = result.portionDescription || '1 จาน';
+    document.getElementById('res-nutrition-advice').textContent = result.nutritionAdvice || 'ควรรับประทานอาหารให้หลากหลายครบ 5 หมู่';
 
-    const sodiumEl = document.getElementById('res-sodium');
-    if (sodiumEl) sodiumEl.textContent = Math.round((result.sodium || 0) * mult);
-
-    const portionDescEl = document.getElementById('res-portion-desc');
-    if (portionDescEl) portionDescEl.textContent = result.portionDescription || '1 จาน';
-
-    const adviceEl = document.getElementById('res-nutrition-advice');
-    if (adviceEl) adviceEl.textContent = result.nutritionAdvice || 'ควรรับประทานอาหารให้หลากหลายครบ 5 หมู่';
-
-    // Detailed Per-Ingredient Breakdown Cards
-    const breakdownContainer = document.getElementById('res-ingredients-breakdown-list');
-    if (breakdownContainer) {
-      if (this.state.currentIngredientsBreakdown && this.state.currentIngredientsBreakdown.length > 0) {
-        breakdownContainer.innerHTML = this.state.currentIngredientsBreakdown.map(ing => {
-          const itemCal = Math.round((ing.calories || 0) * mult);
-          const itemC = Math.round((ing.carbs || 0) * mult * 10) / 10;
-          const itemP = Math.round((ing.protein || 0) * mult * 10) / 10;
-          const itemF = Math.round((ing.fat || 0) * mult * 10) / 10;
-          const itemGrams = ing.grams ? `~${Math.round(ing.grams * mult)}g` : '';
-
-          return `
-            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs hover:border-emerald-200 transition">
-              <div class="flex-1 pr-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-bold text-slate-800">${ing.name}</span>
-                  <span class="text-[11px] text-slate-500 font-normal">${ing.portion || ''} ${itemGrams ? `(${itemGrams})` : ''}</span>
-                </div>
-                <div class="flex items-center gap-2 text-[10px] mt-1 flex-wrap">
-                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 font-semibold">คาร์บ ${itemC}g</span>
-                  <span class="px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-800 font-semibold">โปรตีน ${itemP}g</span>
-                  <span class="px-1.5 py-0.5 rounded-md bg-amber-100/80 text-amber-800 font-semibold">ไขมัน ${itemF}g</span>
-                </div>
-              </div>
-              <div class="text-right flex-shrink-0 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs">
-                <span class="font-extrabold text-emerald-700 text-sm">${itemCal}</span>
-                <span class="text-[10px] text-slate-400 block font-medium">kcal</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } else {
-        breakdownContainer.innerHTML = `<p class="text-[11px] text-slate-400 italic">คำนวณแบบรวมเป็น 1 มื้อมาตรฐาน</p>`;
-      }
-    }
-
-    // Ingredients Tags
+    // Ingredients
     const tagsContainer = document.getElementById('res-ingredients-container');
     if (tagsContainer) {
       if (Array.isArray(result.ingredients) && result.ingredients.length > 0) {
@@ -793,7 +738,7 @@ const App = {
           <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${ing}</span>
         `).join('');
       } else {
-        tagsContainer.innerHTML = '<span class="text-[11px] text-slate-400">ระบุตามภาพอาหาร</span>';
+        tagsContainer.innerHTML = '<span class="text-[11px] text-slate-400">ไม่ระบุส่วนประกอบย่อย</span>';
       }
     }
 
@@ -824,224 +769,232 @@ const App = {
     const mult = this.state.currentPortionMultiplier;
     const mealType = document.getElementById('select-meal-type')?.value || 'lunch';
 
-    // Allow user-edited values from inputs
-    const foodName = document.getElementById('res-food-name-input')?.value.trim() || res.foodName || 'อาหารที่สแกนด้วย AI';
-    const calories = parseFloat(document.getElementById('res-calories-input')?.value) || (res.estimatedCalories * mult);
-    const carbs = parseFloat(document.getElementById('res-carbs-input')?.value) || ((res.carbs || 0) * mult);
-    const protein = parseFloat(document.getElementById('res-protein-input')?.value) || ((res.protein || 0) * mult);
-    const fat = parseFloat(document.getElementById('res-fat-input')?.value) || ((res.fat || 0) * mult);
+    // Read directly from user-editable fields
+    const foodName = document.getElementById('res-food-name-input')?.value.trim() || res.foodName || 'อาหารสแกน AI';
+    const calories = parseFloat(document.getElementById('res-calories-input')?.value) || Math.round((res.estimatedCalories || 0) * mult);
+    const carbs = parseFloat(document.getElementById('res-carbs-input')?.value) || Math.round((res.carbs || 0) * mult);
+    const protein = parseFloat(document.getElementById('res-protein-input')?.value) || Math.round((res.protein || 0) * mult);
+    const fat = parseFloat(document.getElementById('res-fat-input')?.value) || Math.round((res.fat || 0) * mult);
 
-    Storage.addMeal({
+    const newMeal = {
       date: this.state.selectedDate,
-      mealType,
-      foodName,
-      foodNameEn: res.foodNameEn || '',
-      calories,
-      portion: 1.0,
-      portionUnit: `${res.portionDescription || '1 จาน'} (${mult}x)`,
-      carbs,
-      protein,
-      fat,
-      fiber: (res.fiber || 0) * mult,
-      sugar: (res.sugar || 0) * mult,
-      sodium: (res.sodium || 0) * mult,
-      ingredients: res.ingredients || []
-    });
+      mealType: mealType,
+      foodName: foodName,
+      calories: Math.round(calories),
+      carbs: Math.round(carbs),
+      protein: Math.round(protein),
+      fat: Math.round(fat),
+      fiber: Math.round((res.fiber || 0) * mult),
+      sugar: Math.round((res.sugar || 0) * mult),
+      sodium: Math.round((res.sodium || 0) * mult),
+      portion: mult,
+      portionUnit: res.portionDescription || 'จาน',
+      ingredients: res.ingredients || [],
+      healthScore: res.healthScore || 'สมดุล',
+      notes: res.nutritionAdvice || ''
+    };
 
-    this.showToast(`บันทึก ${foodName} (${Math.round(calories)} kcal) ลงใน${this.getMealTypeLabel(mealType)}แล้ว!`, 'success');
+    Storage.addMeal(newMeal);
+    this.showToast(`บันทึก ${newMeal.foodName} (${newMeal.calories} kcal) ลงในมื้ออาหารแล้ว!`, 'success');
+    
+    // Switch to dashboard to see updated remaining budget!
     this.switchTab('dashboard');
   },
 
-  getMealTypeLabel(type) {
-    switch (type) {
-      case 'breakfast': return 'มื้อเช้า';
-      case 'lunch': return 'มื้อเที่ยง';
-      case 'dinner': return 'มื้อเย็น';
-      case 'snack': return 'ของว่าง';
-      default: return 'มื้ออาหาร';
-    }
-  },
-
-  // Render Analytics Tab
+  // =========================================================================
+  // ANALYTICS & CHARTS
+  // =========================================================================
   renderAnalytics() {
-    const days = this.state.analyticsDays || 30;
-    const summary = Storage.getAnalyticsSummary(days);
+    const daysCount = this.state.analyticsDays || 30;
+    const allMeals = Storage.getMeals();
+    const weightLogs = Storage.getWeightLogs();
     const profile = Storage.getProfile();
 
     const bmr = Calculator.calculateBMR(profile.gender, profile.weight, profile.height, profile.age);
     const tdee = Calculator.calculateTDEE(bmr, profile.activityLevel);
-    const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customCaloriesTarget);
+    const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customTarget);
 
-    const avgCalEl = document.getElementById('stat-avg-calories');
-    if (avgCalEl) avgCalEl.textContent = summary.averageCalories.toLocaleString();
-
-    const diff = summary.averageCalories - targetCalories;
-    const diffEl = document.getElementById('stat-avg-diff');
-    if (diffEl) {
-      if (summary.averageCalories === 0) {
-        diffEl.textContent = 'ยังไม่มีบันทึกอาหาร';
-        diffEl.className = 'text-[11px] text-slate-400';
-      } else if (diff > 0) {
-        diffEl.textContent = `+${Math.round(diff)} kcal จากเป้าหมาย`;
-        diffEl.className = 'text-[11px] text-rose-500 font-semibold';
-      } else {
-        diffEl.textContent = `${Math.round(diff)} kcal ต่ำกว่าเป้าหมาย`;
-        diffEl.className = 'text-[11px] text-emerald-600 font-semibold';
-      }
-    }
-
-    // Adherence count
-    let onTargetDays = 0;
+    // Build day range points
+    const calorieDataPoints = [];
+    const today = new Date();
+    let totalIntake = 0;
     let daysWithLogs = 0;
-    summary.labels.forEach((dateStr, i) => {
-      const cal = summary.dailyCalories[i];
-      if (cal > 0) {
+    let onTargetDays = 0;
+
+    let macroSum = { carbs: 0, protein: 0, fat: 0 };
+
+    for (let i = daysCount - 1; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const dateStr = this.formatLocalDate(d);
+
+      const dayMeals = allMeals.filter(m => m.date === dateStr);
+      const dayCalories = dayMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
+
+      dayMeals.forEach(m => {
+        macroSum.carbs += Number(m.carbs) || 0;
+        macroSum.protein += Number(m.protein) || 0;
+        macroSum.fat += Number(m.fat) || 0;
+      });
+
+      if (dayCalories > 0) {
+        totalIntake += dayCalories;
         daysWithLogs++;
-        if (Math.abs(cal - targetCalories) <= (targetCalories * 0.15)) {
+        if (dayCalories <= targetCalories * 1.05) {
           onTargetDays++;
         }
       }
-    });
 
-    const adhEl = document.getElementById('stat-adherence-count');
-    if (adhEl) adhEl.textContent = `${onTargetDays} / ${daysWithLogs} วันที่บันทึก`;
-
-    // Weight progress metric
-    const weights = Storage.getWeightHistory();
-    const weightChangeEl = document.getElementById('stat-weight-change');
-    if (weightChangeEl) {
-      if (weights.length >= 2) {
-        const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
-        const firstW = sorted[0].weight;
-        const latestW = sorted[sorted.length - 1].weight;
-        const change = (latestW - firstW).toFixed(1);
-
-        weightChangeEl.textContent = `${change > 0 ? `+${change}` : change} กก.`;
-      } else if (weights.length === 1) {
-        weightChangeEl.textContent = '0.0 กก.';
-      } else {
-        weightChangeEl.textContent = '-';
-      }
+      calorieDataPoints.push({
+        date: dateStr,
+        consumed: dayCalories,
+        target: targetCalories
+      });
     }
 
-    // Chart.js initialization
-    ChartsManager.initCalorieChart(
-      'chart-calorie-history',
-      summary.labels,
-      summary.dailyCalories,
-      targetCalories
-    );
+    // Summary Metric Cards
+    const avgCal = daysWithLogs > 0 ? Math.round(totalIntake / daysWithLogs) : 0;
+    document.getElementById('stat-avg-calories').textContent = avgCal.toLocaleString();
+    const avgDiff = avgCal - targetCalories;
+    const statAvgDiffEl = document.getElementById('stat-avg-diff');
+    if (avgCal === 0) {
+      statAvgDiffEl.textContent = 'ยังไม่มีข้อมูลช่วงนี้';
+    } else if (avgDiff <= 0) {
+      statAvgDiffEl.textContent = `ต่ำกว่าเป้าหมาย ${Math.abs(avgDiff)} kcal (ยอดเยี่ยม)`;
+      statAvgDiffEl.className = 'text-[11px] text-emerald-600 font-medium';
+    } else {
+      statAvgDiffEl.textContent = `เกินเป้าหมาย +${avgDiff} kcal`;
+      statAvgDiffEl.className = 'text-[11px] text-amber-600 font-medium';
+    }
 
-    // Weight Progression Chart
-    const weightDates = [];
-    const weightVals = [];
-    const sortedWeights = [...weights].sort((a, b) => a.date.localeCompare(b.date));
-    sortedWeights.forEach(w => {
-      weightDates.push(w.date);
-      weightVals.push(w.weight);
-    });
+    const adherenceRate = daysWithLogs > 0 ? Math.round((onTargetDays / daysWithLogs) * 100) : 0;
+    document.getElementById('stat-adherence-rate').textContent = adherenceRate;
+    document.getElementById('stat-adherence-count').textContent = `${onTargetDays} / ${daysWithLogs} วันที่บันทึก`;
 
-    ChartsManager.initWeightChart(
-      'chart-weight-trend',
-      weightDates,
-      weightVals
-    );
+    document.getElementById('stat-total-meals').textContent = allMeals.length.toLocaleString();
 
-    // Macronutrient Distribution Doughnut
-    ChartsManager.initMacroDoughnut(
-      'chart-macro-doughnut',
-      summary.totalCarbs,
-      summary.totalProtein,
-      summary.totalFat
-    );
+    // Weight difference in range
+    const cutoffDate = new Date(today);
+    cutoffDate.setDate(today.getDate() - daysCount);
+    const filteredWeights = weightLogs.filter(w => new Date(w.date) >= cutoffDate);
+    
+    if (filteredWeights.length >= 2) {
+      const firstW = filteredWeights[0].weight;
+      const lastW = filteredWeights[filteredWeights.length - 1].weight;
+      const diffW = (lastW - firstW).toFixed(1);
+      const sign = diffW > 0 ? `+${diffW}` : diffW;
+      document.getElementById('stat-weight-change').textContent = sign;
+    } else if (filteredWeights.length === 1) {
+      document.getElementById('stat-weight-change').textContent = '0.0';
+    } else {
+      document.getElementById('stat-weight-change').textContent = '-';
+    }
 
-    // History Table
+    // Render Charts
+    ChartsManager.renderCalorieChart('chart-calorie-history', calorieDataPoints);
+    ChartsManager.renderMacroDoughnut('chart-macro-doughnut', macroSum);
+    ChartsManager.renderWeightChart('chart-weight-history', filteredWeights.length > 0 ? filteredWeights : weightLogs, profile.targetWeight);
+
+    // Render History Feed Table
     this.renderHistoryTable();
   },
 
-  // Render Meal History Table with Batch Selection
-  renderHistoryTable(filterText = '') {
+  // Render Historical Meal Table with Checkboxes
+  renderHistoryTable(searchTerm = '') {
     const tableBody = document.getElementById('table-history-body');
     if (!tableBody) return;
 
     let meals = Storage.getMeals();
-    if (filterText) {
-      const q = filterText.toLowerCase();
-      meals = meals.filter(m => m.foodName.toLowerCase().includes(q) || m.mealType.toLowerCase().includes(q) || m.date.includes(q));
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      meals = meals.filter(m => (m.foodName && m.foodName.toLowerCase().includes(q)) || (m.date && m.date.includes(q)));
     }
 
     if (meals.length === 0) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="7" class="py-8 text-center text-xs text-slate-400">
-            ${filterText ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีประวัติการบันทึกอาหาร'}
-          </td>
+          <td colspan="7" class="text-center py-6 text-slate-400">ไม่พบรายการอาหาร</td>
         </tr>
       `;
       this.updateBatchActionsBar();
       return;
     }
 
+    const mealTypeLabels = {
+      breakfast: '🍳 มื้อเช้า',
+      lunch: '🍲 มื้อเที่ยง',
+      dinner: '🥗 มื้อเย็น',
+      snack: '☕ ของว่าง'
+    };
+
     tableBody.innerHTML = meals.map(m => `
       <tr class="hover:bg-slate-50 transition ${this.state.selectedHistoryIds.has(m.id) ? 'bg-emerald-50/40' : ''}">
-        <td class="py-2.5 px-3 text-center">
+        <td class="py-2.5 px-3 w-8">
           <input type="checkbox" class="check-history-item w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 cursor-pointer" data-id="${m.id}" ${this.state.selectedHistoryIds.has(m.id) ? 'checked' : ''}>
         </td>
-        <td class="py-2.5 px-3 font-semibold text-slate-600">${m.date}</td>
-        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-700">${this.getMealTypeLabel(m.mealType)}</span></td>
+        <td class="py-2.5 px-3 font-medium text-slate-600">${m.date}</td>
+        <td class="py-2.5 px-3 font-medium text-slate-700">${mealTypeLabels[m.mealType] || m.mealType}</td>
         <td class="py-2.5 px-3 font-bold text-slate-800">${m.foodName} ${m.portion && m.portion !== 1 ? `<span class="text-xs text-emerald-600 font-normal">(${m.portion}x)</span>` : ''}</td>
-        <td class="py-2.5 px-3 font-extrabold text-emerald-700">${Math.round(m.calories * (m.portion || 1))}</td>
-        <td class="py-2.5 px-3 text-slate-500 text-[11px]">${Math.round((m.carbs || 0) * (m.portion || 1))} / ${Math.round((m.protein || 0) * (m.portion || 1))} / ${Math.round((m.fat || 0) * (m.portion || 1))}</td>
+        <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${m.calories} <span class="text-[10px] text-slate-400 font-normal">kcal</span></td>
+        <td class="py-2.5 px-3 text-center text-slate-500">${m.carbs || 0}g / ${m.protein || 0}g / ${m.fat || 0}g</td>
         <td class="py-2.5 px-3 text-right">
           <button onclick="App.deleteMeal('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบรายการนี้">
-            <i data-lucide="trash-2" class="w-4 h-4 text-rose-500"></i>
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
           </button>
         </td>
       </tr>
     `).join('');
 
-    // Bind individual checkboxes
-    tableBody.querySelectorAll('.check-history-item').forEach(cb => {
+    // Bind individual row checkbox listeners
+    document.querySelectorAll('.check-history-item').forEach(cb => {
       cb.addEventListener('change', (e) => {
         const id = cb.getAttribute('data-id');
+        const row = cb.closest('tr');
         if (id) {
           if (e.target.checked) {
             this.state.selectedHistoryIds.add(id);
+            row?.classList.add('bg-emerald-50/40');
           } else {
             this.state.selectedHistoryIds.delete(id);
+            row?.classList.remove('bg-emerald-50/40');
           }
-          this.updateBatchActionsBar();
         }
+        this.updateBatchActionsBar();
       });
     });
 
     this.updateBatchActionsBar();
-    if (window.lucide) lucide.createIcons();
+
+    if (window.lucide) {
+      lucide.createIcons();
+    }
   },
 
-  // Bind Profile Form Events
+  // =========================================================================
+  // PROFILE & CALCULATOR
+  // =========================================================================
   bindProfileEvents() {
-    // Gender buttons
-    document.querySelectorAll('.btn-gender').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.btn-gender').forEach(b => {
-          b.classList.remove('active', 'bg-emerald-600', 'text-white', 'font-bold');
-          b.classList.add('bg-slate-100', 'text-slate-700');
-        });
-        btn.classList.add('active', 'bg-emerald-600', 'text-white', 'font-bold');
-        btn.classList.remove('bg-slate-100', 'text-slate-700');
-        this.recalculateProfileForm();
-      });
-    });
+    const form = document.getElementById('form-user-profile');
+    const inputs = ['prof-age', 'prof-height', 'prof-weight', 'prof-activity', 'prof-goal', 'prof-target-weight', 'prof-macro-preset', 'prof-custom-kcal'];
 
-    // Inputs on input change
-    ['prof-age', 'prof-height', 'prof-weight', 'prof-activity', 'prof-goal', 'prof-macro-preset', 'prof-custom-kcal'].forEach(id => {
+    inputs.forEach(id => {
       const el = document.getElementById(id);
       el?.addEventListener('input', () => this.recalculateProfileForm());
       el?.addEventListener('change', () => this.recalculateProfileForm());
     });
 
-    // Custom goal dropdown toggle
+    // Gender Switch buttons
+    document.querySelectorAll('.btn-gender').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn-gender').forEach(b => {
+          b.className = 'btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-white border-slate-200 text-slate-600';
+        });
+        btn.className = 'btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-emerald-50 border-emerald-500 text-emerald-700';
+        this.recalculateProfileForm();
+      });
+    });
+
+    // Goal change (toggle custom calorie field)
     document.getElementById('prof-goal')?.addEventListener('change', (e) => {
       const customBox = document.getElementById('box-custom-calories');
       if (e.target.value === 'custom') {
@@ -1049,91 +1002,71 @@ const App = {
       } else {
         customBox?.classList.add('hidden');
       }
-      this.recalculateProfileForm();
     });
 
-    // Save profile form
-    document.getElementById('form-profile')?.addEventListener('submit', (e) => {
+    // Save Profile Form Submit
+    form?.addEventListener('submit', (e) => {
       e.preventDefault();
       this.saveProfileFromForm();
     });
 
-    // Weight Logger Form
+    // Log Weight Form Submit
     document.getElementById('form-log-weight')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const weightVal = parseFloat(document.getElementById('input-weight-val').value);
-      const dateVal = document.getElementById('input-weight-date').value || this.getTodayDate();
+      const date = document.getElementById('input-weight-date').value || this.getTodayDate();
+      const val = parseFloat(document.getElementById('input-weight-val').value);
       const notes = document.getElementById('input-weight-notes').value || '';
 
-      if (!weightVal || weightVal < 20 || weightVal > 300) {
+      if (!val || val < 20 || val > 300) {
         this.showToast('กรุณากรอกน้ำหนักที่ถูกต้อง (20 - 300 กก.)', 'error');
         return;
       }
 
-      Storage.addWeightLog({ date: dateVal, weight: weightVal, notes });
-      Storage.updateProfile({ weight: weightVal });
-
+      Storage.logWeight(date, val, notes);
+      this.showToast(`บันทึกน้ำหนัก ${val} กก. สำหรับวันที่ ${date} แล้ว!`, 'success');
       document.getElementById('input-weight-val').value = '';
-      document.getElementById('input-weight-notes').value = '';
-      document.getElementById('modal-weight-logger').classList.add('hidden');
-
-      this.showToast(`บันทึกน้ำหนัก ${weightVal} กก. เรียบร้อยแล้ว!`, 'success');
-      this.loadProfileToForm();
       this.refreshAll();
     });
 
-    document.getElementById('btn-open-weight-modal')?.addEventListener('click', () => {
-      this.openWeightModal();
-    });
+    // Set default weight date to today
+    const weightDateInput = document.getElementById('input-weight-date');
+    if (weightDateInput) weightDateInput.value = this.getTodayDate();
   },
 
-  // Load Profile to Form
+  // Load Saved Profile into Form
   loadProfileToForm() {
     const profile = Storage.getProfile();
-
+    
+    // Gender buttons
     document.querySelectorAll('.btn-gender').forEach(btn => {
-      if (btn.getAttribute('data-gender') === profile.gender) {
-        btn.classList.add('active', 'bg-emerald-600', 'text-white', 'font-bold');
-        btn.classList.remove('bg-slate-100', 'text-slate-700');
+      const g = btn.getAttribute('data-gender');
+      if (g === profile.gender) {
+        btn.className = 'btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-emerald-50 border-emerald-500 text-emerald-700';
       } else {
-        btn.classList.remove('active', 'bg-emerald-600', 'text-white', 'font-bold');
-        btn.classList.add('bg-slate-100', 'text-slate-700');
+        btn.className = 'btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-white border-slate-200 text-slate-600';
       }
     });
 
-    const ageEl = document.getElementById('prof-age');
-    if (ageEl) ageEl.value = profile.age || 28;
-
-    const heightEl = document.getElementById('prof-height');
-    if (heightEl) heightEl.value = profile.height || 175;
-
-    const weightEl = document.getElementById('prof-weight');
-    if (weightEl) weightEl.value = profile.weight || 72;
-
-    const actEl = document.getElementById('prof-activity');
-    if (actEl) actEl.value = profile.activityLevel || 'moderate';
-
-    const goalEl = document.getElementById('prof-goal');
-    if (goalEl) goalEl.value = profile.goal || 'lose_standard';
-
-    const customCalEl = document.getElementById('prof-custom-kcal');
-    if (customCalEl) customCalEl.value = profile.customCaloriesTarget || 2000;
-
-    const macroPresetEl = document.getElementById('prof-macro-preset');
-    if (macroPresetEl) macroPresetEl.value = profile.macroPreset || 'lean_fit';
+    document.getElementById('prof-age').value = profile.age || 28;
+    document.getElementById('prof-height').value = profile.height || 175;
+    document.getElementById('prof-weight').value = profile.weight || 72;
+    document.getElementById('prof-activity').value = profile.activityLevel || 'moderate';
+    document.getElementById('prof-goal').value = profile.goal || 'lose_standard';
+    document.getElementById('prof-target-weight').value = profile.targetWeight || 66;
+    document.getElementById('prof-macro-preset').value = profile.macroPreset || 'high_protein';
+    
+    if (profile.customTarget) {
+      document.getElementById('prof-custom-kcal').value = profile.customTarget;
+    }
 
     if (profile.goal === 'custom') {
       document.getElementById('box-custom-calories')?.classList.remove('hidden');
-    } else {
-      document.getElementById('box-custom-calories')?.classList.add('hidden');
     }
-
-    this.recalculateProfileForm();
   },
 
-  // Live Recalculate Profile Stats in UI
+  // Recalculate Live Formula on Form Inputs
   recalculateProfileForm() {
-    const activeGenderBtn = document.querySelector('.btn-gender.active');
+    const activeGenderBtn = document.querySelector('.btn-gender.bg-emerald-50');
     const gender = activeGenderBtn ? activeGenderBtn.getAttribute('data-gender') : 'male';
     const age = parseInt(document.getElementById('prof-age')?.value) || 28;
     const height = parseFloat(document.getElementById('prof-height')?.value) || 175;
@@ -1150,17 +1083,10 @@ const App = {
     const water = Calculator.calculateDailyWater(weight);
     const bmiData = Calculator.calculateBMI(weight, height);
 
-    const bmrEl = document.getElementById('calc-bmr');
-    if (bmrEl) bmrEl.textContent = bmr.toLocaleString();
-
-    const tdeeEl = document.getElementById('calc-tdee');
-    if (tdeeEl) tdeeEl.textContent = tdee.toLocaleString();
-
-    const targetEl = document.getElementById('calc-target');
-    if (targetEl) targetEl.textContent = target.toLocaleString();
-
-    const waterEl = document.getElementById('calc-water');
-    if (waterEl) waterEl.textContent = water.toLocaleString();
+    document.getElementById('calc-bmr').textContent = bmr.toLocaleString();
+    document.getElementById('calc-tdee').textContent = tdee.toLocaleString();
+    document.getElementById('calc-target').textContent = target.toLocaleString();
+    document.getElementById('calc-water').textContent = water.toLocaleString();
 
     // Live Target Macros Breakdown
     const carbEl = document.getElementById('calc-carb-target');
@@ -1173,231 +1099,56 @@ const App = {
     if (protRatioEl) protRatioEl.textContent = `(${targetMacros.proteinPerKg}g/กก.)`;
     if (fatEl) fatEl.textContent = `${targetMacros.fat}g`;
 
-    const bmiEl = document.getElementById('calc-bmi');
-    if (bmiEl) bmiEl.textContent = bmiData.bmi;
-
+    document.getElementById('calc-bmi').textContent = bmiData.bmi;
     const bmiStatusEl = document.getElementById('calc-bmi-status');
-    if (bmiStatusEl) {
-      bmiStatusEl.textContent = bmiData.status.split('(')[0].trim();
-      bmiStatusEl.className = `px-2 py-0.5 ml-2 rounded-full font-semibold ${bmiData.statusBg}`;
-    }
-
-    const idealWeightEl = document.getElementById('calc-ideal-weight');
-    if (idealWeightEl) idealWeightEl.textContent = `${bmiData.idealMinWeight} - ${bmiData.idealMaxWeight} กก.`;
-  },
-
-  // -------------------------------------------------------------
-  // Edit Components & Grams Modal Implementation
-  // -------------------------------------------------------------
-  openEditComponentsModal() {
-    if (!this.state.currentIngredientsBreakdown || this.state.currentIngredientsBreakdown.length === 0) {
-      const res = this.state.activeScannedResult || {};
-      this.state.tempEditingIngredients = [
-        {
-          id: 'ing_' + Math.random().toString(36).substr(2, 9),
-          name: res.foodName || 'เมนูหลัก',
-          portion: res.portionDescription || '1 จาน',
-          grams: 250,
-          calories: res.estimatedCalories || 450,
-          carbs: res.carbs || 50,
-          protein: res.protein || 25,
-          fat: res.fat || 15
-        }
-      ];
-    } else {
-      this.state.tempEditingIngredients = JSON.parse(JSON.stringify(this.state.currentIngredientsBreakdown));
-    }
-
-    this.renderEditComponentsList();
-    document.getElementById('modal-edit-components')?.classList.remove('hidden');
-  },
-
-  renderEditComponentsList() {
-    const container = document.getElementById('edit-components-list');
-    if (!container) return;
-
-    if (!this.state.tempEditingIngredients || this.state.tempEditingIngredients.length === 0) {
-      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีส่วนประกอบ กด "+ เพิ่มส่วนประกอบใหม่" ด้านล่าง</p>';
-      return;
-    }
-
-    container.innerHTML = this.state.tempEditingIngredients.map((item, idx) => `
-      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 ingredient-edit-row" data-idx="${idx}">
-        <div class="flex items-center justify-between gap-2">
-          <input type="text" class="edit-ing-name font-bold text-xs text-slate-800 bg-white px-2.5 py-1 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 flex-1" value="${item.name || ''}" placeholder="ชื่อวัตถุดิบ (เช่น ข้าวสวย, หมูทอด)">
-          <div class="flex items-center space-x-1">
-            <span class="text-[11px] text-slate-400">นน.</span>
-            <input type="number" class="edit-ing-grams w-16 text-center text-xs font-semibold bg-white px-1.5 py-1 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500" value="${item.grams || 0}" placeholder="กรัม">
-            <span class="text-[11px] text-slate-500">g</span>
-            <button type="button" onclick="App.deleteCustomIngredientRow(${idx})" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg ml-1" title="ลบรายการนี้">
-              <i data-lucide="trash-2" class="w-4 h-4 text-rose-500"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">
-          <div class="bg-white p-1.5 rounded-xl border border-slate-200">
-            <span class="text-[10px] text-slate-400 block font-medium">พลังงาน</span>
-            <input type="number" class="edit-ing-cal w-full text-center font-bold text-emerald-700 focus:outline-none" value="${item.calories || 0}">
-            <span class="text-[9px] text-slate-400">kcal</span>
-          </div>
-          <div class="bg-white p-1.5 rounded-xl border border-slate-200">
-            <span class="text-[10px] text-emerald-600 block font-medium">คาร์บ</span>
-            <input type="number" class="edit-ing-carbs w-full text-center font-bold text-emerald-900 focus:outline-none" value="${item.carbs || 0}">
-            <span class="text-[9px] text-slate-400">g</span>
-          </div>
-          <div class="bg-white p-1.5 rounded-xl border border-slate-200">
-            <span class="text-[10px] text-blue-600 block font-medium">โปรตีน</span>
-            <input type="number" class="edit-ing-prot w-full text-center font-bold text-blue-900 focus:outline-none" value="${item.protein || 0}">
-            <span class="text-[9px] text-slate-400">g</span>
-          </div>
-          <div class="bg-white p-1.5 rounded-xl border border-slate-200">
-            <span class="text-[10px] text-amber-600 block font-medium">ไขมัน</span>
-            <input type="number" class="edit-ing-fat w-full text-center font-bold text-amber-900 focus:outline-none" value="${item.fat || 0}">
-            <span class="text-[9px] text-slate-400">g</span>
-          </div>
-        </div>
-      </div>
-    `).join('');
-
-    if (window.lucide) lucide.createIcons();
-
-    // Bind change listeners to update tempEditingIngredients
-    container.querySelectorAll('.ingredient-edit-row').forEach(row => {
-      const idx = parseInt(row.getAttribute('data-idx'));
-      const nameInp = row.querySelector('.edit-ing-name');
-      const gramsInp = row.querySelector('.edit-ing-grams');
-      const calInp = row.querySelector('.edit-ing-cal');
-      const carbsInp = row.querySelector('.edit-ing-carbs');
-      const protInp = row.querySelector('.edit-ing-prot');
-      const fatInp = row.querySelector('.edit-ing-fat');
-
-      const updateRow = () => {
-        if (this.state.tempEditingIngredients[idx]) {
-          this.state.tempEditingIngredients[idx].name = nameInp.value;
-          this.state.tempEditingIngredients[idx].grams = parseFloat(gramsInp.value) || 0;
-          this.state.tempEditingIngredients[idx].calories = parseFloat(calInp.value) || 0;
-          this.state.tempEditingIngredients[idx].carbs = parseFloat(carbsInp.value) || 0;
-          this.state.tempEditingIngredients[idx].protein = parseFloat(protInp.value) || 0;
-          this.state.tempEditingIngredients[idx].fat = parseFloat(fatInp.value) || 0;
-        }
-      };
-
-      nameInp?.addEventListener('input', updateRow);
-      gramsInp?.addEventListener('input', updateRow);
-      calInp?.addEventListener('input', updateRow);
-      carbsInp?.addEventListener('input', updateRow);
-      protInp?.addEventListener('input', updateRow);
-      fatInp?.addEventListener('input', updateRow);
-    });
-  },
-
-  addCustomIngredientRow() {
-    if (!this.state.tempEditingIngredients) this.state.tempEditingIngredients = [];
-    this.state.tempEditingIngredients.push({
-      id: 'ing_' + Math.random().toString(36).substr(2, 9),
-      name: 'ส่วนประกอบใหม่',
-      portion: '1 ส่วน',
-      grams: 50,
-      calories: 80,
-      carbs: 6,
-      protein: 5,
-      fat: 4
-    });
-    this.renderEditComponentsList();
-  },
-
-  deleteCustomIngredientRow(idx) {
-    if (this.state.tempEditingIngredients && this.state.tempEditingIngredients[idx]) {
-      this.state.tempEditingIngredients.splice(idx, 1);
-      this.renderEditComponentsList();
-    }
-  },
-
-  applyEditedComponents() {
-    if (!this.state.tempEditingIngredients || this.state.tempEditingIngredients.length === 0) {
-      this.showToast('กรุณาระบุอย่างน้อย 1 ส่วนประกอบ', 'error');
-      return;
-    }
-
-    let sumCal = 0;
-    let sumCarbs = 0;
-    let sumProtein = 0;
-    let sumFat = 0;
-    const ingNames = [];
-
-    this.state.tempEditingIngredients.forEach(item => {
-      sumCal += (parseFloat(item.calories) || 0);
-      sumCarbs += (parseFloat(item.carbs) || 0);
-      sumProtein += (parseFloat(item.protein) || 0);
-      sumFat += (parseFloat(item.fat) || 0);
-      ingNames.push(`${item.name} (~${item.grams || 0}g)`);
-    });
-
-    this.state.currentIngredientsBreakdown = JSON.parse(JSON.stringify(this.state.tempEditingIngredients));
-
-    if (!this.state.activeScannedResult) {
-      this.state.activeScannedResult = {};
-    }
-
-    this.state.activeScannedResult.estimatedCalories = Math.round(sumCal);
-    this.state.activeScannedResult.carbs = Math.round(sumCarbs * 10) / 10;
-    this.state.activeScannedResult.protein = Math.round(sumProtein * 10) / 10;
-    this.state.activeScannedResult.fat = Math.round(sumFat * 10) / 10;
-    this.state.activeScannedResult.ingredientsBreakdown = this.state.currentIngredientsBreakdown;
-    this.state.activeScannedResult.ingredients = ingNames;
-    this.state.activeScannedResult.portionDescription = `1 มื้อ (${this.state.tempEditingIngredients.map(i => `${i.name} ${i.grams ? `${i.grams}g` : ''}`).join(' + ')})`;
-
-    this.populateAnalysisResult(this.state.activeScannedResult);
-    document.getElementById('modal-edit-components')?.classList.add('hidden');
-    this.showToast('ปรับแต่งส่วนประกอบและคำนวณสารอาหารใหม่เรียบร้อยแล้ว!', 'success');
+    bmiStatusEl.textContent = bmiData.status.split('(')[0].trim();
+    bmiStatusEl.className = `px-2 py-0.5 ml-2 rounded-full font-semibold ${bmiData.statusBg}`;
+    document.getElementById('calc-ideal-weight').textContent = `${bmiData.idealMinWeight} - ${bmiData.idealMaxWeight} กก.`;
   },
 
   // Save Profile From Form
   saveProfileFromForm() {
-    const activeGenderBtn = document.querySelector('.btn-gender.active');
+    const activeGenderBtn = document.querySelector('.btn-gender.bg-emerald-50');
     const gender = activeGenderBtn ? activeGenderBtn.getAttribute('data-gender') : 'male';
     const age = parseInt(document.getElementById('prof-age').value) || 28;
     const height = parseFloat(document.getElementById('prof-height').value) || 175;
     const weight = parseFloat(document.getElementById('prof-weight').value) || 72;
     const activityLevel = document.getElementById('prof-activity').value || 'moderate';
     const goal = document.getElementById('prof-goal').value || 'lose_standard';
-    const customCaloriesTarget = parseFloat(document.getElementById('prof-custom-kcal').value) || 2000;
-    const macroPreset = document.getElementById('prof-macro-preset').value || 'lean_fit';
+    const targetWeight = parseFloat(document.getElementById('prof-target-weight').value) || 66;
+    const macroPreset = document.getElementById('prof-macro-preset').value || 'high_protein';
+    const customTarget = parseFloat(document.getElementById('prof-custom-kcal').value) || 0;
 
-    Storage.updateProfile({
+    const currentProfile = Storage.getProfile();
+    const updated = {
+      ...currentProfile,
       gender,
       age,
       height,
       weight,
       activityLevel,
       goal,
-      customCaloriesTarget,
-      macroPreset
-    });
+      targetWeight,
+      macroPreset,
+      customTarget
+    };
 
-    this.showToast('บันทึกข้อมูลโปรไฟล์และเป้าหมายใหม่แล้ว!', 'success');
+    Storage.saveProfile(updated);
+    this.showToast('บันทึกข้อมูลโปรไฟล์และปรับเป้าหมายพลังงานเรียบร้อยแล้ว!', 'success');
     this.refreshAll();
   },
 
-  // Open Weight Logger Modal
+  // Open Weight Checkin Modal/View
   openWeightModal() {
-    const profile = Storage.getProfile();
-    document.getElementById('input-weight-date').value = this.getTodayDate();
-    document.getElementById('input-weight-val').value = profile.weight || '';
-    document.getElementById('modal-weight-logger').classList.remove('hidden');
+    this.switchTab('profile');
+    document.getElementById('input-weight-val')?.focus();
   },
 
-  // Bind Common Modal Events & Backup
+  // =========================================================================
+  // MODALS & ACTIONS
+  // =========================================================================
   bindModalEvents() {
-    // Universal Modal Close Buttons
-    document.querySelectorAll('.btn-close-modal').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.fixed.inset-0').forEach(m => m.classList.add('hidden'));
-      });
-    });
-
-    // Settings Modal
+    // Open Settings Modal
     document.getElementById('btn-settings-modal')?.addEventListener('click', () => {
       const settings = Storage.getSettings();
       document.getElementById('input-api-key').value = settings.geminiApiKey || '';
@@ -1405,22 +1156,23 @@ const App = {
       document.getElementById('modal-settings').classList.remove('hidden');
     });
 
+    // Save Settings
     document.getElementById('btn-save-settings')?.addEventListener('click', () => {
       const apiKey = document.getElementById('input-api-key').value.trim();
       const model = document.getElementById('select-gemini-model').value;
-      Storage.updateSettings({ geminiApiKey: apiKey, model });
+      Storage.saveSettings({ geminiApiKey: apiKey, model: model });
       document.getElementById('modal-settings').classList.add('hidden');
       this.showToast('บันทึกการตั้งค่า Gemini API เรียบร้อยแล้ว', 'success');
     });
 
-    // Backup & Restore Modal
+    // Open Backup Modal
     document.getElementById('btn-backup-modal')?.addEventListener('click', () => {
       document.getElementById('modal-backup').classList.remove('hidden');
     });
 
     // Export JSON
     document.getElementById('btn-export-json')?.addEventListener('click', () => {
-      const jsonStr = Storage.exportAllData();
+      const jsonStr = Storage.exportDataJSON();
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1428,30 +1180,27 @@ const App = {
       a.download = `nutritrack_backup_${this.getTodayDate()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      this.showToast('ส่งออกไฟล์สำรองข้อมูล (JSON) สำเร็จ!', 'success');
+      this.showToast('ส่งออกไฟล์สำรองข้อมูลสำเร็จ!', 'success');
     });
 
     // Import JSON
     const importInput = document.getElementById('input-import-file');
     document.getElementById('btn-trigger-import')?.addEventListener('click', () => importInput?.click());
-
     importInput?.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) {
-        const file = e.target.files[0];
         const reader = new FileReader();
         reader.onload = (event) => {
-          const success = Storage.importData(event.target.result);
-          if (success) {
+          const res = Storage.importDataJSON(event.target.result);
+          if (res.success) {
             document.getElementById('modal-backup').classList.add('hidden');
-            this.state.selectedHistoryIds.clear();
             this.loadProfileToForm();
             this.refreshAll();
-            this.showToast('นำเข้าข้อมูลสำรองเรียบร้อยแล้ว!', 'success');
+            this.showToast(res.message, 'success');
           } else {
-            this.showToast('ไฟล์ JSON ไม่ถูกต้องหรือไม่ตรงตามรูปแบบ', 'error');
+            this.showToast(res.message, 'error');
           }
         };
-        reader.readAsText(file);
+        reader.readAsText(e.target.files[0]);
       }
     });
 
@@ -1460,9 +1209,9 @@ const App = {
       document.getElementById('modal-backup')?.classList.add('hidden');
       this.showConfirmDeleteModal(
         'ยืนยันการล้างข้อมูลทั้งหมด',
-        'คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลอาหาร น้ำหนัก และการตั้งค่าทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้',
+        'คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลบันทึกทั้งหมดในระบบ? ข้อมูลประวัติการกินทั้งหมดจะสูญหายและไม่สามารถกู้คืนได้',
         () => {
-          Storage.clearAllData();
+          Storage.clearAll();
           this.state.selectedHistoryIds.clear();
           this.loadProfileToForm();
           this.refreshAll();
@@ -1471,62 +1220,16 @@ const App = {
       );
     });
 
-    // Backdrop Click to Close
-    document.querySelectorAll('.fixed.inset-0').forEach(backdrop => {
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) {
-          backdrop.classList.add('hidden');
-        }
+    // Close Modal Buttons
+    document.querySelectorAll('.btn-close-modal').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fixed.inset-0').forEach(m => m.classList.add('hidden'));
       });
     });
 
-    // Escape Key to Close Modals
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        document.querySelectorAll('.fixed.inset-0').forEach(m => m.classList.add('hidden'));
-      }
-    });
-
-    // Manual Meal Entry Modal & AI Auto-Estimate
+    // Manual Meal Entry Modal
     document.getElementById('btn-manual-add-meal')?.addEventListener('click', () => {
       this.openAddMealModal('lunch');
-    });
-
-    // Auto-Estimate Button inside Manual Meal Entry Modal
-    document.getElementById('btn-auto-estimate-manual')?.addEventListener('click', () => {
-      const nameInput = document.getElementById('input-manual-name');
-      const foodName = nameInput?.value ? nameInput.value.trim() : '';
-
-      if (!foodName) {
-        this.showToast('กรุณากรอกชื่ออาหารก่อนกดจำลองสารอาหาร', 'error');
-        nameInput?.focus();
-        return;
-      }
-
-      const simResult = GeminiService.simulateAnalysis(foodName);
-
-      document.getElementById('input-manual-calories').value = simResult.estimatedCalories || 0;
-      document.getElementById('input-manual-portion').value = simResult.portionDescription || '1 จาน';
-      document.getElementById('input-manual-carbs').value = simResult.carbs || 0;
-      document.getElementById('input-manual-protein').value = simResult.protein || 0;
-      document.getElementById('input-manual-fat').value = simResult.fat || 0;
-
-      const feedbackEl = document.getElementById('manual-estimate-feedback');
-      if (feedbackEl) {
-        feedbackEl.innerHTML = `
-          <div class="flex items-center gap-1 font-bold text-emerald-800">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>จำลองสารอาหารสำเร็จ: ${simResult.estimatedCalories} kcal</span>
-          </div>
-          <div class="text-[10px] text-slate-600 mt-0.5">
-            คาร์บ: ${simResult.carbs}g | โปรตีน: ${simResult.protein}g | ไขมัน: ${simResult.fat}g (ปรับแต่งตัวเลขได้ตามต้องการ)
-          </div>
-        `;
-        feedbackEl.classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-      }
-
-      this.showToast(`จำลองค่าสารอาหารสำหรับ "${foodName}" แล้ว`, 'success');
     });
 
     document.getElementById('form-manual-meal')?.addEventListener('submit', (e) => {
@@ -1567,8 +1270,6 @@ const App = {
     document.getElementById('input-manual-carbs').value = '';
     document.getElementById('input-manual-protein').value = '';
     document.getElementById('input-manual-fat').value = '';
-    const feedbackEl = document.getElementById('manual-estimate-feedback');
-    if (feedbackEl) feedbackEl.classList.add('hidden');
     document.getElementById('modal-meal-entry').classList.remove('hidden');
   },
 
@@ -1581,29 +1282,24 @@ const App = {
     const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
 
     toast.className = `${bg} text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 pointer-events-auto transform translate-y-2 opacity-0 transition duration-300`;
-    toast.innerHTML = `<span>${message}</span>`;
+    toast.innerHTML = `
+      <span>${message}</span>
+    `;
 
     container.appendChild(toast);
 
     requestAnimationFrame(() => {
       toast.classList.remove('translate-y-2', 'opacity-0');
-      toast.classList.add('translate-y-0', 'opacity-100');
     });
 
     setTimeout(() => {
-      toast.classList.remove('translate-y-0', 'opacity-100');
-      toast.classList.add('translate-y-2', 'opacity-0');
+      toast.classList.add('opacity-0', 'translate-y-2');
       setTimeout(() => toast.remove(), 300);
-    }, 3200);
+    }, 3500);
   }
 };
 
-// Auto-boot on DOM ready
+// Start application when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
   App.init();
 });
-
-// Export to window for global access
-if (typeof window !== 'undefined') {
-  window.App = App;
-}
