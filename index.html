@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriTrack AI - เว็บนับแคลลอรี่ & วิเคราะห์อาหารอัจฉริยะ</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER & NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo & Title -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="App.switchTab('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+            <i data-lucide="utensils" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-lg font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">NutriTrack AI</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Gemini Vision</span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">ระบบวิเคราะห์แคลลอรี่อาหาร & วางแผนสุขภาพอัจฉริยะ</p>
+          </div>
+        </div>
+
+        <!-- Global Action Buttons -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+          <!-- Seed Demo Data Button -->
+          <button id="btn-seed-demo" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition border border-indigo-200" title="โหลดข้อมูลตัวอย่าง 30 วันเพื่อทดลองดูกราฟและฟังก์ชันต่างๆ">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>โหลดตัวอย่าง (Demo)</span>
+          </button>
+
+          <!-- Backup / Restore Button -->
+          <button id="btn-backup-modal" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition" title="สำรอง / กู้คืนข้อมูล">
+            <i data-lucide="database" class="w-4 h-4"></i>
+          </button>
+
+          <!-- API Key Settings Button -->
+          <button id="btn-settings-modal" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition border border-slate-200">
+            <i data-lucide="key" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">ตั้งค่า Gemini API</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Sub Navigation Bar (Tabs) -->
+    <div class="border-t border-slate-100 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto py-2 scrollbar-none" id="main-nav-tabs">
+          <button data-tab="dashboard" class="nav-tab active flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-medium transition text-emerald-700 bg-emerald-50">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>ภาพรวมวันนี้</span>
+          </button>
+          <button data-tab="scanner" class="nav-tab flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-50 transition">
+            <i data-lucide="camera" class="w-4 h-4 text-emerald-500"></i>
+            <span class="font-semibold">สแกนอาหาร AI</span>
+            <span class="flex h-2 w-2 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+          </button>
+          <button data-tab="analytics" class="nav-tab flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-50 transition">
+            <i data-lucide="line-chart" class="w-4 h-4"></i>
+            <span>สถิติ & กราฟพัฒนาการ</span>
+          </button>
+          <button data-tab="profile" class="nav-tab flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-50 transition">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span>โปรไฟล์ & BMR/TDEE</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================================= -->
+    <!-- TAB 1: DASHBOARD (ภาพรวมรายวัน & CALORIE BUDGET) -->
+    <!-- ========================================================================= -->
+    <section id="view-dashboard" class="tab-view space-y-6">
+      
+      <!-- Date Bar & Quick Summary -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center space-x-3">
+          <button id="btn-prev-day" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition" title="วันก่อนหน้า">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <div class="flex items-center space-x-2">
+            <i data-lucide="calendar" class="w-5 h-5 text-emerald-600"></i>
+            <input type="date" id="selected-date-picker" class="font-semibold text-slate-800 bg-transparent border border-slate-200 rounded-lg px-2.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button id="btn-set-today" class="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium">วันนี้</button>
+          </div>
+          <button id="btn-next-day" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition" title="วันถัดไป">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Quick AI Food Scan CTA Button -->
+        <div class="flex items-center space-x-2">
+          <button onclick="App.switchTab('scanner')" class="flex-1 sm:flex-initial flex items-center justify-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-sm font-semibold rounded-xl shadow-sm shadow-emerald-500/20 transition transform active:scale-95">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>ถ่ายรูป / สแกนอาหาร</span>
+          </button>
+          <button id="btn-manual-add-meal" class="flex items-center space-x-1.5 px-3.5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-medium rounded-xl transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">เพิ่มมื้ออาหารเอง</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Calorie Ring & Macro Cards Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- MAIN CALORIE BUDGET RING (Col Span 1 or 2) -->
+        <div class="lg:col-span-2 bg-gradient-to-br from-white to-slate-50/50 p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">งบประมาณพลังงานวันนี้ (Daily Energy Budget)</h2>
+              <p class="text-xs text-slate-500">คำนวณจาก BMR & TDEE ตามส่วนสูงและน้ำหนักตัว</p>
+            </div>
+            <span id="badge-budget-status" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              สถานะปกติ
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center my-2">
+            
+            <!-- Circular Gauge -->
+            <div class="sm:col-span-6 flex flex-col items-center justify-center">
+              <div class="relative w-48 h-48 flex items-center justify-center">
+                <svg class="w-full h-full" viewBox="0 0 100 100">
+                  <!-- Background Track -->
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="9" />
+                  <!-- Animated Progress Stroke -->
+                  <circle id="calorie-progress-circle" class="progress-ring-circle" cx="50" cy="50" r="40" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                </svg>
+                <!-- Centered Numbers -->
+                <div class="absolute flex flex-col items-center text-center">
+                  <span class="text-xs font-medium text-slate-500" id="label-remaining-title">ทานได้อีก</span>
+                  <span class="text-3xl font-extrabold tracking-tight text-slate-800" id="val-remaining-kcal">0</span>
+                  <span class="text-xs font-semibold text-emerald-600">กิโลแคลลอรี่ (kcal)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Energy Calculation Breakdown -->
+            <div class="sm:col-span-6 space-y-4">
+              <!-- Target -->
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-white border border-slate-100 shadow-sm">
+                <div class="flex items-center space-x-3">
+                  <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <i data-lucide="target" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">เป้าหมายประจำวัน</p>
+                    <p class="text-sm font-bold text-slate-800"><span id="val-target-kcal">2,000</span> kcal</p>
+                  </div>
+                </div>
+                <span class="text-xs text-slate-400 font-medium">TDEE Goal</span>
+              </div>
+
+              <!-- Consumed -->
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-white border border-slate-100 shadow-sm">
+                <div class="flex items-center space-x-3">
+                  <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="flame" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">ทานไปแล้ว (Consumed)</p>
+                    <p class="text-sm font-bold text-slate-800"><span id="val-consumed-kcal">0</span> kcal</p>
+                  </div>
+                </div>
+                <span id="val-consumed-percent" class="text-xs font-bold text-amber-600">0%</span>
+              </div>
+
+              <!-- Status Banner -->
+              <div id="box-remaining-tip" class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-900 text-xs flex items-start space-x-2">
+                <i data-lucide="info" class="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0"></i>
+                <span id="text-remaining-advice">คุณยังมีพลังงานเหลือสำหรับมื้อถัดไป ทานอาหารที่มีโปรตีนและผักสดเพื่อความอิ่มนาน</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Quick Macro Progress Bars -->
+          <div class="mt-4 pt-4 border-t border-slate-200/70 grid grid-cols-3 gap-3">
+            <!-- Carbs -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-medium">
+                <span class="text-emerald-700 flex items-center"><i data-lucide="wheat" class="w-3 h-3 mr-1"></i>คาร์บ</span>
+                <span class="text-slate-600"><span id="macro-carbs-cur">0</span>/<span id="macro-carbs-target">250</span>g</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2">
+                <div id="bar-macro-carbs" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Protein -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-medium">
+                <span class="text-blue-700 flex items-center"><i data-lucide="drumstick" class="w-3 h-3 mr-1"></i>โปรตีน</span>
+                <span class="text-slate-600"><span id="macro-protein-cur">0</span>/<span id="macro-protein-target">120</span>g</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2">
+                <div id="bar-macro-protein" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Fat -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-medium">
+                <span class="text-amber-700 flex items-center"><i data-lucide="droplet" class="w-3 h-3 mr-1"></i>ไขมัน</span>
+                <span class="text-slate-600"><span id="macro-fat-cur">0</span>/<span id="macro-fat-target">55</span>g</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2">
+                <div id="bar-macro-fat" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: QUICK HEALTH & WATER TRACKER WIDGETS -->
+        <div class="space-y-6">
+          
+          <!-- Profile Quick Stats Card -->
+          <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">สุขภาพ & ข้อมูลร่างกาย</h3>
+              <button onclick="App.switchTab('profile')" class="text-xs text-emerald-600 hover:text-emerald-700 font-medium">แก้ไข</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+                <p class="text-[11px] text-slate-500">น้ำหนักปัจจุบัน</p>
+                <p class="text-base font-bold text-slate-800"><span id="dash-weight">72.0</span> <span class="text-xs font-normal">กก.</span></p>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+                <p class="text-[11px] text-slate-500">BMI ดัชนีมวลกาย</p>
+                <p class="text-base font-bold text-slate-800"><span id="dash-bmi">23.5</span></p>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+                <p class="text-[11px] text-slate-500">BMR ขั้นต่ำ</p>
+                <p class="text-sm font-bold text-slate-800"><span id="dash-bmr">1,650</span> <span class="text-[10px] font-normal">kcal</span></p>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+                <p class="text-[11px] text-slate-500">เป้าหมาย (TDEE)</p>
+                <p class="text-sm font-bold text-emerald-600"><span id="dash-tdee">2,050</span> <span class="text-[10px] font-normal">kcal</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Water Tracker Card -->
+          <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="glass-water" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-800">ดื่มน้ำประจำวัน</h3>
+              </div>
+              <span class="text-xs font-semibold text-sky-600"><span id="dash-water-cur">0</span> / <span id="dash-water-target">2,400</span> มล.</span>
+            </div>
+
+            <!-- Water Glasses Interactive -->
+            <div class="flex items-center justify-between pt-1">
+              <button id="btn-water-minus" class="w-8 h-8 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center font-bold text-sm transition">-</button>
+              
+              <div class="flex items-center space-x-1" id="water-glasses-icons">
+                <!-- Dynamic glass indicators generated in JS -->
+              </div>
+
+              <button id="btn-water-plus" class="w-8 h-8 rounded-full bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center font-bold text-sm shadow-sm transition">+</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- TODAY'S MEAL LOGS CATEGORIZED (Breakfast, Lunch, Dinner, Snack) -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
+            <i data-lucide="utensils" class="w-5 h-5 text-emerald-600"></i>
+            <span>มื้ออาหารประจำวันที่เลือก</span>
+          </h2>
+          <span class="text-xs text-slate-500" id="dash-total-items-count">รวม 0 รายการ</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- Breakfast -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="flex items-center space-x-2.5">
+                <span class="text-xl">🍳</span>
+                <div>
+                  <h3 class="font-bold text-sm text-slate-800">มื้อเช้า (Breakfast)</h3>
+                  <p class="text-[11px] text-slate-400">แนะนำ: 400 - 500 kcal</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-bold text-slate-800" id="kcal-breakfast">0</span>
+                <span class="text-xs text-slate-500">kcal</span>
+              </div>
+            </div>
+            <div id="list-breakfast" class="space-y-2 min-h-[40px]">
+              <!-- Empty state or meal cards -->
+            </div>
+            <button onclick="App.openAddMealModal('breakfast')" class="w-full py-1.5 text-xs text-center font-medium text-emerald-600 hover:bg-emerald-50 rounded-lg transition border border-dashed border-emerald-200 flex items-center justify-center space-x-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>เพิ่มอาหารมื้อเช้า</span>
+            </button>
+          </div>
+
+          <!-- Lunch -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="flex items-center space-x-2.5">
+                <span class="text-xl">🍲</span>
+                <div>
+                  <h3 class="font-bold text-sm text-slate-800">มื้อเที่ยง (Lunch)</h3>
+                  <p class="text-[11px] text-slate-400">แนะนำ: 500 - 700 kcal</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-bold text-slate-800" id="kcal-lunch">0</span>
+                <span class="text-xs text-slate-500">kcal</span>
+              </div>
+            </div>
+            <div id="list-lunch" class="space-y-2 min-h-[40px]">
+              <!-- Meals -->
+            </div>
+            <button onclick="App.openAddMealModal('lunch')" class="w-full py-1.5 text-xs text-center font-medium text-emerald-600 hover:bg-emerald-50 rounded-lg transition border border-dashed border-emerald-200 flex items-center justify-center space-x-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>เพิ่มอาหารมื้อเที่ยง</span>
+            </button>
+          </div>
+
+          <!-- Dinner -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="flex items-center space-x-2.5">
+                <span class="text-xl">🥗</span>
+                <div>
+                  <h3 class="font-bold text-sm text-slate-800">มื้อเย็น (Dinner)</h3>
+                  <p class="text-[11px] text-slate-400">แนะนำ: 400 - 600 kcal</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-bold text-slate-800" id="kcal-dinner">0</span>
+                <span class="text-xs text-slate-500">kcal</span>
+              </div>
+            </div>
+            <div id="list-dinner" class="space-y-2 min-h-[40px]">
+              <!-- Meals -->
+            </div>
+            <button onclick="App.openAddMealModal('dinner')" class="w-full py-1.5 text-xs text-center font-medium text-emerald-600 hover:bg-emerald-50 rounded-lg transition border border-dashed border-emerald-200 flex items-center justify-center space-x-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>เพิ่มอาหารมื้อเย็น</span>
+            </button>
+          </div>
+
+          <!-- Snack / Drink -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="flex items-center space-x-2.5">
+                <span class="text-xl">☕</span>
+                <div>
+                  <h3 class="font-bold text-sm text-slate-800">ของว่าง & เครื่องดื่ม (Snack)</h3>
+                  <p class="text-[11px] text-slate-400">แนะนำ: 100 - 250 kcal</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-bold text-slate-800" id="kcal-snack">0</span>
+                <span class="text-xs text-slate-500">kcal</span>
+              </div>
+            </div>
+            <div id="list-snack" class="space-y-2 min-h-[40px]">
+              <!-- Meals -->
+            </div>
+            <button onclick="App.openAddMealModal('snack')" class="w-full py-1.5 text-xs text-center font-medium text-emerald-600 hover:bg-emerald-50 rounded-lg transition border border-dashed border-emerald-200 flex items-center justify-center space-x-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>เพิ่มของว่าง / เครื่องดื่ม</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 2: AI FOOD SCANNER & ESTIMATION (สแกน/วิเคราะห์รูปภาพอาหาร) -->
+    <!-- ========================================================================= -->
+    <section id="view-scanner" class="tab-view hidden space-y-6">
+      
+      <div class="max-w-4xl mx-auto space-y-6">
+        
+        <!-- Header banner -->
+        <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-6 rounded-3xl shadow-lg relative overflow-hidden">
+          <div class="relative z-10 space-y-1">
+            <div class="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>AI Vision Multimodal Intelligence</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold">วิเคราะห์รูปภาพอาหาร & คำนวณพลังงาน</h1>
+            <p class="text-xs sm:text-sm text-emerald-100 max-w-xl">
+              อัปโหลดรูปภาพจานอาหาร หรือถ่ายรูปโดยตรง AI จะระบุชื่ออาหาร ปริมาณแคลลอรี่ (kcal) สารอาหารหลัก และคำนวณว่าในวันนี้คุณทานได้อีกกี่แคลลอรี่
+            </p>
+          </div>
+          <div class="absolute -right-6 -bottom-8 opacity-15 text-white">
+            <i data-lucide="utensils" class="w-48 h-48"></i>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- LEFT / TOP: UPLOAD & CAMERA CAPTURE (Col 5) -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center space-x-2">
+                <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
+                <span>อัปโหลดรูปภาพอาหาร</span>
+              </h3>
+
+              <!-- Drop Zone & Preview -->
+              <div id="dropzone" class="relative border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-emerald-500 transition cursor-pointer bg-slate-50 flex flex-col items-center justify-center min-h-[220px] overflow-hidden group">
+                
+                <input type="file" id="file-input-food" accept="image/*" class="hidden">
+                <input type="file" id="camera-input-food" accept="image/*" capture="environment" class="hidden">
+
+                <!-- Image Preview (Hidden by default) -->
+                <div id="scanner-preview-container" class="hidden absolute inset-0 bg-slate-900 flex items-center justify-center">
+                  <img id="scanner-image-preview" src="" alt="Food Preview" class="w-full h-full object-cover">
+                  <!-- Scanning overlay line -->
+                  <div id="scanner-line" class="hidden scan-line"></div>
+                  <!-- Change image button -->
+                  <button id="btn-clear-image" class="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 transition" title="ลบรูป">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <!-- Default Placeholder UI -->
+                <div id="scanner-placeholder" class="space-y-3">
+                  <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition">
+                    <i data-lucide="cloud-upload" class="w-7 h-7"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-700">ลากและวางรูปภาพที่นี่</p>
+                    <p class="text-xs text-slate-400 mt-0.5">หรือคลิกเพื่อเลือกไฟล์ (JPG, PNG, WebP)</p>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Camera / File Action Buttons -->
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btn-trigger-upload" class="flex items-center justify-center space-x-1.5 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl transition">
+                  <i data-lucide="folder-open" class="w-4 h-4"></i>
+                  <span>เลือกจากอัลบั้ม</span>
+                </button>
+                <button type="button" id="btn-trigger-camera" class="flex items-center justify-center space-x-1.5 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl transition">
+                  <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i>
+                  <span>เปิดกล้องถ่าย</span>
+                </button>
+              </div>
+
+              <!-- Custom User Note Input (High Precision Prompt) -->
+              <div class="space-y-2 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+                <label for="input-custom-note" class="text-xs font-bold text-emerald-900 flex items-center justify-between">
+                  <span class="flex items-center space-x-1.5">
+                    <i data-lucide="edit-3" class="w-4 h-4 text-emerald-600"></i>
+                    <span>ระบุชื่อเมนู / รายละเอียดส่วนผสม:</span>
+                  </span>
+                  <span class="text-[10px] bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full font-bold">แนะนำเพื่อความแม่นยำ</span>
+                </label>
+                <input type="text" id="input-custom-note" placeholder="เช่น 'ข้าวผัดกุ้ง', 'แกงเขียวหวานไก่', 'ส้มตำไทย', 'ลาเต้ไม่หวาน'" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium shadow-inner">
+                <p class="text-[10px] text-emerald-700 leading-tight">
+                  ✨ <strong>นำไปประมวลผลทันที</strong>: ระบบและ AI จะยึดชื่อเมนูและส่วนผสมนี้เป็นหลักร่วมกับภาพ เพื่อคำนวณแคลลอรี่และสารอาหารให้ตรงกับอาหารจริงของคุณ
+                </p>
+              </div>
+
+              <!-- Quick Demo Food Buttons -->
+              <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                <p class="text-[11px] font-medium text-slate-500">หรือคลิกเลือกเมนูยอดนิยม:</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" class="btn-sample-food text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition" data-name="ข้าวกะเพราอกไก่ไข่ดาว">🍛 กะเพราไก่ไข่ดาว</button>
+                  <button type="button" class="btn-sample-food text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition" data-name="ผัดไทยกุ้งสด">🍜 ผัดไทยกุ้งสด</button>
+                  <button type="button" class="btn-sample-food text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition" data-name="ข้าวผัดหมูใส่ไข่">🍚 ข้าวผัดหมู</button>
+                  <button type="button" class="btn-sample-food text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition" data-name="สลัดแซลมอนย่าง อะโวคาโด">🥗 สลัดแซลมอน</button>
+                  <button type="button" class="btn-sample-food text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition" data-name="ส้มตำไทย ไก่ย่าง ข้าวเหนียว">🍗 ส้มตำไก่ย่าง</button>
+                  <button type="button" class="btn-sample-food text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition" data-name="ชาเขียวมัทฉะลาเต้ หวานน้อย">🍵 ชาเขียวมัทฉะ</button>
+                </div>
+              </div>
+
+              <!-- Action Analyze Button -->
+              <button id="btn-analyze-food" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-2xl shadow-md shadow-emerald-500/25 flex items-center justify-center space-x-2 transition transform active:scale-98">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <span>วิเคราะห์อาหารและคำนวณแคลลอรี่</span>
+              </button>
+
+            </div>
+          </div>
+
+          <!-- RIGHT / BOTTOM: ANALYSIS RESULT CARD (Col 7) -->
+          <div class="lg:col-span-7 space-y-4">
+            
+            <!-- Result Container (Empty state by default) -->
+            <div id="analysis-empty-state" class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm text-center flex flex-col items-center justify-center min-h-[350px] space-y-3">
+              <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center">
+                <i data-lucide="scan" class="w-8 h-8"></i>
+              </div>
+              <h3 class="font-bold text-base text-slate-700">ยังไม่มีข้อมูลการวิเคราะห์</h3>
+              <p class="text-xs text-slate-400 max-w-sm">
+                อัปโหลดรูปภาพอาหาร ระบุชื่อเมนูทางด้านซ้าย แล้วกดปุ่ม "วิเคราะห์อาหารและคำนวณแคลลอรี่" เพื่อดูผลลัพธ์
+              </p>
+            </div>
+
+            <!-- Loading Spinner State -->
+            <div id="analysis-loading-state" class="hidden bg-white p-8 rounded-3xl border border-slate-200 shadow-sm text-center flex flex-col items-center justify-center min-h-[350px] space-y-4">
+              <div class="w-16 h-16 rounded-full border-4 border-emerald-100 border-t-emerald-500 animate-spin"></div>
+              <div>
+                <h3 class="font-bold text-base text-slate-800">กำลังวิเคราะห์อาหารด้วย AI...</h3>
+                <p class="text-xs text-slate-500 mt-1">กำลังนำภาพและรายละเอียดเมนูมาคำนวณคุณค่าทางโภชนาการอย่างแม่นยำ</p>
+              </div>
+            </div>
+
+            <!-- Populated AI Result Card -->
+            <div id="analysis-result-card" class="hidden bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+              
+              <!-- Dish Title & Source Badge -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex-1">
+                  <div class="flex items-center space-x-2">
+                    <input type="text" id="res-food-name-input" class="text-lg sm:text-xl font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-emerald-500 focus:outline-none w-full" value="ข้าวกะเพราอกไก่ไข่ดาว" title="คลิกเพื่อแก้ไขชื่อเมนูได้">
+                  </div>
+                  <div class="flex items-center space-x-2 mt-1">
+                    <span id="res-source-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Gemini 2.5 Flash</span>
+                    <span class="text-[10px] text-slate-400">✏️ คลิกที่ชื่อหรือตัวเลขเพื่อแก้ไขได้</span>
+                  </div>
+                </div>
+
+                <!-- Big Calorie Badge (Editable) -->
+                <div class="text-right bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-2xl flex-shrink-0">
+                  <div class="flex items-baseline justify-end space-x-1">
+                    <input type="number" id="res-calories-input" class="w-20 text-2xl font-extrabold text-emerald-700 bg-transparent text-right focus:outline-none border-b border-transparent hover:border-emerald-300 focus:border-emerald-500" value="520">
+                    <span class="text-xs font-semibold text-emerald-600">kcal</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Portion Size Multiplier Controls -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-slate-700 block">ขนาดหน่วยบริโภค (Portion):</span>
+                  <span id="res-portion-desc" class="text-[11px] text-slate-500">1 จานมาตรฐาน (~350 กรัม)</span>
+                </div>
+                <div class="flex items-center space-x-1 bg-white border border-slate-200 rounded-xl p-1">
+                  <button type="button" class="btn-portion px-2 py-1 text-xs rounded-lg font-medium text-slate-600 hover:bg-slate-100" data-mult="0.5">0.5x</button>
+                  <button type="button" class="btn-portion px-2 py-1 text-xs rounded-lg font-bold bg-emerald-500 text-white" data-mult="1.0">1.0x</button>
+                  <button type="button" class="btn-portion px-2 py-1 text-xs rounded-lg font-medium text-slate-600 hover:bg-slate-100" data-mult="1.5">1.5x</button>
+                  <button type="button" class="btn-portion px-2 py-1 text-xs rounded-lg font-medium text-slate-600 hover:bg-slate-100" data-mult="2.0">2.0x</button>
+                </div>
+              </div>
+
+              <!-- Macronutrients Breakdown Grid (Editable) -->
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                  <span class="text-[11px] font-semibold text-emerald-800 block">คาร์โบไฮเดรต</span>
+                  <div class="flex items-baseline justify-center">
+                    <input type="number" id="res-carbs-input" class="w-14 text-lg font-extrabold text-emerald-900 bg-transparent text-center focus:outline-none border-b border-transparent hover:border-emerald-300 focus:border-emerald-500" value="60">
+                    <span class="text-xs font-bold text-emerald-900">g</span>
+                  </div>
+                  <span class="text-[10px] text-emerald-600" id="res-carbs-kcal">240 kcal</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-100">
+                  <span class="text-[11px] font-semibold text-blue-800 block">โปรตีน</span>
+                  <div class="flex items-baseline justify-center">
+                    <input type="number" id="res-protein-input" class="w-14 text-lg font-extrabold text-blue-900 bg-transparent text-center focus:outline-none border-b border-transparent hover:border-blue-300 focus:border-blue-500" value="38">
+                    <span class="text-xs font-bold text-blue-900">g</span>
+                  </div>
+                  <span class="text-[10px] text-blue-600" id="res-protein-kcal">152 kcal</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-100">
+                  <span class="text-[11px] font-semibold text-amber-800 block">ไขมัน</span>
+                  <div class="flex items-baseline justify-center">
+                    <input type="number" id="res-fat-input" class="w-14 text-lg font-extrabold text-amber-900 bg-transparent text-center focus:outline-none border-b border-transparent hover:border-amber-300 focus:border-amber-500" value="14">
+                    <span class="text-xs font-bold text-amber-900">g</span>
+                  </div>
+                  <span class="text-[10px] text-amber-600" id="res-fat-kcal">126 kcal</span>
+                </div>
+              </div>
+
+              <!-- Detailed Nutrients (Fiber, Sugar, Sodium) -->
+              <div class="grid grid-cols-3 gap-2 text-center text-xs border-t border-slate-100 pt-3">
+                <div>
+                  <span class="text-slate-400 text-[10px]">ใยอาหาร (Fiber)</span>
+                  <p class="font-bold text-slate-700"><span id="res-fiber">3</span> g</p>
+                </div>
+                <div>
+                  <span class="text-slate-400 text-[10px]">น้ำตาล (Sugar)</span>
+                  <p class="font-bold text-slate-700"><span id="res-sugar">2</span> g</p>
+                </div>
+                <div>
+                  <span class="text-slate-400 text-[10px]">โซเดียม (Sodium)</span>
+                  <p class="font-bold text-slate-700"><span id="res-sodium">740</span> mg</p>
+                </div>
+              </div>
+
+              <!-- Ingredients Tags -->
+              <div class="space-y-1.5">
+                <span class="text-xs font-bold text-slate-700">ส่วนประกอบหลักที่ตรวจพบ:</span>
+                <div id="res-ingredients-container" class="flex flex-wrap gap-1.5">
+                  <!-- Tag chips -->
+                </div>
+              </div>
+
+              <!-- Nutrition Advice Box -->
+              <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-950 text-xs space-y-1">
+                <div class="flex items-center space-x-1.5 font-bold text-teal-800">
+                  <i data-lucide="stethoscope" class="w-4 h-4"></i>
+                  <span>คำแนะนำจากนักโภชนาการ:</span>
+                </div>
+                <p id="res-nutrition-advice" class="text-slate-700 leading-relaxed">
+                  มีปริมาณโปรตีนสูง เหมาะสำหรับการสร้างกล้ามเนื้อและควบคุมความอยากอาหาร
+                </p>
+              </div>
+
+              <!-- Save to Meal Form -->
+              <div class="pt-3 border-t border-slate-200 space-y-3">
+                <div class="flex items-center space-x-3">
+                  <label for="select-meal-type" class="text-xs font-bold text-slate-700 flex-shrink-0">บันทึกลงในมื้อ:</label>
+                  <select id="select-meal-type" class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="breakfast">🍳 มื้อเช้า (Breakfast)</option>
+                    <option value="lunch" selected>🍲 มื้อเที่ยง (Lunch)</option>
+                    <option value="dinner">🥗 มื้อเย็น (Dinner)</option>
+                    <option value="snack">☕ ของว่าง / เครื่องดื่ม (Snack)</option>
+                  </select>
+                </div>
+
+                <!-- Action Save Button -->
+                <button id="btn-save-scanned-meal" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition flex items-center justify-center space-x-2">
+                  <i data-lucide="check-circle" class="w-5 h-5"></i>
+                  <span>บันทึกลงสมุดบันทึกอาหาร & อัปเดตแคลลอรี่คงเหลือ</span>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 3: ANALYTICS & PROGRESS (สถิติ สรุปผล & กราฟพัฒนาการ) -->
+    <!-- ========================================================================= -->
+    <section id="view-analytics" class="tab-view hidden space-y-6">
+      
+      <!-- Analytics Header & Range Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">สถิติและพัฒนาการสุขภาพ (Health Analytics)</h2>
+          <p class="text-xs text-slate-500">ติดตามแนวโน้มพลังงานที่ได้รับและการเปลี่ยนแปลงของน้ำหนักตัว</p>
+        </div>
+        
+        <!-- Range Switcher -->
+        <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl">
+          <button class="btn-analytics-range px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900" data-days="7">7 วัน (สัปดาห์)</button>
+          <button class="btn-analytics-range active px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm" data-days="30">30 วัน (เดือน)</button>
+          <button class="btn-analytics-range px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900" data-days="90">90 วัน</button>
+        </div>
+      </div>
+
+      <!-- Metric Summary Cards Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Average Daily Intake -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-medium">แคลลอรี่เฉลี่ย/วัน</span>
+            <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <p class="text-2xl font-extrabold text-slate-800"><span id="stat-avg-calories">0</span> <span class="text-xs font-normal text-slate-500">kcal</span></p>
+          <span class="text-[11px] text-emerald-600 font-medium" id="stat-avg-diff">เทียบกับเป้าหมาย</span>
+        </div>
+
+        <!-- Adherence Rate -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-medium">คุมแคลลอรี่ตามเป้า</span>
+            <i data-lucide="award" class="w-4 h-4 text-indigo-500"></i>
+          </div>
+          <p class="text-2xl font-extrabold text-indigo-600"><span id="stat-adherence-rate">0</span>%</p>
+          <span class="text-[11px] text-slate-500" id="stat-adherence-count">0 / 0 วัน</span>
+        </div>
+
+        <!-- Weight Change -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-medium">น้ำหนักเปลี่ยนแปลง</span>
+            <i data-lucide="trending-down" class="w-4 h-4 text-emerald-500"></i>
+          </div>
+          <p class="text-2xl font-extrabold text-emerald-600"><span id="stat-weight-change">0.0</span> <span class="text-xs font-normal text-slate-500">กก.</span></p>
+          <span class="text-[11px] text-slate-500">ในช่วงเวลาที่เลือก</span>
+        </div>
+
+        <!-- Total Meals Logged -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-medium">บันทึกมื้ออาหาร</span>
+            <i data-lucide="book-open" class="w-4 h-4 text-blue-500"></i>
+          </div>
+          <p class="text-2xl font-extrabold text-slate-800"><span id="stat-total-meals">0</span> <span class="text-xs font-normal text-slate-500">มื้อ</span></p>
+          <span class="text-[11px] text-slate-500">ประวัติสะสมทั้งหมด</span>
+        </div>
+      </div>
+
+      <!-- CHARTS SECTION -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- CHART 1: Daily Calorie Intake vs Goal (Col 8) -->
+        <div class="lg:col-span-8 bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">พลังงานที่ได้รับจริง vs ค่าเป้าหมายประจำวัน (kcal)</h3>
+              <p class="text-[11px] text-slate-400">แท่งสีเขียว: ภายในเกณฑ์, สีส้ม/แดง: เกินเกณฑ์, เส้นประ: เป้าหมาย</p>
+            </div>
+          </div>
+          <div class="h-72 w-full relative">
+            <canvas id="chart-calorie-history"></canvas>
+          </div>
+        </div>
+
+        <!-- CHART 3: Macro Nutrients Doughnut (Col 4) -->
+        <div class="lg:col-span-4 bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">สัดส่วนสารอาหาร (Macros)</h3>
+              <p class="text-[11px] text-slate-400">คาร์โบไฮเดรต, โปรตีน, ไขมัน</p>
+            </div>
+          </div>
+          <div class="h-72 w-full relative flex items-center justify-center">
+            <canvas id="chart-macro-doughnut"></canvas>
+          </div>
+        </div>
+
+        <!-- CHART 2: Weight Progression Line Chart (Col 12) -->
+        <div class="lg:col-span-12 bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">แนวโน้มพัฒนาการน้ำหนักตัว (Weight Trend)</h3>
+              <p class="text-[11px] text-slate-400">กราฟแสดงการเปลี่ยนแปลงน้ำหนักเทียบกับเป้าหมาย</p>
+            </div>
+            <button onclick="App.openWeightModal()" class="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-xl text-xs font-semibold transition flex items-center space-x-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>บันทึกน้ำหนักวันนี้</span>
+            </button>
+          </div>
+          <div class="h-64 w-full relative">
+            <canvas id="chart-weight-history"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- HISTORICAL MEALS FEED TABLE -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center space-x-3">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center space-x-2">
+              <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i>
+              <span>ประวัติรายการอาหารทั้งหมด</span>
+            </h3>
+            <!-- Batch Action Toolbar (Visible when 1+ selected) -->
+            <div id="box-batch-actions" class="hidden items-center space-x-2">
+              <button type="button" id="btn-batch-delete" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>ลบรายการที่เลือก (<span id="val-batch-count">0</span>)</span>
+              </button>
+            </div>
+          </div>
+          <input type="text" id="input-search-history" placeholder="ค้นหาชื่ออาหาร..." class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 sm:w-64">
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-100 text-slate-400 font-semibold">
+                <th class="py-2.5 px-3 w-8">
+                  <input type="checkbox" id="check-select-all-history" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 cursor-pointer" title="เลือกทั้งหมด">
+                </th>
+                <th class="py-2.5 px-3">วันที่ / เวลา</th>
+                <th class="py-2.5 px-3">มื้อ</th>
+                <th class="py-2.5 px-3">ชื่ออาหาร</th>
+                <th class="py-2.5 px-3 text-right">พลังงาน</th>
+                <th class="py-2.5 px-3 text-center">คาร์บ/โปรตีน/ไขมัน</th>
+                <th class="py-2.5 px-3 text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="table-history-body" class="divide-y divide-slate-50 text-slate-700">
+              <!-- Rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 4: PROFILE & BMR/TDEE CALCULATOR (โปรไฟล์ & คำนวณความต้องการพลังงาน) -->
+    <!-- ========================================================================= -->
+    <section id="view-profile" class="tab-view hidden space-y-6">
+      
+      <div class="max-w-4xl mx-auto space-y-6">
+        
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">ข้อมูลส่วนตัว & การคำนวณพลังงาน (BMR / TDEE)</h2>
+            <p class="text-xs text-slate-500">ระบบจะใช้สูตร Mifflin-St Jeor คำนวณพลังงานขั้นต่ำที่ร่างกายต้องการเพื่อนำมาวางแผนการกิน</p>
+          </div>
+
+          <form id="form-user-profile" class="space-y-6">
+            
+            <!-- Basic Metrics -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+              
+              <!-- Gender -->
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-slate-700">เพศ</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-gender="male" class="btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-emerald-50 border-emerald-500 text-emerald-700">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    <span>ชาย</span>
+                  </button>
+                  <button type="button" data-gender="female" class="btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-white border-slate-200 text-slate-600">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    <span>หญิง</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Age -->
+              <div class="space-y-1.5">
+                <label for="prof-age" class="text-xs font-semibold text-slate-700">อายุ (ปี)</label>
+                <input type="number" id="prof-age" min="10" max="100" value="28" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+
+              <!-- Height -->
+              <div class="space-y-1.5">
+                <label for="prof-height" class="text-xs font-semibold text-slate-700">ส่วนสูง (ซม.)</label>
+                <input type="number" id="prof-height" min="100" max="250" value="175" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+
+              <!-- Weight -->
+              <div class="space-y-1.5">
+                <label for="prof-weight" class="text-xs font-semibold text-slate-700">น้ำหนักปัจจุบัน (กก.)</label>
+                <input type="number" id="prof-weight" step="0.1" min="30" max="250" value="72" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+
+            </div>
+
+            <!-- Activity Level & Goal -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              
+              <!-- Activity Level -->
+              <div class="space-y-1.5">
+                <label for="prof-activity" class="text-xs font-semibold text-slate-700">ระดับกิจกรรมประจำวัน</label>
+                <select id="prof-activity" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="sedentary">นั่งทำงานอยู่กับที่ ไม่ออกกำลังกาย (x1.2)</option>
+                  <option value="light">ออกกำลังกายเบาๆ 1-3 วัน/สัปดาห์ (x1.375)</option>
+                  <option value="moderate" selected>ออกกำลังกายปานกลาง 3-5 วัน/สัปดาห์ (x1.55)</option>
+                  <option value="active">ออกกำลังกายหนัก 6-7 วัน/สัปดาห์ (x1.725)</option>
+                  <option value="very_active">ออกกำลังกายหนักมาก / นักกีฬา (x1.9)</option>
+                </select>
+              </div>
+
+              <!-- Health Goal -->
+              <div class="space-y-1.5">
+                <label for="prof-goal" class="text-xs font-semibold text-slate-700">เป้าหมายด้านน้ำหนัก / รูปร่าง</label>
+                <select id="prof-goal" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="lose_slow">ลดน้ำหนักช้าๆ ปลอดภัย (-300 kcal/วัน)</option>
+                  <option value="lose_standard" selected>ลดน้ำหนักมาตรฐาน (-500 kcal/วัน)</option>
+                  <option value="lose_fast">ลดน้ำหนักเร่งรัด (-750 kcal/วัน)</option>
+                  <option value="maintain">รักษาน้ำหนักเดิม (Maintenance)</option>
+                  <option value="gain_lean">เพิ่มกล้ามเนื้อแบบลีน (+300 kcal/วัน)</option>
+                  <option value="gain_fast">เพิ่มน้ำหนัก (+500 kcal/วัน)</option>
+                  <option value="custom">กำหนดเป้าหมายเอง (Custom)</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- Target Weight & Macro Split -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="prof-target-weight" class="text-xs font-semibold text-slate-700">น้ำหนักเป้าหมาย (กก.)</label>
+                <input type="number" id="prof-target-weight" step="0.1" value="66" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="prof-macro-preset" class="text-xs font-semibold text-slate-700">สัดส่วนสารอาหารหลัก (Macro Split)</label>
+                <select id="prof-macro-preset" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="high_protein" selected>โปรตีนสูง / กระชับกล้ามเนื้อ (Carb 40% / Prot 35% / Fat 25%)</option>
+                  <option value="balanced">สมดุลทั่วไป (Carb 50% / Prot 25% / Fat 25%)</option>
+                  <option value="low_carb">คาร์โบไฮเดรตต่ำ (Carb 25% / Prot 35% / Fat 40%)</option>
+                  <option value="keto">คีโตเจนิค (Carb 5% / Prot 25% / Fat 70%)</option>
+                  <option value="endurance">นักกีฬา / พลังงานสูง (Carb 60% / Prot 20% / Fat 20%)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Custom Target Calories Input (Hidden unless custom selected) -->
+            <div id="box-custom-calories" class="hidden space-y-1.5">
+              <label for="prof-custom-kcal" class="text-xs font-semibold text-slate-700">ระบุแคลลอรี่เป้าหมายต่อวัน (kcal)</label>
+              <input type="number" id="prof-custom-kcal" placeholder="เช่น 1800" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+
+            <!-- LIVE CALCULATOR OUTPUT BOX -->
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 space-y-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">ผลการวิเคราะห์ความต้องการพลังงาน (Live Result)</h3>
+              
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
+                  <span class="text-[11px] text-slate-500 block">BMR พลังงานขั้นต่ำ</span>
+                  <span class="text-lg font-bold text-slate-800" id="calc-bmr">1,650</span>
+                  <span class="text-[10px] text-slate-400 block">kcal/วัน</span>
+                </div>
+                <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
+                  <span class="text-[11px] text-slate-500 block">TDEE พลังงานเผาผลาญ</span>
+                  <span class="text-lg font-bold text-slate-800" id="calc-tdee">2,558</span>
+                  <span class="text-[10px] text-slate-400 block">kcal/วัน</span>
+                </div>
+                <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
+                  <span class="text-[11px] text-emerald-800 font-bold block">แคลลอรี่แนะนำต่อวัน</span>
+                  <span class="text-lg font-extrabold text-emerald-600" id="calc-target">2,058</span>
+                  <span class="text-[10px] text-emerald-600 font-medium block">kcal/วัน</span>
+                </div>
+                <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
+                  <span class="text-[11px] text-slate-500 block">น้ำดื่มแนะนำ</span>
+                  <span class="text-lg font-bold text-sky-600" id="calc-water">2,376</span>
+                  <span class="text-[10px] text-slate-400 block">มล./วัน</span>
+                </div>
+              </div>
+
+              <!-- BMI Status Pill -->
+              <div class="flex flex-col sm:flex-row items-center justify-between text-xs pt-2 border-t border-emerald-200/60">
+                <div>
+                  <span class="text-slate-600">ค่าดัชนีมวลกาย (BMI):</span>
+                  <span class="font-bold text-slate-800 ml-1" id="calc-bmi">23.5</span>
+                  <span class="px-2 py-0.5 ml-2 rounded-full font-semibold" id="calc-bmi-status">น้ำหนักปกติ</span>
+                </div>
+                <div class="text-slate-500 mt-1 sm:mt-0">
+                  ช่วงน้ำหนักที่เหมาะสม: <span class="font-bold text-slate-700" id="calc-ideal-weight">56.7 - 70.1 กก.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Save Profile Button -->
+            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition flex items-center justify-center space-x-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>บันทึกข้อมูลส่วนตัว & อัปเดตเป้าหมาย</span>
+            </button>
+
+          </form>
+
+        </div>
+
+        <!-- Weight Check-in History Widget -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center space-x-2">
+              <i data-lucide="scale" class="w-4 h-4 text-emerald-600"></i>
+              <span>บันทึกน้ำหนักตัวประจำวัน (Weight Check-in)</span>
+            </h3>
+          </div>
+
+          <form id="form-log-weight" class="flex flex-col sm:flex-row gap-3">
+            <input type="date" id="input-weight-date" class="text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <input type="number" step="0.1" id="input-weight-val" placeholder="น้ำหนัก (กก.) เช่น 71.5" class="text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none flex-1">
+            <input type="text" id="input-weight-notes" placeholder="หมายเหตุ เช่น ชั่งหลังตื่นนอน" class="text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none flex-1">
+            <button type="submit" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition">
+              บันทึกน้ำหนัก
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODALS -->
+  <!-- ========================================================================= -->
+
+  <!-- MODAL: SETTINGS & GEMINI API KEY -->
+  <div id="modal-settings" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="key" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-base text-slate-800">ตั้งค่า Gemini API</h3>
+        </div>
+        <button type="button" class="btn-close-modal text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-600">
+        <p>
+          ระบบใช้ <strong>Google Gemini Multimodal API</strong> (โมเดล <code class="bg-slate-100 px-1 py-0.5 rounded text-emerald-700">gemini-2.5-flash</code>) ในการประมวลผลรูปภาพอาหารและคำนวณแคลลอรี่
+        </p>
+
+        <div class="space-y-1.5">
+          <label for="input-api-key" class="font-semibold text-slate-700">Gemini API Key ของคุณ:</label>
+          <input type="password" id="input-api-key" placeholder="AIzaSy..." class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <p class="text-[11px] text-slate-400">
+            * คีย์จะถูกเก็บไว้ใน Browser LocalStorage ของคุณเท่านั้น ปลอดภัย ไม่ส่งไปเซิร์ฟเวอร์อื่น
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="select-gemini-model" class="font-semibold text-slate-700">เลือกโมเดล Gemini:</label>
+          <select id="select-gemini-model" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="gemini-2.5-flash" selected>gemini-2.5-flash (แนะนำ: รวดเร็ว แม่นยำ และฟรี)</option>
+            <option value="gemini-3.7-flash">gemini-3.7-flash (ความสามารถล่าสุด)</option>
+          </select>
+        </div>
+
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 space-y-1">
+          <p class="font-bold flex items-center"><i data-lucide="info" class="w-3.5 h-3.5 mr-1"></i>ยังไม่มี API Key?</p>
+          <p class="text-[11px]">
+            คุณสามารถรับ API Key ฟรีได้ที่ <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-emerald-700 underline font-semibold">Google AI Studio</a> หรือหากยังไม่ใส่ ระบบจะใช้ <strong>Smart AI Simulator</strong> ให้คุณทดสอบได้ทันที!
+          </p>
+        </div>
+      </div>
+
+      <div class="flex space-x-2 pt-2">
+        <button type="button" class="btn-close-modal flex-1 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">ยกเลิก</button>
+        <button type="button" id="btn-save-settings" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MANUAL MEAL ADD / EDIT -->
+  <div id="modal-meal-entry" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800" id="modal-meal-title">เพิ่มรายการอาหาร</h3>
+        <button type="button" class="btn-close-modal text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-manual-meal" class="space-y-3 text-xs">
+        <input type="hidden" id="input-manual-meal-id">
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">วันที่</label>
+            <input type="date" id="input-manual-date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">มื้ออาหาร</label>
+            <select id="input-manual-meal-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="breakfast">🍳 มื้อเช้า</option>
+              <option value="lunch" selected>🍲 มื้อเที่ยง</option>
+              <option value="dinner">🥗 มื้อเย็น</option>
+              <option value="snack">☕ ของว่าง/เครื่องดื่ม</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">ชื่ออาหาร / เมนู</label>
+          <input type="text" id="input-manual-name" placeholder="เช่น สลัดอกไก่, นมถั่วเหลือง" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">พลังงาน (kcal)</label>
+            <input type="number" id="input-manual-calories" placeholder="เช่น 350" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold text-emerald-700">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">ปริมาณ (เช่น 1 จาน)</label>
+            <input type="text" id="input-manual-portion" value="1 จาน" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-600 block mb-1">คาร์บ (g)</label>
+            <input type="number" id="input-manual-carbs" placeholder="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-600 block mb-1">โปรตีน (g)</label>
+            <input type="number" id="input-manual-protein" placeholder="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-600 block mb-1">ไขมัน (g)</label>
+            <input type="number" id="input-manual-fat" placeholder="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200">
+          </div>
+        </div>
+
+        <div class="flex space-x-2 pt-3">
+          <button type="button" class="btn-close-modal flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">ยกเลิก</button>
+          <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md">บันทึกอาหาร</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP / RESTORE -->
+  <div id="modal-backup" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-800">สำรองและกู้คืนข้อมูล (Backup & Restore)</h3>
+        <button type="button" class="btn-close-modal text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <h4 class="font-bold text-slate-800 flex items-center"><i data-lucide="download" class="w-4 h-4 mr-1.5 text-emerald-600"></i>ส่งออกข้อมูล (Export JSON)</h4>
+          <p class="text-slate-500 text-[11px]">ดาวน์โหลดประวัติการกินอาหาร ข้อมูลโปรไฟล์ และน้ำหนักตัวทั้งหมดเก็บไว้ในเครื่องของคุณ</p>
+          <button type="button" id="btn-export-json" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition">
+            ดาวน์โหลดไฟล์สำรองข้อมูล (JSON)
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <h4 class="font-bold text-slate-800 flex items-center"><i data-lucide="upload" class="w-4 h-4 mr-1.5 text-blue-600"></i>นำเข้าข้อมูล (Import JSON)</h4>
+          <p class="text-slate-500 text-[11px]">กู้คืนข้อมูลจากไฟล์ JSON ที่เคยส่งออกไว้</p>
+          <input type="file" id="input-import-file" accept=".json" class="hidden">
+          <button type="button" id="btn-trigger-import" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl transition">
+            เลือกไฟล์ JSON เพื่อนำเข้า
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <button type="button" id="btn-reset-all-data" class="w-full py-2 text-rose-600 hover:bg-rose-50 font-medium rounded-xl transition">
+            ล้างข้อมูลทั้งหมด (Reset Data)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM DELETE -->
+  <div id="modal-confirm-delete" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full rounded-3xl p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="font-bold text-base text-slate-800" id="modal-confirm-title">ยืนยันการลบรายการ</h3>
+        <p class="text-xs text-slate-500 leading-relaxed" id="modal-confirm-desc">คุณต้องการลบรายการอาหารนี้ใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้</p>
+      </div>
+      <div class="flex space-x-2 pt-2">
+        <button type="button" id="btn-cancel-delete" class="btn-close-modal flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">ยกเลิก</button>
+        <button type="button" id="btn-confirm-delete-action" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-500/20 transition">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- APPLICATION JAVASCRIPT MODULES -->
+  <script src="js/calculator.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

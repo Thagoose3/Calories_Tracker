@@ -1,0 +1,10 @@
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node & Temp Files
+node_modules/
+*.log
+*.tmp
