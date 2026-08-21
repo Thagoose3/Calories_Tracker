@@ -466,6 +466,7 @@
               <!-- Drop Zone & Preview -->
               <div id="dropzone" class="relative border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-emerald-500 transition cursor-pointer bg-slate-50 flex flex-col items-center justify-center min-h-[220px] overflow-hidden group">
                 
+                <!-- Hidden File & Camera Inputs -->
                 <input type="file" id="file-input-food" accept="image/*" class="hidden">
                 <input type="file" id="camera-input-food" accept="image/*" capture="environment" class="hidden">
 
@@ -486,8 +487,8 @@
                     <i data-lucide="cloud-upload" class="w-7 h-7"></i>
                   </div>
                   <div>
-                    <p class="text-sm font-semibold text-slate-700">ลากและวางรูปภาพที่นี่</p>
-                    <p class="text-xs text-slate-400 mt-0.5">หรือคลิกเพื่อเลือกไฟล์ (JPG, PNG, WebP)</p>
+                    <p class="text-sm font-semibold text-slate-700">ลากและวางรูปภาพ หรือแตะเพื่อเลือกรูป</p>
+                    <p class="text-xs text-slate-400 mt-0.5">รองรับไฟล์ JPG, PNG, WebP หรือวางจากคลิปบอร์ด (Ctrl+V)</p>
                   </div>
                 </div>
 
@@ -495,28 +496,30 @@
 
               <!-- Camera / File Action Buttons -->
               <div class="grid grid-cols-2 gap-2">
-                <button type="button" id="btn-trigger-upload" class="flex items-center justify-center space-x-1.5 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl transition">
-                  <i data-lucide="folder-open" class="w-4 h-4"></i>
-                  <span>เลือกจากอัลบั้ม</span>
+                <button type="button" id="btn-trigger-upload" class="flex items-center justify-center space-x-1.5 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+                  <i data-lucide="folder-open" class="w-4 h-4 text-emerald-600"></i>
+                  <span>เลือกจากอัลบั้ม / แกลเลอรี</span>
                 </button>
-                <button type="button" id="btn-trigger-camera" class="flex items-center justify-center space-x-1.5 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl transition">
+                <button type="button" id="btn-trigger-camera" class="flex items-center justify-center space-x-1.5 py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-xl transition border border-emerald-200">
                   <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i>
-                  <span>เปิดกล้องถ่าย</span>
+                  <span>เปิดกล้องถ่ายภาพ</span>
                 </button>
               </div>
 
-              <!-- Custom User Note Input (High Precision Prompt) -->
-              <div class="space-y-2 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200">
-                <label for="input-custom-note" class="text-xs font-bold text-emerald-900 flex items-center justify-between">
-                  <span class="flex items-center space-x-1.5">
+              <!-- Custom User Note Input (High Precision Multi-Component Prompt) -->
+              <div class="space-y-2 p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <label for="input-custom-note" class="text-xs font-bold text-emerald-950 flex items-center space-x-1.5">
                     <i data-lucide="edit-3" class="w-4 h-4 text-emerald-600"></i>
-                    <span>ระบุชื่อเมนู / รายละเอียดส่วนผสม:</span>
-                  </span>
-                  <span class="text-[10px] bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full font-bold">แนะนำเพื่อความแม่นยำ</span>
-                </label>
-                <input type="text" id="input-custom-note" placeholder="เช่น 'ข้าวผัดกุ้ง', 'แกงเขียวหวานไก่', 'ส้มตำไทย', 'ลาเต้ไม่หวาน'" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium shadow-inner">
-                <p class="text-[10px] text-emerald-700 leading-tight">
-                  ✨ <strong>นำไปประมวลผลทันที</strong>: ระบบและ AI จะยึดชื่อเมนูและส่วนผสมนี้เป็นหลักร่วมกับภาพ เพื่อคำนวณแคลลอรี่และสารอาหารให้ตรงกับอาหารจริงของคุณ
+                    <span>ระบุชื่อเมนู / ชิ้นส่วน / จำนวนชิ้น:</span>
+                  </label>
+                  <span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold shadow-sm">แนะนำให้กรอกเพื่อความแม่นยำสูง</span>
+                </div>
+                
+                <input type="text" id="input-custom-note" placeholder="เช่น 'ข้าวสะโพกไก่ทอด+ปีกบนไก่ทอด2ชิ้น', 'ข้าวเหนียว 2 ห่อ + หมูปิ้ง 3 ไม้', 'ข้าวมันไก่เนื้อน่องไม่หนัง+ไข่ต้ม'" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium shadow-inner">
+                
+                <p class="text-[11px] text-emerald-800 leading-snug">
+                  💡 <strong>ความแม่นยำสูงสุด</strong>: ยิ่งระบุรายละเอียด ชิ้นส่วนเนื้อ หรือจำนวนชิ้น ระบบและ AI จะแยกคำนวณแคลลอรี่และสารอาหารของแต่ละชิ้นส่วนมารวมกันให้ตรงตามจริงที่สุด
                 </p>
               </div>
 
@@ -942,12 +945,13 @@
 
               <div class="space-y-1.5">
                 <label for="prof-macro-preset" class="text-xs font-semibold text-slate-700">สัดส่วนสารอาหารหลัก (Macro Split)</label>
-                <select id="prof-macro-preset" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                  <option value="high_protein" selected>โปรตีนสูง / กระชับกล้ามเนื้อ (Carb 40% / Prot 35% / Fat 25%)</option>
-                  <option value="balanced">สมดุลทั่วไป (Carb 50% / Prot 25% / Fat 25%)</option>
-                  <option value="low_carb">คาร์โบไฮเดรตต่ำ (Carb 25% / Prot 35% / Fat 40%)</option>
-                  <option value="keto">คีโตเจนิค (Carb 5% / Prot 25% / Fat 70%)</option>
-                  <option value="endurance">นักกีฬา / พลังงานสูง (Carb 60% / Prot 20% / Fat 20%)</option>
+                <select id="prof-macro-preset" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+                  <option value="lean_fit" selected>ลดไขมัน / กระชับหุ่น (คาร์บ 45% / โปรตีน 25% / ไขมัน 30% ~1.6g/กก.)</option>
+                  <option value="high_protein">สร้างกล้ามเนื้อ / ฟิตเนส (คาร์บ 40% / โปรตีน 30% / ไขมัน 30% ~1.8-2.0g/กก.)</option>
+                  <option value="balanced">สมดุลสุขภาพทั่วไป (คาร์บ 50% / โปรตีน 20% / ไขมัน 30% ~1.2-1.5g/กก.)</option>
+                  <option value="low_carb">คาร์โบไฮเดรตต่ำ (คาร์บ 25% / โปรตีน 30% / ไขมัน 45%)</option>
+                  <option value="keto">คีโตเจนิค (คาร์บ 5% / โปรตีน 20% / ไขมัน 75%)</option>
+                  <option value="endurance">นักกีฬา / พลังงานสูง (คาร์บ 60% / โปรตีน 18% / ไขมัน 22%)</option>
                 </select>
               </div>
             </div>
@@ -960,7 +964,7 @@
 
             <!-- LIVE CALCULATOR OUTPUT BOX -->
             <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 space-y-4">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">ผลการวิเคราะห์ความต้องการพลังงาน (Live Result)</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">ผลการวิเคราะห์ความต้องการพลังงาน & สารอาหาร (Live Result)</h3>
               
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
@@ -982,6 +986,23 @@
                   <span class="text-[11px] text-slate-500 block">น้ำดื่มแนะนำ</span>
                   <span class="text-lg font-bold text-sky-600" id="calc-water">2,376</span>
                   <span class="text-[10px] text-slate-400 block">มล./วัน</span>
+                </div>
+              </div>
+
+              <!-- Macros Breakdown Box -->
+              <div class="p-3 bg-white/90 rounded-xl border border-emerald-100 grid grid-cols-3 gap-2 text-center text-xs">
+                <div>
+                  <span class="text-[10px] text-amber-600 font-bold block">คาร์บ (Carbs)</span>
+                  <span class="font-extrabold text-slate-800 text-sm" id="calc-carb-target">232g</span>
+                </div>
+                <div>
+                  <span class="text-[10px] text-emerald-600 font-bold block">โปรตีน (Protein)</span>
+                  <span class="font-extrabold text-slate-800 text-sm" id="calc-protein-target">129g</span>
+                  <span class="text-[9px] text-emerald-700 block font-medium" id="calc-protein-ratio">(1.8g/กก.)</span>
+                </div>
+                <div>
+                  <span class="text-[10px] text-rose-500 font-bold block">ไขมัน (Fat)</span>
+                  <span class="font-extrabold text-slate-800 text-sm" id="calc-fat-target">69g</span>
                 </div>
               </div>
 

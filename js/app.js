@@ -229,7 +229,7 @@ const App = {
     const bmr = Calculator.calculateBMR(profile.gender, profile.weight, profile.height, profile.age);
     const tdee = Calculator.calculateTDEE(bmr, profile.activityLevel);
     const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customTarget);
-    const targetMacros = Calculator.calculateMacros(targetCalories, profile.macroPreset);
+    const targetMacros = Calculator.calculateMacros(targetCalories, profile.macroPreset, profile.weight);
 
     const meals = Storage.getMealsByDate(this.state.selectedDate);
     const budget = Calculator.calculateDailyBudget(targetCalories, meals);
@@ -473,7 +473,39 @@ const App = {
     const btnSaveMeal = document.getElementById('btn-save-scanned-meal');
 
     btnTriggerUpload?.addEventListener('click', () => fileInput?.click());
-    btnTriggerCamera?.addEventListener('click', () => cameraInput?.click());
+    
+    // Robust camera trigger with fallback across all mobile brands
+    const openCamera = () => {
+      if (cameraInput) {
+        try {
+          cameraInput.click();
+        } catch (err) {
+          fileInput?.click();
+        }
+      } else {
+        fileInput?.click();
+      }
+    };
+
+    btnTriggerCamera?.addEventListener('click', openCamera);
+
+    // Global Clipboard Paste (Ctrl+V or mobile paste) for instant image scan
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (items) {
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf('image') !== -1) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+              this.handleImageSelected(blob);
+              this.switchTab('scanner');
+              this.showToast('โหลดภาพอาหารจากคลิปบอร์ดแล้ว!', 'info');
+              break;
+            }
+          }
+        }
+      }
+    });
 
     fileInput?.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) {
@@ -1041,11 +1073,13 @@ const App = {
     const weight = parseFloat(document.getElementById('prof-weight')?.value) || 72;
     const activity = document.getElementById('prof-activity')?.value || 'moderate';
     const goal = document.getElementById('prof-goal')?.value || 'lose_standard';
+    const macroPreset = document.getElementById('prof-macro-preset')?.value || 'lean_fit';
     const customTarget = parseFloat(document.getElementById('prof-custom-kcal')?.value) || 0;
 
     const bmr = Calculator.calculateBMR(gender, weight, height, age);
     const tdee = Calculator.calculateTDEE(bmr, activity);
     const target = Calculator.calculateTargetCalories(tdee, goal, customTarget);
+    const targetMacros = Calculator.calculateMacros(target, macroPreset, weight);
     const water = Calculator.calculateDailyWater(weight);
     const bmiData = Calculator.calculateBMI(weight, height);
 
@@ -1053,6 +1087,17 @@ const App = {
     document.getElementById('calc-tdee').textContent = tdee.toLocaleString();
     document.getElementById('calc-target').textContent = target.toLocaleString();
     document.getElementById('calc-water').textContent = water.toLocaleString();
+
+    // Live Target Macros Breakdown
+    const carbEl = document.getElementById('calc-carb-target');
+    const protEl = document.getElementById('calc-protein-target');
+    const protRatioEl = document.getElementById('calc-protein-ratio');
+    const fatEl = document.getElementById('calc-fat-target');
+
+    if (carbEl) carbEl.textContent = `${targetMacros.carbs}g`;
+    if (protEl) protEl.textContent = `${targetMacros.protein}g`;
+    if (protRatioEl) protRatioEl.textContent = `(${targetMacros.proteinPerKg}g/กก.)`;
+    if (fatEl) fatEl.textContent = `${targetMacros.fat}g`;
 
     document.getElementById('calc-bmi').textContent = bmiData.bmi;
     const bmiStatusEl = document.getElementById('calc-bmi-status');

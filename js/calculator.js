@@ -23,13 +23,14 @@ const Calculator = {
     gain_fast: 500        // เพิ่มน้ำหนัก (+0.5 กก./สัปดาห์)
   },
 
-  // Macro Splits (% Carbs / % Protein / % Fat)
+  // Macro Splits (% Carbs / % Protein / % Fat) - อิงเกณฑ์โภชนาการจริง (โปรตีน ~1.5 - 2.0 เท่าของน้ำหนักตัว)
   MACRO_PRESETS: {
-    balanced: { carbs: 50, protein: 25, fat: 25, name: 'สมดุลทั่วไป (Balanced)' },
-    high_protein: { carbs: 40, protein: 35, fat: 25, name: 'โปรตีนสูง/สร้างกล้ามเนื้อ (High Protein)' },
-    low_carb: { carbs: 25, protein: 35, fat: 40, name: 'คาร์โบไฮเดรตต่ำ (Low Carb)' },
-    keto: { carbs: 5, protein: 25, fat: 70, name: 'คีโตเจนิค (Keto)' },
-    endurance: { carbs: 60, protein: 20, fat: 20, name: 'นักกีฬา/ใช้พลังงานเยอะ (Endurance)' }
+    balanced: { carbs: 50, protein: 20, fat: 30, name: 'สมดุลสุขภาพ (Carb 50% / Prot 20% / Fat 30%)' },
+    lean_fit: { carbs: 45, protein: 25, fat: 30, name: 'ลดไขมัน / รูปร่างกระชับ (Carb 45% / Prot 25% / Fat 30%)' },
+    high_protein: { carbs: 40, protein: 30, fat: 30, name: 'สร้างกล้ามเนื้อ / ฟิตเนส (Carb 40% / Prot 30% / Fat 30%)' },
+    low_carb: { carbs: 25, protein: 30, fat: 45, name: 'คาร์โบไฮเดรตต่ำ (Carb 25% / Prot 30% / Fat 45%)' },
+    keto: { carbs: 5, protein: 20, fat: 75, name: 'คีโตเจนิค (Carb 5% / Prot 20% / Fat 75%)' },
+    endurance: { carbs: 60, protein: 18, fat: 22, name: 'นักกีฬา / ใช้พลังงานสูง (Carb 60% / Prot 18% / Fat 22%)' }
   },
 
   /**
@@ -82,19 +83,27 @@ const Calculator = {
    * คำนวณสัดส่วนสารอาหารหลัก (Macros) ในหน่วยกรัม
    * โปรตีน: 4 kcal/g, คาร์โบไฮเดรต: 4 kcal/g, ไขมัน: 9 kcal/g
    * @param {number} targetCalories
-   * @param {string} preset 'balanced' | 'high_protein' | 'low_carb' | 'keto'
-   * @returns {Object} { protein: g, carbs: g, fat: g, calories: kcal }
+   * @param {string} preset 'balanced' | 'lean_fit' | 'high_protein' | 'low_carb' | 'keto' | 'endurance'
+   * @param {number} weight น้ำหนักตัว (กก.) เพื่อคำนวณอัตราส่วน g/kg
+   * @returns {Object} { protein: g, carbs: g, fat: g, proteinPerKg: string, presetName: string }
    */
-  calculateMacros(targetCalories, preset = 'balanced') {
+  calculateMacros(targetCalories, preset = 'balanced', weight = 70) {
     const macroRatio = this.MACRO_PRESETS[preset] || this.MACRO_PRESETS.balanced;
     const carbKcal = targetCalories * (macroRatio.carbs / 100);
     const proteinKcal = targetCalories * (macroRatio.protein / 100);
     const fatKcal = targetCalories * (macroRatio.fat / 100);
 
+    const proteinGrams = Math.round(proteinKcal / 4);
+    const carbsGrams = Math.round(carbKcal / 4);
+    const fatGrams = Math.round(fatKcal / 9);
+
+    const proteinPerKg = weight && weight > 0 ? (proteinGrams / weight).toFixed(1) : '1.5';
+
     return {
-      carbs: Math.round(carbKcal / 4),
-      protein: Math.round(proteinKcal / 4),
-      fat: Math.round(fatKcal / 9),
+      carbs: carbsGrams,
+      protein: proteinGrams,
+      fat: fatGrams,
+      proteinPerKg: proteinPerKg,
       presetName: macroRatio.name
     };
   },
