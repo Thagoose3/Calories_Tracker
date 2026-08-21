@@ -355,8 +355,11 @@ const App = {
               </div>
             </div>
 
-            <div class="flex items-center space-x-2 flex-shrink-0">
-              <span class="text-xs font-extrabold text-slate-700">${meal.calories} <span class="text-[10px] font-normal text-slate-400">kcal</span></span>
+            <div class="flex items-center space-x-1.5 flex-shrink-0">
+              <span class="text-xs font-extrabold text-slate-700 mr-0.5">${meal.calories} <span class="text-[10px] font-normal text-slate-400">kcal</span></span>
+              <button onclick="App.editMeal('${meal.id}')" class="p-1 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 opacity-80 group-hover:opacity-100 transition" title="แก้ไขรายการนี้">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
               <button onclick="App.deleteMeal('${meal.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-80 group-hover:opacity-100 transition" title="ลบรายการ">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
@@ -937,7 +940,10 @@ const App = {
         <td class="py-2.5 px-3 font-bold text-slate-800">${m.foodName} ${m.portion && m.portion !== 1 ? `<span class="text-xs text-emerald-600 font-normal">(${m.portion}x)</span>` : ''}</td>
         <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${m.calories} <span class="text-[10px] text-slate-400 font-normal">kcal</span></td>
         <td class="py-2.5 px-3 text-center text-slate-500">${m.carbs || 0}g / ${m.protein || 0}g / ${m.fat || 0}g</td>
-        <td class="py-2.5 px-3 text-right">
+        <td class="py-2.5 px-3 text-right space-x-1">
+          <button onclick="App.editMeal('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition" title="แก้ไขรายการนี้">
+            <i data-lucide="pencil" class="w-3.5 h-3.5 inline"></i>
+          </button>
           <button onclick="App.deleteMeal('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบรายการนี้">
             <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
           </button>
@@ -1227,13 +1233,51 @@ const App = {
       });
     });
 
-    // Manual Meal Entry Modal
+    // Manual Meal Entry Modal & AI Estimation
     document.getElementById('btn-manual-add-meal')?.addEventListener('click', () => {
       this.openAddMealModal('lunch');
     });
 
+    // Auto-Estimate Button inside Manual Meal Entry Modal
+    document.getElementById('btn-auto-estimate-manual')?.addEventListener('click', () => {
+      const nameInput = document.getElementById('input-manual-name');
+      const foodName = nameInput?.value ? nameInput.value.trim() : '';
+
+      if (!foodName) {
+        this.showToast('กรุณากรอกชื่ออาหารก่อนกดคำนวณ', 'error');
+        nameInput?.focus();
+        return;
+      }
+
+      const simResult = GeminiService.simulateAnalysis(foodName);
+
+      document.getElementById('input-manual-calories').value = simResult.estimatedCalories || 0;
+      document.getElementById('input-manual-portion').value = simResult.portionDescription || '1 จาน';
+      document.getElementById('input-manual-carbs').value = simResult.carbs || 0;
+      document.getElementById('input-manual-protein').value = simResult.protein || 0;
+      document.getElementById('input-manual-fat').value = simResult.fat || 0;
+
+      const feedbackEl = document.getElementById('manual-estimate-feedback');
+      if (feedbackEl) {
+        feedbackEl.innerHTML = `
+          <div class="flex items-center gap-1 font-bold text-emerald-800">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>คำนวณสารอาหารสำเร็จ: ${simResult.estimatedCalories} kcal</span>
+          </div>
+          <div class="text-[10px] text-slate-600 mt-0.5">
+            คาร์บ: ${simResult.carbs}g · โปรตีน: ${simResult.protein}g · ไขมัน: ${simResult.fat}g (แก้ไขตัวเลขได้ตามต้องการ)
+          </div>
+        `;
+        feedbackEl.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      this.showToast(`คำนวณสารอาหารคร่าวๆ สำหรับ "${foodName}" แล้ว`, 'success');
+    });
+
     document.getElementById('form-manual-meal')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      const editId = document.getElementById('input-manual-meal-id')?.value;
       const date = document.getElementById('input-manual-date').value || this.state.selectedDate;
       const mealType = document.getElementById('input-manual-meal-type').value;
       const foodName = document.getElementById('input-manual-name').value;
@@ -1243,34 +1287,90 @@ const App = {
       const protein = parseFloat(document.getElementById('input-manual-protein').value) || 0;
       const fat = parseFloat(document.getElementById('input-manual-fat').value) || 0;
 
-      Storage.addMeal({
-        date,
-        mealType,
-        foodName,
-        calories,
-        portion: 1,
-        portionUnit: portion,
-        carbs,
-        protein,
-        fat
-      });
+      if (editId) {
+        Storage.updateMeal(editId, {
+          date,
+          mealType,
+          foodName,
+          calories,
+          portion: 1,
+          portionUnit: portion,
+          carbs,
+          protein,
+          fat
+        });
+        this.showToast(`แก้ไข ${foodName} เรียบร้อยแล้ว`, 'success');
+      } else {
+        Storage.addMeal({
+          date,
+          mealType,
+          foodName,
+          calories,
+          portion: 1,
+          portionUnit: portion,
+          carbs,
+          protein,
+          fat
+        });
+        this.showToast(`เพิ่ม ${foodName} (${calories} kcal) แล้ว`, 'success');
+      }
 
       document.getElementById('modal-meal-entry').classList.add('hidden');
-      this.showToast(`เพิ่ม ${foodName} (${calories} kcal) แล้ว`, 'success');
       this.refreshAll();
     });
   },
 
   // Open Add Meal Modal with prefilled type
   openAddMealModal(mealType = 'lunch') {
+    const modalTitle = document.getElementById('modal-meal-title');
+    if (modalTitle) modalTitle.textContent = 'เพิ่มรายการอาหาร';
+
+    const submitBtn = document.getElementById('btn-submit-manual-meal');
+    if (submitBtn) submitBtn.textContent = 'บันทึกอาหาร';
+
+    document.getElementById('input-manual-meal-id').value = '';
     document.getElementById('input-manual-date').value = this.state.selectedDate;
     document.getElementById('input-manual-meal-type').value = mealType;
     document.getElementById('input-manual-name').value = '';
     document.getElementById('input-manual-calories').value = '';
+    document.getElementById('input-manual-portion').value = '1 จาน';
     document.getElementById('input-manual-carbs').value = '';
     document.getElementById('input-manual-protein').value = '';
     document.getElementById('input-manual-fat').value = '';
-    document.getElementById('modal-meal-entry').classList.remove('hidden');
+
+    const feedbackEl = document.getElementById('manual-estimate-feedback');
+    if (feedbackEl) feedbackEl.classList.add('hidden');
+
+    document.getElementById('modal-meal-entry')?.classList.remove('hidden');
+  },
+
+  // Edit Meal by ID - Opens Modal with Meal Data Pre-filled
+  editMeal(id) {
+    const meals = Storage.getMeals();
+    const meal = meals.find(m => m.id === id);
+    if (!meal) return;
+
+    const modalTitle = document.getElementById('modal-meal-title');
+    if (modalTitle) modalTitle.textContent = 'แก้ไขรายการอาหาร';
+
+    const submitBtn = document.getElementById('btn-submit-manual-meal');
+    if (submitBtn) submitBtn.textContent = 'บันทึกการแก้ไข';
+
+    document.getElementById('input-manual-meal-id').value = meal.id;
+    document.getElementById('input-manual-date').value = meal.date || this.state.selectedDate;
+    document.getElementById('input-manual-meal-type').value = meal.mealType || 'lunch';
+    document.getElementById('input-manual-name').value = meal.foodName || '';
+    document.getElementById('input-manual-calories').value = Math.round(meal.calories * (meal.portion || 1));
+    document.getElementById('input-manual-portion').value = meal.portionUnit || (meal.portion ? `${meal.portion} จาน` : '1 จาน');
+    document.getElementById('input-manual-carbs').value = Math.round((meal.carbs || 0) * (meal.portion || 1));
+    document.getElementById('input-manual-protein').value = Math.round((meal.protein || 0) * (meal.portion || 1));
+    document.getElementById('input-manual-fat').value = Math.round((meal.fat || 0) * (meal.portion || 1));
+
+    const feedbackEl = document.getElementById('manual-estimate-feedback');
+    if (feedbackEl) feedbackEl.classList.add('hidden');
+
+    document.getElementById('modal-meal-entry')?.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
   },
 
   // Toast Notification Helper
