@@ -137,34 +137,47 @@ html.dark body {
 }
 
 html.dark header {
-  background-color: rgba(15, 23, 42, 0.92) !important;
+  background-color: rgba(15, 23, 42, 0.95) !important;
   border-color: #1e293b !important;
+}
+
+/* Overrides for Tailwind gradients and card backgrounds */
+html.dark .bg-gradient-to-br.from-white,
+html.dark .from-white,
+html.dark .from-slate-50 {
+  background: #1e293b !important;
+  background-image: none !important;
+  border-color: #334155 !important;
 }
 
 html.dark .border-slate-200,
 html.dark .border-slate-100,
 html.dark .border-slate-300,
-html.dark .border-slate-200\/80 {
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/70 {
   border-color: #334155 !important;
 }
 
 html.dark .bg-white {
   background-color: #1e293b !important;
   color: #f1f5f9 !important;
+  border-color: #334155 !important;
 }
 
 html.dark .bg-slate-50,
 html.dark .bg-slate-100 {
   background-color: #0f172a !important;
   color: #e2e8f0 !important;
+  border-color: #334155 !important;
 }
 
 html.dark .glass-card {
-  background: rgba(30, 41, 59, 0.9) !important;
+  background: rgba(30, 41, 59, 0.95) !important;
   border-color: rgba(51, 65, 85, 0.8) !important;
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
 }
 
+/* Typography High-Contrast */
 html.dark .text-slate-800,
 html.dark .text-slate-900,
 html.dark .text-slate-700 {
@@ -173,13 +186,105 @@ html.dark .text-slate-700 {
 
 html.dark .text-slate-600,
 html.dark .text-slate-500 {
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
 }
 
 html.dark .text-slate-400 {
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 
+/* Circular Gauge Track in Dark Mode */
+html.dark circle[stroke="#e2e8f0"] {
+  stroke: #334155 !important;
+}
+
+/* Dashboard & Cards Enhancements */
+html.dark #val-remaining-kcal {
+  color: #f8fafc !important;
+}
+
+html.dark #label-remaining-title {
+  color: #94a3b8 !important;
+}
+
+html.dark #box-remaining-tip {
+  background: rgba(6, 78, 59, 0.35) !important;
+  border-color: rgba(5, 150, 105, 0.4) !important;
+  color: #a7f3d0 !important;
+}
+
+html.dark #box-remaining-tip span {
+  color: #a7f3d0 !important;
+}
+
+/* Macro Bar Texts in Dark Mode */
+html.dark #macro-carbs-cur,
+html.dark #macro-carbs-target,
+html.dark #macro-protein-cur,
+html.dark #macro-protein-target,
+html.dark #macro-fat-cur,
+html.dark #macro-fat-target {
+  color: #e2e8f0 !important;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+/* Profile Live Result Card in Dark Mode */
+html.dark .bg-gradient-to-br.from-emerald-50,
+html.dark .from-emerald-50,
+html.dark .to-teal-50 {
+  background: #0f1f2c !important;
+  background-image: none !important;
+  border-color: #047857 !important;
+}
+
+html.dark .bg-white\/80,
+html.dark .bg-white\/90 {
+  background: #0b132b !important;
+  border-color: #1e293b !important;
+}
+
+html.dark #calc-bmr,
+html.dark #calc-tdee {
+  color: #f8fafc !important;
+}
+
+html.dark #calc-target {
+  color: #34d399 !important;
+}
+
+html.dark #calc-water {
+  color: #38bdf8 !important;
+}
+
+html.dark #calc-carb-target {
+  color: #fbbf24 !important;
+}
+
+html.dark #calc-protein-target {
+  color: #34d399 !important;
+}
+
+html.dark #calc-fat-target {
+  color: #fb7185 !important;
+}
+
+html.dark #calc-bmi {
+  color: #f8fafc !important;
+}
+
+html.dark #calc-ideal-weight {
+  color: #f8fafc !important;
+}
+
+html.dark .border-emerald-200,
+html.dark .border-emerald-100 {
+  border-color: #065f46 !important;
+}
+
+/* Form Inputs & Selects in Dark Mode */
 html.dark input,
 html.dark select,
 html.dark textarea {
@@ -193,6 +298,7 @@ html.dark textarea::placeholder {
   color: #64748b !important;
 }
 
+/* Navigation Tabs */
 html.dark .nav-tab:not(.active) {
   color: #94a3b8 !important;
 }
@@ -208,16 +314,19 @@ html.dark .border-t.border-slate-100.bg-white {
   border-color: #1e293b !important;
 }
 
+/* Modals */
 html.dark .fixed.inset-0 .bg-white {
   background-color: #1e293b !important;
   border: 1px solid #334155 !important;
   color: #f8fafc !important;
 }
 
+/* Tables & Lists */
 html.dark tr:hover {
   background-color: rgba(51, 65, 85, 0.4) !important;
 }
 
+/* Scrollbar */
 html.dark ::-webkit-scrollbar-track {
   background: #0f172a;
 }
