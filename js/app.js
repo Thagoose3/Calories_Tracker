@@ -28,8 +28,61 @@ const App = {
     return this.formatLocalDate(new Date());
   },
 
+  // Initialize and Apply Theme (Light / Dark)
+  initTheme() {
+    const settings = Storage.getSettings();
+    let theme = settings.theme;
+
+    if (!theme) {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        theme = 'dark';
+      } else {
+        theme = 'light';
+      }
+    }
+
+    this.applyTheme(theme);
+  },
+
+  // Apply Theme to Document and Update Toggle Button Icons
+  applyTheme(theme) {
+    const isDark = theme === 'dark';
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+    const darkIcon = document.getElementById('theme-toggle-dark-icon');
+    const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+    if (darkIcon && lightIcon) {
+      if (isDark) {
+        darkIcon.classList.add('hidden');
+        lightIcon.classList.remove('hidden');
+      } else {
+        darkIcon.classList.remove('hidden');
+        lightIcon.classList.add('hidden');
+      }
+    }
+
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  },
+
+  // Toggle Theme
+  toggleTheme() {
+    const isCurrentlyDark = document.documentElement.classList.contains('dark');
+    const newTheme = isCurrentlyDark ? 'light' : 'dark';
+    this.applyTheme(newTheme);
+    Storage.saveSettings({ theme: newTheme });
+    this.showToast(newTheme === 'dark' ? 'เปลี่ยนเป็นธีมมืด (Dark Theme) แล้ว' : 'เปลี่ยนเป็นธีมสว่าง (Light Theme) แล้ว', 'info');
+  },
+
   // Initialize App on DOM Ready
   init() {
+    this.initTheme();
     this.state.selectedDate = this.getTodayDate();
     this.bindEvents();
     this.loadProfileToForm();
@@ -42,6 +95,11 @@ const App = {
 
   // Bind All Event Listeners
   bindEvents() {
+    // Theme Toggle Button
+    document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+      this.toggleTheme();
+    });
+
     // Nav Tabs
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', (e) => {
