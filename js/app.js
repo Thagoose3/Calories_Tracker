@@ -1,13 +1,18 @@
 ﻿/**
- * NutriTrack AI - Main Application Controller
- * Manages State, UI Transitions, Event Listeners, and Data Binding
+ * NutriTrack AI - Main Application Controller (SPA)
+ * Coordinates UI events, Tab Navigation, Gemini AI scanning,
+ * Per-Ingredient Breakdown, Custom Grams & Components Editor,
+ * Analytics charts, and LocalStorage data binding.
  */
 
 const App = {
+  // Application Reactive State
   state: {
     currentTab: 'dashboard',
-    selectedDate: '', // Initialized to local today in init()
+    selectedDate: '',
     activeScannedResult: null,
+    currentIngredientsBreakdown: [],
+    tempEditingIngredients: [],
     currentPortionMultiplier: 1.0,
     selectedImageFile: null,
     analyticsDays: 30,
@@ -44,7 +49,7 @@ const App = {
   bindEvents() {
     // Nav Tabs
     document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', () => {
         const tab = btn.getAttribute('data-tab');
         this.switchTab(tab);
       });
@@ -78,14 +83,14 @@ const App = {
     // Profile Calculator Form Events
     this.bindProfileEvents();
 
-    // Modals
+    // Modals & Pop-ups
     this.bindModalEvents();
 
     // Demo Data Button
     document.getElementById('btn-seed-demo')?.addEventListener('click', () => {
       this.showConfirmDeleteModal(
-        'à¸¢à¸·à¸™à¸¢à¸±à¸™à¸à¸²à¸£à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡ (Demo)',
-        'à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡ 30 à¸§à¸±à¸™à¹€à¸žà¸·à¹ˆà¸­à¸—à¸”à¸¥à¸­à¸‡à¸”à¸¹à¸à¸£à¸²à¸Ÿà¹à¸¥à¸°à¸ªà¸–à¸´à¸•à¸´à¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ? (à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸šà¸±à¸™à¸—à¸¶à¸à¸›à¸±à¸ˆà¸ˆà¸¸à¸šà¸±à¸™à¸ˆà¸°à¸–à¸¹à¸à¹à¸—à¸™à¸—à¸µà¹ˆ)',
+        'à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡ (Demo)',
+        'à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¹‚à¸«à¸¥à¸”à¸Šà¸¸à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ˆà¸³à¸¥à¸­à¸‡ 30 à¸§à¸±à¸™à¹€à¸žà¸·à¹ˆà¸­à¸—à¸”à¸¥à¸­à¸‡à¸”à¸¹à¸ªà¸–à¸´à¸•à¸´à¹à¸¥à¸°à¸à¸£à¸²à¸Ÿà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ? (à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹€à¸”à¸´à¸¡à¸‚à¸­à¸‡à¸„à¸¸à¸“à¸ˆà¸°à¸–à¸¹à¸à¸¥à¸šà¹à¸¥à¸°à¹à¸—à¸™à¸—à¸µà¹ˆ)',
         () => {
           Storage.seedDemoData();
           this.state.selectedHistoryIds.clear();
@@ -140,7 +145,7 @@ const App = {
 
       this.showConfirmDeleteModal(
         `à¸¢à¸·à¸™à¸¢à¸±à¸™à¸à¸²à¸£à¸¥à¸š ${count} à¸£à¸²à¸¢à¸à¸²à¸£à¸—à¸µà¹ˆà¹€à¸¥à¸·à¸­à¸`,
-        `à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¹€à¸¥à¸·à¸­à¸à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” ${count} à¸£à¸²à¸¢à¸à¸²à¸£à¹ƒà¸Šà¹ˆà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ? à¸à¸²à¸£à¸à¸£à¸°à¸—à¸³à¸™à¸µà¹‰à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸šà¹„à¸”à¹‰`,
+        `à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¹€à¸¥à¸·à¸­à¸à¹„à¸§à¹‰à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” ${count} à¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰à¹ƒà¸Šà¹ˆà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ? à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ˆà¸°à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸à¸¹à¹‰à¸„à¸·à¸™à¹„à¸”à¹‰`,
         () => {
           Storage.deleteMeals(Array.from(this.state.selectedHistoryIds));
           this.state.selectedHistoryIds.clear();
@@ -168,11 +173,11 @@ const App = {
     document.querySelectorAll('.nav-tab').forEach(btn => {
       const isTarget = btn.getAttribute('data-tab') === tabName;
       if (isTarget) {
-        btn.classList.add('active', 'text-emerald-700', 'bg-emerald-50');
-        btn.classList.remove('text-slate-600');
+        btn.classList.add('active', 'bg-emerald-500', 'text-white', 'shadow-sm', 'shadow-emerald-500/20');
+        btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
       } else {
-        btn.classList.remove('active', 'text-emerald-700', 'bg-emerald-50');
-        btn.classList.add('text-slate-600');
+        btn.classList.remove('active', 'bg-emerald-500', 'text-white', 'shadow-sm', 'shadow-emerald-500/20');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
       }
     });
 
@@ -181,19 +186,17 @@ const App = {
       view.classList.add('hidden');
     });
 
-    const targetView = document.getElementById(`view-${tabName}`);
-    if (targetView) {
-      targetView.classList.remove('hidden');
+    const activeView = document.getElementById(`view-${tabName}`);
+    if (activeView) {
+      activeView.classList.remove('hidden');
     }
 
-    // Refresh specific view
     if (tabName === 'dashboard') {
       this.renderDashboard();
     } else if (tabName === 'analytics') {
       this.renderAnalytics();
     } else if (tabName === 'profile') {
       this.loadProfileToForm();
-      this.recalculateProfileForm();
     }
 
     if (window.lucide) {
@@ -201,251 +204,252 @@ const App = {
     }
   },
 
-  // Shift selected date by delta days
-  shiftDate(delta) {
-    const parts = (this.state.selectedDate || this.getTodayDate()).split('-').map(Number);
-    const curr = new Date(parts[0], parts[1] - 1, parts[2]);
-    curr.setDate(curr.getDate() + delta);
-    this.state.selectedDate = this.formatLocalDate(curr);
+  // Shift Selected Date (+1 or -1 day)
+  shiftDate(offsetDays) {
+    const parts = this.state.selectedDate.split('-');
+    const cur = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    cur.setDate(cur.getDate() + offsetDays);
+
+    this.state.selectedDate = this.formatLocalDate(cur);
     const datePicker = document.getElementById('selected-date-picker');
     if (datePicker) datePicker.value = this.state.selectedDate;
+
     this.renderDashboard();
   },
 
-  // Refresh All Application Views
+  // Refresh All Active Views
   refreshAll() {
     this.renderDashboard();
-    this.renderAnalytics();
-    if (window.lucide) {
-      lucide.createIcons();
+    if (this.state.currentTab === 'analytics') {
+      this.renderAnalytics();
     }
+    this.renderWaterWidget();
   },
 
-  // =========================================================================
-  // DASHBOARD RENDERING
-  // =========================================================================
+  // Render Dashboard
   renderDashboard() {
     const profile = Storage.getProfile();
+    const date = this.state.selectedDate;
+
     const bmr = Calculator.calculateBMR(profile.gender, profile.weight, profile.height, profile.age);
     const tdee = Calculator.calculateTDEE(bmr, profile.activityLevel);
-    const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customTarget);
+    const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customCaloriesTarget);
     const targetMacros = Calculator.calculateMacros(targetCalories, profile.macroPreset, profile.weight);
 
-    const meals = Storage.getMealsByDate(this.state.selectedDate);
-    const budget = Calculator.calculateDailyBudget(targetCalories, meals);
+    const meals = Storage.getMealsByDate(date);
+    const consumed = meals.reduce((acc, m) => {
+      const p = m.portion || 1;
+      return {
+        calories: acc.calories + (m.calories * p),
+        carbs: acc.carbs + ((m.carbs || 0) * p),
+        protein: acc.protein + ((m.protein || 0) * p),
+        fat: acc.fat + ((m.fat || 0) * p)
+      };
+    }, { calories: 0, carbs: 0, protein: 0, fat: 0 });
 
-    // Update Quick Profile Box
-    document.getElementById('dash-weight').textContent = profile.weight.toFixed(1);
-    const bmiData = Calculator.calculateBMI(profile.weight, profile.height);
-    document.getElementById('dash-bmi').textContent = bmiData.bmi;
-    document.getElementById('dash-bmr').textContent = bmr.toLocaleString();
-    document.getElementById('dash-tdee').textContent = targetCalories.toLocaleString();
+    const budget = Calculator.calculateBudget(targetCalories, consumed.calories);
 
-    // Update Hero Calorie Ring
-    document.getElementById('val-target-kcal').textContent = targetCalories.toLocaleString();
-    document.getElementById('val-consumed-kcal').textContent = budget.consumed.toLocaleString();
-    document.getElementById('val-consumed-percent').textContent = `${budget.rawPercentage}%`;
+    // Update Calorie Display Numbers
+    document.getElementById('dash-target-cal').textContent = targetCalories.toLocaleString();
+    document.getElementById('dash-consumed-cal').textContent = Math.round(consumed.calories).toLocaleString();
 
-    const remainingValEl = document.getElementById('val-remaining-kcal');
-    const remainingLabelEl = document.getElementById('label-remaining-title');
-    const budgetStatusBadge = document.getElementById('badge-budget-status');
-    const adviceBox = document.getElementById('box-remaining-tip');
-    const adviceText = document.getElementById('text-remaining-advice');
-    const progressCircle = document.getElementById('calorie-progress-circle');
-
-    const circumference = 251.2;
-    const progressPct = Math.min(budget.rawPercentage, 100);
-    const offset = circumference - (circumference * (progressPct / 100));
-    progressCircle.style.strokeDashoffset = offset;
+    const remainEl = document.getElementById('dash-remaining-cal');
+    const remainDesc = document.getElementById('dash-remaining-label');
 
     if (budget.isOver) {
-      const overAmount = Math.abs(budget.remaining);
-      remainingLabelEl.textContent = 'à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¹„à¸›';
-      remainingLabelEl.className = 'text-xs font-semibold text-rose-500';
-      remainingValEl.textContent = `+${overAmount.toLocaleString()}`;
-      remainingValEl.className = 'text-3xl font-extrabold tracking-tight text-rose-600';
-      progressCircle.setAttribute('stroke', '#ef4444');
-
-      budgetStatusBadge.textContent = 'à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢';
-      budgetStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-
-      adviceBox.className = 'p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-rose-950 text-xs flex items-start space-x-2';
-      adviceText.textContent = `à¸§à¸±à¸™à¸™à¸µà¹‰à¸„à¸¸à¸“à¹„à¸”à¹‰à¸£à¸±à¸šà¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¹„à¸› ${overAmount} kcal à¸¥à¸­à¸‡à¹€à¸žà¸´à¹ˆà¸¡à¸à¸²à¸£à¸‚à¸¢à¸±à¸šà¸£à¹ˆà¸²à¸‡à¸à¸²à¸¢à¸«à¸£à¸·à¸­à¹€à¸”à¸´à¸™à¹€à¸£à¹‡à¸§à¹€à¸žà¸·à¹ˆà¸­à¹€à¸œà¸²à¸œà¸¥à¸²à¸à¸ªà¹ˆà¸§à¸™à¹€à¸à¸´à¸™`;
+      remainEl.textContent = `+${Math.round(budget.overAmount).toLocaleString()}`;
+      remainEl.className = 'text-3xl sm:text-4xl font-extrabold text-rose-600 tracking-tight';
+      remainDesc.textContent = 'à¹€à¸à¸´à¸™à¸‡à¸šà¸›à¸£à¸°à¸¡à¸²à¸“ (kcal)';
+      remainDesc.className = 'text-xs text-rose-500 font-semibold mt-1';
     } else {
-      remainingLabelEl.textContent = 'à¸—à¸²à¸™à¹„à¸”à¹‰à¸­à¸µà¸';
-      remainingLabelEl.className = 'text-xs font-medium text-slate-500';
-      remainingValEl.textContent = budget.remaining.toLocaleString();
-      remainingValEl.className = 'text-3xl font-extrabold tracking-tight text-slate-800';
-      progressCircle.setAttribute('stroke', '#10b981');
+      remainEl.textContent = Math.round(budget.remaining).toLocaleString();
+      remainEl.className = 'text-3xl sm:text-4xl font-extrabold text-emerald-600 tracking-tight';
+      remainDesc.textContent = 'à¸—à¸²à¸™à¹„à¸”à¹‰à¸­à¸µà¸ (kcal)';
+      remainDesc.className = 'text-xs text-slate-500 font-semibold mt-1';
+    }
 
-      budgetStatusBadge.textContent = budget.consumed === 0 ? 'à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸‚à¹‰à¸­à¸¡à¸¹à¸¥' : 'à¸„à¸§à¸šà¸„à¸¸à¸¡à¹„à¸”à¹‰à¸”à¸µ';
-      budgetStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+    // Dynamic Ring SVG Circle
+    const circle = document.getElementById('dash-ring-progress');
+    if (circle) {
+      const circumference = 2 * Math.PI * 80;
+      const progressPercent = Math.min(100, budget.percentage);
+      const offset = circumference - (progressPercent / 100 * circumference);
+      circle.style.strokeDashoffset = offset;
+      circle.style.stroke = budget.isOver ? '#f43f5e' : '#10b981';
+    }
 
-      adviceBox.className = 'p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs flex items-start space-x-2';
-      if (budget.remaining > 500) {
-        adviceText.textContent = `à¸„à¸¸à¸“à¸¢à¸±à¸‡à¸¡à¸µà¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¹€à¸«à¸¥à¸·à¸­ ${budget.remaining} kcal à¸ªà¸³à¸«à¸£à¸±à¸šà¸¡à¸·à¹‰à¸­à¸•à¹ˆà¸­à¹„à¸› à¹€à¸¥à¸·à¸­à¸à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¸¡à¸µà¹‚à¸›à¸£à¸•à¸µà¸™à¹à¸¥à¸°à¸œà¸±à¸à¹€à¸žà¸·à¹ˆà¸­à¸„à¸§à¸²à¸¡à¸­à¸´à¹ˆà¸¡`;
-      } else if (budget.remaining > 0) {
-        adviceText.textContent = `à¹€à¸«à¸¥à¸·à¸­à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¸­à¸µà¸ ${budget.remaining} kcal à¹ƒà¸à¸¥à¹‰à¸–à¸¶à¸‡à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¸›à¸£à¸°à¸ˆà¸³à¸§à¸±à¸™à¹à¸¥à¹‰à¸§`;
+    // Advice text
+    const adviceEl = document.getElementById('dash-nutrition-advice');
+    if (adviceEl) {
+      if (budget.isOver) {
+        adviceEl.textContent = `à¸§à¸±à¸™à¸™à¸µà¹‰à¸„à¸¸à¸“à¸—à¸²à¸™à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¹„à¸› ${Math.round(budget.overAmount)} kcal à¹à¸™à¸°à¸™à¸³à¹€à¸”à¸´à¸™à¸¢à¹ˆà¸­à¸¢à¸«à¸£à¸·à¸­à¸›à¸£à¸±à¸šà¸¥à¸”à¸‚à¸­à¸‡à¸«à¸§à¸²à¸™à¹ƒà¸™à¸¡à¸·à¹‰à¸­à¸–à¸±à¸”à¹„à¸›`;
+      } else if (budget.remaining < 300) {
+        adviceEl.textContent = `à¸¢à¸­à¸”à¹€à¸¢à¸µà¹ˆà¸¢à¸¡! à¸„à¸¸à¸“à¹ƒà¸à¸¥à¹‰à¸–à¸¶à¸‡à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¹à¸„à¸¥à¸¥à¸­à¸£à¸µà¹ˆà¸§à¸±à¸™à¸™à¸µà¹‰à¹à¸¥à¹‰à¸§ (à¹€à¸«à¸¥à¸·à¸­à¸­à¸µà¸ ${Math.round(budget.remaining)} kcal)`;
       } else {
-        adviceText.textContent = `à¸¢à¸´à¸™à¸”à¸µà¸”à¹‰à¸§à¸¢! à¸„à¸¸à¸“à¸—à¸²à¸™à¹„à¸”à¹‰à¸„à¸£à¸šà¸•à¸²à¸¡à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¸žà¸­à¸”à¸µà¸­à¸¢à¹ˆà¸²à¸‡à¸ªà¸¡à¸”à¸¸à¸¥`;
+        adviceEl.textContent = `à¸„à¸¸à¸“à¸¢à¸±à¸‡à¸¡à¸µà¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¸„à¸‡à¹€à¸«à¸¥à¸·à¸­à¸­à¸µà¸ ${Math.round(budget.remaining)} kcal à¸­à¸¢à¹ˆà¸²à¸¥à¸·à¸¡à¸—à¸²à¸™à¹‚à¸›à¸£à¸•à¸µà¸™à¹à¸¥à¸°à¸”à¸·à¹ˆà¸¡à¸™à¹‰à¸³à¹ƒà¸«à¹‰à¹€à¸žà¸µà¸¢à¸‡à¸žà¸­`;
       }
     }
 
-    // Update Macro Progress Bars
-    document.getElementById('macro-carbs-cur').textContent = budget.macros.carbs;
-    document.getElementById('macro-carbs-target').textContent = targetMacros.carbs;
-    const carbPct = Math.min(Math.round((budget.macros.carbs / targetMacros.carbs) * 100), 100);
-    document.getElementById('bar-macro-carbs').style.width = `${carbPct}%`;
+    // Macronutrient Bars
+    this.updateMacroBar('carbs', consumed.carbs, targetMacros.carbs, 'bg-emerald-500');
+    this.updateMacroBar('protein', consumed.protein, targetMacros.protein, 'bg-blue-500');
+    this.updateMacroBar('fat', consumed.fat, targetMacros.fat, 'bg-amber-500');
 
-    document.getElementById('macro-protein-cur').textContent = budget.macros.protein;
-    document.getElementById('macro-protein-target').textContent = targetMacros.protein;
-    const proteinPct = Math.min(Math.round((budget.macros.protein / targetMacros.protein) * 100), 100);
-    document.getElementById('bar-macro-protein').style.width = `${proteinPct}%`;
-
-    document.getElementById('macro-fat-cur').textContent = budget.macros.fat;
-    document.getElementById('macro-fat-target').textContent = targetMacros.fat;
-    const fatPct = Math.min(Math.round((budget.macros.fat / targetMacros.fat) * 100), 100);
-    document.getElementById('bar-macro-fat').style.width = `${fatPct}%`;
-
-    // Render Water Tracker
-    this.renderWaterWidget(profile.weight);
-
-    // Render Meal Categories
+    // Render Meals by Categories
     this.renderMealCategories(meals);
+    this.renderWaterWidget();
 
-    if (window.lucide) {
-      lucide.createIcons();
+    // Date header label
+    const isToday = date === this.getTodayDate();
+    const dateLabelEl = document.getElementById('dash-date-badge');
+    if (dateLabelEl) {
+      dateLabelEl.textContent = isToday ? 'à¸§à¸±à¸™à¸™à¸µà¹‰' : date;
     }
   },
 
-  // Render Meal Categories (Breakfast, Lunch, Dinner, Snack)
+  updateMacroBar(type, currentVal, targetVal, colorClass) {
+    const valEl = document.getElementById(`dash-${type}-val`);
+    const targetEl = document.getElementById(`dash-${type}-target`);
+    const barEl = document.getElementById(`dash-${type}-bar`);
+
+    const cur = Math.round(currentVal);
+    const tgt = Math.round(targetVal);
+    const pct = tgt > 0 ? Math.min(100, Math.round((cur / tgt) * 100)) : 0;
+
+    if (valEl) valEl.textContent = `${cur}g`;
+    if (targetEl) targetEl.textContent = `/ ${tgt}g (${pct}%)`;
+    if (barEl) barEl.style.width = `${pct}%`;
+  },
+
+  // Render Categorized Meals in Dashboard
   renderMealCategories(meals) {
     const categories = ['breakfast', 'lunch', 'dinner', 'snack'];
-    let totalCount = meals.length;
-    document.getElementById('dash-total-items-count').textContent = `à¸£à¸§à¸¡ ${totalCount} à¸£à¸²à¸¢à¸à¸²à¸£`;
 
     categories.forEach(cat => {
-      const catMeals = meals.filter(m => m.mealType === cat);
-      const container = document.getElementById(`list-${cat}`);
-      const kcalTotalEl = document.getElementById(`kcal-${cat}`);
-
-      const totalKcal = catMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
-      if (kcalTotalEl) kcalTotalEl.textContent = totalKcal.toLocaleString();
-
+      const container = document.getElementById(`list-meals-${cat}`);
+      const calBadge = document.getElementById(`cal-${cat}-badge`);
       if (!container) return;
+
+      const catMeals = meals.filter(m => m.mealType === cat);
+      const catCal = catMeals.reduce((sum, m) => sum + (m.calories * (m.portion || 1)), 0);
+
+      if (calBadge) {
+        calBadge.textContent = `${Math.round(catCal)} kcal`;
+      }
 
       if (catMeals.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-3 text-slate-300 text-xs">
-            à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸£à¸²à¸¢à¸à¸²à¸£à¹ƒà¸™à¸¡à¸·à¹‰à¸­à¸™à¸µà¹‰
+          <div class="py-3 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
+            à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£à¹ƒà¸™à¸¡à¸·à¹‰à¸­à¸™à¸µà¹‰
           </div>
         `;
       } else {
         container.innerHTML = catMeals.map(meal => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition group">
-            <div class="flex items-center space-x-2.5 overflow-hidden">
-              <div class="w-8 h-8 rounded-lg bg-emerald-100/60 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs font-bold">
-                ${meal.portion ? `${meal.portion}x` : '1x'}
+          <div class="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-between group hover:border-emerald-300 transition">
+            <div class="flex-1 pr-3">
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-xs text-slate-800">${meal.foodName}</span>
+                ${meal.portion && meal.portion !== 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">${meal.portion}x</span>` : ''}
               </div>
-              <div class="truncate">
-                <p class="text-xs font-bold text-slate-800 truncate">${meal.foodName}</p>
-                <p class="text-[10px] text-slate-400">
-                  C: ${meal.carbs || 0}g â€¢ P: ${meal.protein || 0}g â€¢ F: ${meal.fat || 0}g
-                </p>
+              <div class="flex items-center space-x-2 text-[10px] text-slate-400 mt-0.5">
+                <span>à¸„à¸²à¸£à¹Œà¸š: ${Math.round(meal.carbs || 0)}g</span>
+                <span>â€¢</span>
+                <span>à¹‚à¸›à¸£à¸•à¸µà¸™: ${Math.round(meal.protein || 0)}g</span>
+                <span>â€¢</span>
+                <span>à¹„à¸‚à¸¡à¸±à¸™: ${Math.round(meal.fat || 0)}g</span>
               </div>
             </div>
-
-            <div class="flex items-center space-x-2 flex-shrink-0">
-              <span class="text-xs font-extrabold text-slate-700">${meal.calories} <span class="text-[10px] font-normal text-slate-400">kcal</span></span>
-              <button onclick="App.deleteMeal('${meal.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-80 group-hover:opacity-100 transition" title="à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <div class="flex items-center space-x-3">
+              <span class="font-extrabold text-xs text-emerald-700">${Math.round(meal.calories * (meal.portion || 1))} kcal</span>
+              <button onclick="App.deleteMeal('${meal.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-80 group-hover:opacity-100 transition" title="à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
               </button>
             </div>
           </div>
         `).join('');
       }
     });
-  },
 
-  // Render Water Tracker Widget
-  renderWaterWidget(weight) {
-    const targetWater = Calculator.calculateDailyWater(weight);
-    const currentWater = Storage.getWaterByDate(this.state.selectedDate);
-
-    document.getElementById('dash-water-target').textContent = targetWater.toLocaleString();
-    document.getElementById('dash-water-cur').textContent = currentWater.toLocaleString();
-
-    const glassCount = 8;
-    const waterPerGlass = targetWater / glassCount;
-    const filledGlasses = Math.floor(currentWater / 250);
-
-    const iconsContainer = document.getElementById('water-glasses-icons');
-    if (iconsContainer) {
-      let html = '';
-      for (let i = 0; i < glassCount; i++) {
-        const isFilled = i < filledGlasses;
-        html += `
-          <div class="w-5 h-7 rounded-sm border ${isFilled ? 'bg-sky-400 border-sky-500 shadow-sm' : 'bg-slate-100 border-slate-200'} transition-all duration-300"></div>
-        `;
-      }
-      iconsContainer.innerHTML = html;
-    }
-  },
-
-  // Adjust Water (ml)
-  adjustWater(deltaMl) {
-    const current = Storage.getWaterByDate(this.state.selectedDate);
-    const updated = Math.max(0, current + deltaMl);
-    Storage.setWater(this.state.selectedDate, updated);
-    this.renderWaterWidget(Storage.getProfile().weight);
-  },
-
-  // Show Modern Confirm Delete Modal
-  showConfirmDeleteModal(title, desc, onConfirm) {
-    this.state.pendingDeleteAction = onConfirm;
-    const titleEl = document.getElementById('modal-confirm-title');
-    const descEl = document.getElementById('modal-confirm-desc');
-    if (titleEl) titleEl.textContent = title;
-    if (descEl) descEl.textContent = desc;
-    document.getElementById('modal-confirm-delete')?.classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
   },
 
-  // Update Batch Actions Toolbar & Select All state
-  updateBatchActionsBar() {
-    const count = this.state.selectedHistoryIds.size;
-    const batchBox = document.getElementById('box-batch-actions');
-    const batchCountEl = document.getElementById('val-batch-count');
-    const selectAllCb = document.getElementById('check-select-all-history');
+  // Render Water Intake Widget
+  renderWaterWidget() {
+    const profile = Storage.getProfile();
+    const targetWater = Calculator.calculateDailyWater(profile.weight);
+    const currentWater = Storage.getWaterLog(this.state.selectedDate);
 
-    if (batchCountEl) batchCountEl.textContent = count;
+    const valEl = document.getElementById('dash-water-val');
+    const targetEl = document.getElementById('dash-water-target');
+    const barEl = document.getElementById('dash-water-bar');
+    const glassesEl = document.getElementById('dash-water-glasses');
 
-    if (count > 0) {
-      batchBox?.classList.remove('hidden');
-      batchBox?.classList.add('flex');
-    } else {
-      batchBox?.classList.add('hidden');
-      batchBox?.classList.remove('flex');
-    }
+    if (valEl) valEl.textContent = `${currentWater.toLocaleString()} à¸¡à¸¥.`;
+    if (targetEl) targetEl.textContent = `/ à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢ ${targetWater.toLocaleString()} à¸¡à¸¥.`;
 
-    // Update Select All Checkbox state
-    const allItemCheckboxes = document.querySelectorAll('.check-history-item');
-    if (allItemCheckboxes.length > 0 && selectAllCb) {
-      const allChecked = Array.from(allItemCheckboxes).every(cb => cb.checked);
-      selectAllCb.checked = allChecked;
-      selectAllCb.indeterminate = !allChecked && count > 0;
-    } else if (selectAllCb) {
-      selectAllCb.checked = false;
-      selectAllCb.indeterminate = false;
-    }
+    const pct = targetWater > 0 ? Math.min(100, Math.round((currentWater / targetWater) * 100)) : 0;
+    if (barEl) barEl.style.width = `${pct}%`;
+
+    const glasses = (currentWater / 250).toFixed(1);
+    if (glassesEl) glassesEl.textContent = `(~${glasses} à¹à¸à¹‰à¸§)`;
   },
 
-  // Delete Meal with confirmation popup
+  adjustWater(delta) {
+    const updated = Storage.adjustWater(this.state.selectedDate, delta);
+    this.renderWaterWidget();
+    this.showToast(`à¸šà¸±à¸™à¸—à¸¶à¸à¸™à¹‰à¸³à¸”à¸·à¹ˆà¸¡à¹à¸¥à¹‰à¸§ (${delta > 0 ? `+${delta}` : delta} à¸¡à¸¥.)`, 'info');
+  },
+
+  // Confirmation Delete Modal Helper
+  showConfirmDeleteModal(title, description, onConfirmCallback) {
+    const modal = document.getElementById('modal-confirm-delete');
+    const titleEl = document.getElementById('modal-confirm-title');
+    const descEl = document.getElementById('modal-confirm-desc');
+
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.textContent = description;
+
+    this.state.pendingDeleteAction = onConfirmCallback;
+    if (modal) modal.classList.remove('hidden');
+  },
+
+  // Update Batch Actions Bar State
+  updateBatchActionsBar() {
+    const bar = document.getElementById('batch-actions-bar');
+    const countEl = document.getElementById('batch-selected-count');
+    const count = this.state.selectedHistoryIds.size;
+
+    if (!bar) return;
+
+    if (count > 0) {
+      if (countEl) countEl.textContent = count;
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+    } else {
+      bar.classList.add('hidden');
+      bar.classList.remove('flex');
+    }
+
+    // Refresh history rows highlight
+    document.querySelectorAll('.check-history-item').forEach(cb => {
+      const id = cb.getAttribute('data-id');
+      const row = cb.closest('tr');
+      if (row && id) {
+        if (this.state.selectedHistoryIds.has(id)) {
+          row.classList.add('bg-emerald-50/40');
+        } else {
+          row.classList.remove('bg-emerald-50/40');
+        }
+      }
+    });
+  },
+
+  // Delete Individual Meal
   deleteMeal(id) {
     const meals = Storage.getMeals();
-    const target = meals.find(m => m.id === id);
-    const name = target ? target.foodName : 'à¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸™à¸µà¹‰';
-    const cal = target ? ` (${target.calories} kcal)` : '';
+    const targetMeal = meals.find(m => m.id === id);
+    const name = targetMeal ? targetMeal.foodName : 'à¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸™à¸µà¹‰';
+    const cal = targetMeal ? ` (${Math.round(targetMeal.calories * (targetMeal.portion || 1))} kcal)` : '';
 
     this.showConfirmDeleteModal(
       `à¸¢à¸·à¸™à¸¢à¸±à¸™à¸à¸²à¸£à¸¥à¸š "${name}"`,
@@ -454,18 +458,15 @@ const App = {
         Storage.deleteMeal(id);
         this.state.selectedHistoryIds.delete(id);
         this.refreshAll();
-        this.showToast(`à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£ "${name}" à¹à¸¥à¹‰à¸§`, 'info');
+        this.showToast(`à¸¥à¸š "${name}" à¹à¸¥à¹‰à¸§`, 'info');
       }
     );
   },
 
-  // =========================================================================
-  // AI SCANNER & FOOD RECOGNITION
-  // =========================================================================
+  // Scanner UI Event Handlers
   bindScannerEvents() {
     const fileInput = document.getElementById('file-input-food');
     const cameraInput = document.getElementById('camera-input-food');
-    const dropzone = document.getElementById('dropzone');
     const btnTriggerUpload = document.getElementById('btn-trigger-upload');
     const btnTriggerCamera = document.getElementById('btn-trigger-camera');
     const btnClearImage = document.getElementById('btn-clear-image');
@@ -474,7 +475,7 @@ const App = {
 
     btnTriggerUpload?.addEventListener('click', () => fileInput?.click());
     
-    // Robust camera trigger with fallback across all mobile brands
+    // Robust camera trigger with fallback across mobile devices
     const openCamera = () => {
       if (cameraInput) {
         try {
@@ -489,7 +490,7 @@ const App = {
 
     btnTriggerCamera?.addEventListener('click', openCamera);
 
-    // Global Clipboard Paste (Ctrl+V or mobile paste) for instant image scan
+    // Global Clipboard Paste (Ctrl+V or mobile paste)
     window.addEventListener('paste', (e) => {
       const items = e.clipboardData?.items;
       if (items) {
@@ -519,51 +520,9 @@ const App = {
       }
     });
 
-    // Drag & Drop
-    dropzone?.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropzone.classList.add('dragover');
-    });
+    btnClearImage?.addEventListener('click', () => this.clearSelectedImage());
 
-    dropzone?.addEventListener('dragleave', () => {
-      dropzone.classList.remove('dragover');
-    });
-
-    dropzone?.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        this.handleImageSelected(e.dataTransfer.files[0]);
-      }
-    });
-
-    dropzone?.addEventListener('click', (e) => {
-      if (e.target !== btnClearImage && !this.state.selectedImageFile) {
-        fileInput?.click();
-      }
-    });
-
-    btnClearImage?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.clearSelectedImage();
-    });
-
-    // Quick Sample Food Chips
-    document.querySelectorAll('.btn-sample-food').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const foodName = btn.getAttribute('data-name');
-        document.getElementById('input-custom-note').value = foodName;
-        this.executeAnalyze(foodName);
-      });
-    });
-
-    // Analyze Button
-    btnAnalyze?.addEventListener('click', () => {
-      const note = document.getElementById('input-custom-note')?.value || '';
-      this.executeAnalyze(note);
-    });
-
-    // Portion Size Multipliers
+    // Portion Buttons (0.5x, 1x, 1.5x, 2x)
     document.querySelectorAll('.btn-portion').forEach(btn => {
       btn.addEventListener('click', () => {
         const mult = parseFloat(btn.getAttribute('data-mult')) || 1.0;
@@ -571,52 +530,108 @@ const App = {
       });
     });
 
-    // Live Macro & Calorie Editing on AI Result Card
+    // Preset food suggestion chips
+    document.querySelectorAll('.btn-quick-dish').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const dishName = chip.getAttribute('data-dish');
+        const noteInput = document.getElementById('input-custom-note');
+        if (noteInput && dishName) {
+          noteInput.value = dishName;
+          this.showToast(`à¹€à¸¥à¸·à¸­à¸à¹€à¸¡à¸™à¸¹ "${dishName}" à¹à¸¥à¹‰à¸§`, 'info');
+        }
+      });
+    });
+
+    // Analyze Button
+    btnAnalyze?.addEventListener('click', async () => {
+      const note = document.getElementById('input-custom-note')?.value || '';
+      
+      const emptyState = document.getElementById('analysis-empty-state');
+      const loadingState = document.getElementById('analysis-loading-state');
+      const resultCard = document.getElementById('analysis-result-card');
+
+      emptyState?.classList.add('hidden');
+      resultCard?.classList.add('hidden');
+      loadingState?.classList.remove('hidden');
+
+      try {
+        let analysisResult;
+        if (this.state.selectedImageFile) {
+          analysisResult = await GeminiService.analyzeFoodImage(this.state.selectedImageFile, note);
+        } else {
+          // No image provided: use Smart AI Simulator
+          analysisResult = GeminiService.simulateAnalysis(note);
+        }
+
+        this.state.activeScannedResult = analysisResult;
+        this.state.currentPortionMultiplier = 1.0;
+        this.populateAnalysisResult(analysisResult);
+
+        loadingState?.classList.add('hidden');
+        resultCard?.classList.remove('hidden');
+        this.showToast('à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸­à¸²à¸«à¸²à¸£à¹à¸¥à¸°à¸„à¸³à¸™à¸§à¸“à¹à¸„à¸¥à¸¥à¸­à¸£à¸µà¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ!', 'success');
+
+      } catch (err) {
+        console.error('Analysis error:', err);
+        loadingState?.classList.add('hidden');
+        emptyState?.classList.remove('hidden');
+        this.showToast(`à¹€à¸à¸´à¸”à¸‚à¹‰à¸­à¸œà¸´à¸”à¸žà¸¥à¸²à¸”à¹ƒà¸™à¸à¸²à¸£à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œ: ${err.message}`, 'error');
+      }
+    });
+
+    // Save Scanned Meal to Database
+    btnSaveMeal?.addEventListener('click', () => this.saveActiveScannedMeal());
+
+    // Open Edit Components Modal
+    document.getElementById('btn-open-edit-components')?.addEventListener('click', () => {
+      this.openEditComponentsModal();
+    });
+
+    document.getElementById('btn-add-custom-ingredient')?.addEventListener('click', () => {
+      this.addCustomIngredientRow();
+    });
+
+    document.getElementById('btn-apply-edited-components')?.addEventListener('click', () => {
+      this.applyEditedComponents();
+    });
+
+    // Inline edit listeners on result card to auto-recalc kcal
     const updateCardKcalFromMacros = () => {
-      const carbs = parseFloat(document.getElementById('res-carbs-input')?.value) || 0;
-      const protein = parseFloat(document.getElementById('res-protein-input')?.value) || 0;
-      const fat = parseFloat(document.getElementById('res-fat-input')?.value) || 0;
-
-      const carbKcal = carbs * 4;
-      const protKcal = protein * 4;
-      const fatKcal = fat * 9;
-      const totalKcal = Math.round(carbKcal + protKcal + fatKcal);
-
-      const carbEl = document.getElementById('res-carbs-kcal');
-      if (carbEl) carbEl.textContent = `${carbKcal} kcal`;
-
-      const protEl = document.getElementById('res-protein-kcal');
-      if (protEl) protEl.textContent = `${protKcal} kcal`;
-
-      const fatEl = document.getElementById('res-fat-kcal');
-      if (fatEl) fatEl.textContent = `${fatKcal} kcal`;
-
+      const c = parseFloat(document.getElementById('res-carbs-input')?.value) || 0;
+      const p = parseFloat(document.getElementById('res-protein-input')?.value) || 0;
+      const f = parseFloat(document.getElementById('res-fat-input')?.value) || 0;
+      const computed = Math.round((c * 4) + (p * 4) + (f * 9));
+      
       const calInput = document.getElementById('res-calories-input');
-      if (calInput && totalKcal > 0) calInput.value = totalKcal;
+      if (calInput) calInput.value = computed;
+
+      const carbKcalEl = document.getElementById('res-carbs-kcal');
+      if (carbKcalEl) carbKcalEl.textContent = `${Math.round(c * 4)} kcal`;
+
+      const protKcalEl = document.getElementById('res-protein-kcal');
+      if (protKcalEl) protKcalEl.textContent = `${Math.round(p * 4)} kcal`;
+
+      const fatKcalEl = document.getElementById('res-fat-kcal');
+      if (fatKcalEl) fatKcalEl.textContent = `${Math.round(f * 9)} kcal`;
     };
 
     document.getElementById('res-carbs-input')?.addEventListener('input', updateCardKcalFromMacros);
     document.getElementById('res-protein-input')?.addEventListener('input', updateCardKcalFromMacros);
     document.getElementById('res-fat-input')?.addEventListener('input', updateCardKcalFromMacros);
-
-    // Save Scanned Meal
-    btnSaveMeal?.addEventListener('click', () => {
-      this.saveActiveScannedMeal();
-    });
   },
 
-  // Image Selected Handler
+  // Image Selection Handler
   handleImageSelected(file) {
     this.state.selectedImageFile = file;
-    const previewContainer = document.getElementById('scanner-preview-container');
-    const imagePreview = document.getElementById('scanner-image-preview');
-    const placeholder = document.getElementById('scanner-placeholder');
+    const preview = document.getElementById('img-food-preview');
+    const previewContainer = document.getElementById('image-preview-container');
+    const uploadPlaceholder = document.getElementById('upload-placeholder');
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      imagePreview.src = e.target.result;
-      previewContainer.classList.remove('hidden');
-      placeholder.classList.add('hidden');
+      if (preview) preview.src = e.target.result;
+      previewContainer?.classList.remove('hidden');
+      uploadPlaceholder?.classList.add('hidden');
     };
     reader.readAsDataURL(file);
   },
@@ -624,60 +639,13 @@ const App = {
   // Clear Selected Image
   clearSelectedImage() {
     this.state.selectedImageFile = null;
-    const previewContainer = document.getElementById('scanner-preview-container');
-    const placeholder = document.getElementById('scanner-placeholder');
     const fileInput = document.getElementById('file-input-food');
     const cameraInput = document.getElementById('camera-input-food');
-
-    if (previewContainer) previewContainer.classList.add('hidden');
-    if (placeholder) placeholder.classList.remove('hidden');
     if (fileInput) fileInput.value = '';
     if (cameraInput) cameraInput.value = '';
-  },
 
-  // Execute AI Analysis
-  async executeAnalyze(customNote = '') {
-    const emptyState = document.getElementById('analysis-empty-state');
-    const loadingState = document.getElementById('analysis-loading-state');
-    const resultCard = document.getElementById('analysis-result-card');
-    const scannerLine = document.getElementById('scanner-line');
-
-    emptyState.classList.add('hidden');
-    resultCard.classList.add('hidden');
-    loadingState.classList.remove('hidden');
-    if (scannerLine) scannerLine.classList.remove('hidden');
-
-    try {
-      let imageInput = this.state.selectedImageFile;
-
-      // If no file selected, create a dummy placeholder image for test
-      if (!imageInput) {
-        imageInput = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-      }
-
-      const result = await GeminiService.analyzeFoodImage(imageInput, customNote);
-      this.state.activeScannedResult = result;
-      this.state.currentPortionMultiplier = 1.0;
-
-      this.populateAnalysisResult(result);
-
-      loadingState.classList.add('hidden');
-      resultCard.classList.remove('hidden');
-      if (scannerLine) scannerLine.classList.add('hidden');
-
-      if (result.warning) {
-        this.showToast(result.warning, 'info');
-      } else {
-        this.showToast(`à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸­à¸²à¸«à¸²à¸£à¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ${result.foodName}`, 'success');
-      }
-
-    } catch (err) {
-      console.error(err);
-      loadingState.classList.add('hidden');
-      emptyState.classList.remove('hidden');
-      if (scannerLine) scannerLine.classList.add('hidden');
-      this.showToast('à¹€à¸à¸´à¸”à¸‚à¹‰à¸­à¸œà¸´à¸”à¸žà¸¥à¸²à¸”à¹ƒà¸™à¸à¸²à¸£à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œ: ' + err.message, 'error');
-    }
+    document.getElementById('image-preview-container')?.classList.add('hidden');
+    document.getElementById('upload-placeholder')?.classList.remove('hidden');
   },
 
   // Populate Analysis Result to UI Card
@@ -691,13 +659,47 @@ const App = {
     if (nameInput) nameInput.value = result.foodName || 'à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¸•à¸£à¸§à¸ˆà¸žà¸š';
     
     const sourceBadge = document.getElementById('res-source-badge');
-            if (result.source === 'gemini_api') {
+    if (result.source === 'gemini_api') {
       sourceBadge.textContent = result.model || 'Gemini 2.5 Flash';
       sourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
     } else {
       sourceBadge.textContent = result.userNoteApplied ? 'Smart AI (à¸„à¸³à¸™à¸§à¸“à¸•à¸²à¸¡à¹€à¸¡à¸™à¸¹à¸—à¸µà¹ˆà¸„à¸¸à¸“à¸£à¸°à¸šà¸¸)' : 'Smart AI Simulator';
       sourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
     }
+
+    const calVal = Math.round((result.estimatedCalories || 0) * mult);
+    const carbVal = Math.round((result.carbs || 0) * mult * 10) / 10;
+    const protVal = Math.round((result.protein || 0) * mult * 10) / 10;
+    const fatVal = Math.round((result.fat || 0) * mult * 10) / 10;
+
+    const calInput = document.getElementById('res-calories-input');
+    if (calInput) calInput.value = calVal;
+
+    const carbInput = document.getElementById('res-carbs-input');
+    if (carbInput) carbInput.value = carbVal;
+
+    const protInput = document.getElementById('res-protein-input');
+    if (protInput) protInput.value = protVal;
+
+    const fatInput = document.getElementById('res-fat-input');
+    if (fatInput) fatInput.value = fatVal;
+
+    // Macro kcal labels
+    const carbKcalEl = document.getElementById('res-carbs-kcal');
+    if (carbKcalEl) carbKcalEl.textContent = `${Math.round(carbVal * 4)} kcal`;
+
+    const protKcalEl = document.getElementById('res-protein-kcal');
+    if (protKcalEl) protKcalEl.textContent = `${Math.round(protVal * 4)} kcal`;
+
+    const fatKcalEl = document.getElementById('res-fat-kcal');
+    if (fatKcalEl) fatKcalEl.textContent = `${Math.round(fatVal * 9)} kcal`;
+    
+    document.getElementById('res-fiber').textContent = Math.round((result.fiber || 0) * mult);
+    document.getElementById('res-sugar').textContent = Math.round((result.sugar || 0) * mult);
+    document.getElementById('res-sodium').textContent = Math.round((result.sodium || 0) * mult);
+
+    document.getElementById('res-portion-desc').textContent = result.portionDescription || '1 à¸ˆà¸²à¸™';
+    document.getElementById('res-nutrition-advice').textContent = result.nutritionAdvice || 'à¸„à¸§à¸£à¸£à¸±à¸šà¸›à¸£à¸°à¸—à¸²à¸™à¸­à¸²à¸«à¸²à¸£à¹ƒà¸«à¹‰à¸«à¸¥à¸²à¸à¸«à¸¥à¸²à¸¢à¸„à¸£à¸š 5 à¸«à¸¡à¸¹à¹ˆ';
 
     // Detailed Per-Ingredient Breakdown Cards
     const breakdownContainer = document.getElementById('res-ingredients-breakdown-list');
@@ -735,7 +737,7 @@ const App = {
       }
     }
 
-    // Ingredients
+    // Ingredients Tags
     const tagsContainer = document.getElementById('res-ingredients-container');
     if (tagsContainer) {
       if (Array.isArray(result.ingredients) && result.ingredients.length > 0) {
@@ -743,53 +745,7 @@ const App = {
           <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${ing}</span>
         `).join('');
       } else {
-        tagsContainer.innerHTML = '<span class="text-xs text-slate-400">à¸£à¸°à¸šà¸¸à¸•à¸²à¸¡à¸ à¸²à¸žà¸­à¸²à¸«à¸²à¸£</span>';
-      }
-    }
-
-    const calVal = Math.round((result.estimatedCalories || 0) * mult);
-    const carbVal = Math.round((result.carbs || 0) * mult * 10) / 10;
-    const protVal = Math.round((result.protein || 0) * mult * 10) / 10;
-    const fatVal = Math.round((result.fat || 0) * mult * 10) / 10;
-
-    const calInput = document.getElementById('res-calories-input');
-    if (calInput) calInput.value = calVal;
-
-    const carbInput = document.getElementById('res-carbs-input');
-    if (carbInput) carbInput.value = carbVal;
-
-    const protInput = document.getElementById('res-protein-input');
-    if (protInput) protInput.value = protVal;
-
-    const fatInput = document.getElementById('res-fat-input');
-    if (fatInput) fatInput.value = fatVal;
-
-    // Macro kcal labels
-    const carbKcalEl = document.getElementById('res-carbs-kcal');
-    if (carbKcalEl) carbKcalEl.textContent = `${Math.round(carbVal * 4)} kcal`;
-
-    const protKcalEl = document.getElementById('res-protein-kcal');
-    if (protKcalEl) protKcalEl.textContent = `${Math.round(protVal * 4)} kcal`;
-
-    const fatKcalEl = document.getElementById('res-fat-kcal');
-    if (fatKcalEl) fatKcalEl.textContent = `${fatVal * 9} kcal`;
-    
-    document.getElementById('res-fiber').textContent = Math.round((result.fiber || 0) * mult);
-    document.getElementById('res-sugar').textContent = Math.round((result.sugar || 0) * mult);
-    document.getElementById('res-sodium').textContent = Math.round((result.sodium || 0) * mult);
-
-    document.getElementById('res-portion-desc').textContent = result.portionDescription || '1 à¸ˆà¸²à¸™';
-    document.getElementById('res-nutrition-advice').textContent = result.nutritionAdvice || 'à¸„à¸§à¸£à¸£à¸±à¸šà¸›à¸£à¸°à¸—à¸²à¸™à¸­à¸²à¸«à¸²à¸£à¹ƒà¸«à¹‰à¸«à¸¥à¸²à¸à¸«à¸¥à¸²à¸¢à¸„à¸£à¸š 5 à¸«à¸¡à¸¹à¹ˆ';
-
-    // Ingredients
-    const tagsContainer = document.getElementById('res-ingredients-container');
-    if (tagsContainer) {
-      if (Array.isArray(result.ingredients) && result.ingredients.length > 0) {
-        tagsContainer.innerHTML = result.ingredients.map(ing => `
-          <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${ing}</span>
-        `).join('');
-      } else {
-        tagsContainer.innerHTML = '<span class="text-[11px] text-slate-400">à¹„à¸¡à¹ˆà¸£à¸°à¸šà¸¸à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¸¢à¹ˆà¸­à¸¢</span>';
+        tagsContainer.innerHTML = '<span class="text-[11px] text-slate-400">à¸£à¸°à¸šà¸¸à¸•à¸²à¸¡à¸ à¸²à¸žà¸­à¸²à¸«à¸²à¸£</span>';
       }
     }
 
@@ -820,232 +776,218 @@ const App = {
     const mult = this.state.currentPortionMultiplier;
     const mealType = document.getElementById('select-meal-type')?.value || 'lunch';
 
-    // Read directly from user-editable fields
-    const foodName = document.getElementById('res-food-name-input')?.value.trim() || res.foodName || 'à¸­à¸²à¸«à¸²à¸£à¸ªà¹à¸à¸™ AI';
-    const calories = parseFloat(document.getElementById('res-calories-input')?.value) || Math.round((res.estimatedCalories || 0) * mult);
-    const carbs = parseFloat(document.getElementById('res-carbs-input')?.value) || Math.round((res.carbs || 0) * mult);
-    const protein = parseFloat(document.getElementById('res-protein-input')?.value) || Math.round((res.protein || 0) * mult);
-    const fat = parseFloat(document.getElementById('res-fat-input')?.value) || Math.round((res.fat || 0) * mult);
+    // Allow user-edited values from inputs
+    const foodName = document.getElementById('res-food-name-input')?.value.trim() || res.foodName || 'à¸­à¸²à¸«à¸²à¸£à¸—à¸µà¹ˆà¸ªà¹à¸à¸™à¸”à¹‰à¸§à¸¢ AI';
+    const calories = parseFloat(document.getElementById('res-calories-input')?.value) || (res.estimatedCalories * mult);
+    const carbs = parseFloat(document.getElementById('res-carbs-input')?.value) || ((res.carbs || 0) * mult);
+    const protein = parseFloat(document.getElementById('res-protein-input')?.value) || ((res.protein || 0) * mult);
+    const fat = parseFloat(document.getElementById('res-fat-input')?.value) || ((res.fat || 0) * mult);
 
-    const newMeal = {
+    Storage.addMeal({
       date: this.state.selectedDate,
-      mealType: mealType,
-      foodName: foodName,
-      calories: Math.round(calories),
-      carbs: Math.round(carbs),
-      protein: Math.round(protein),
-      fat: Math.round(fat),
-      fiber: Math.round((res.fiber || 0) * mult),
-      sugar: Math.round((res.sugar || 0) * mult),
-      sodium: Math.round((res.sodium || 0) * mult),
-      portion: mult,
-      portionUnit: res.portionDescription || 'à¸ˆà¸²à¸™',
-      ingredients: res.ingredients || [],
-      healthScore: res.healthScore || 'à¸ªà¸¡à¸”à¸¸à¸¥',
-      notes: res.nutritionAdvice || ''
-    };
+      mealType,
+      foodName,
+      foodNameEn: res.foodNameEn || '',
+      calories,
+      portion: 1.0,
+      portionUnit: `${res.portionDescription || '1 à¸ˆà¸²à¸™'} (${mult}x)`,
+      carbs,
+      protein,
+      fat,
+      fiber: (res.fiber || 0) * mult,
+      sugar: (res.sugar || 0) * mult,
+      sodium: (res.sodium || 0) * mult,
+      ingredients: res.ingredients || []
+    });
 
-    Storage.addMeal(newMeal);
-    this.showToast(`à¸šà¸±à¸™à¸—à¸¶à¸ ${newMeal.foodName} (${newMeal.calories} kcal) à¸¥à¸‡à¹ƒà¸™à¸¡à¸·à¹‰à¸­à¸­à¸²à¸«à¸²à¸£à¹à¸¥à¹‰à¸§!`, 'success');
-    
-    // Switch to dashboard to see updated remaining budget!
+    this.showToast(`à¸šà¸±à¸™à¸—à¸¶à¸ ${foodName} (${Math.round(calories)} kcal) à¸¥à¸‡à¹ƒà¸™${this.getMealTypeLabel(mealType)}à¹à¸¥à¹‰à¸§!`, 'success');
     this.switchTab('dashboard');
   },
 
-  // =========================================================================
-  // ANALYTICS & CHARTS
-  // =========================================================================
+  getMealTypeLabel(type) {
+    switch (type) {
+      case 'breakfast': return 'à¸¡à¸·à¹‰à¸­à¹€à¸Šà¹‰à¸²';
+      case 'lunch': return 'à¸¡à¸·à¹‰à¸­à¹€à¸—à¸µà¹ˆà¸¢à¸‡';
+      case 'dinner': return 'à¸¡à¸·à¹‰à¸­à¹€à¸¢à¹‡à¸™';
+      case 'snack': return 'à¸‚à¸­à¸‡à¸§à¹ˆà¸²à¸‡';
+      default: return 'à¸¡à¸·à¹‰à¸­à¸­à¸²à¸«à¸²à¸£';
+    }
+  },
+
+  // Render Analytics Tab
   renderAnalytics() {
-    const daysCount = this.state.analyticsDays || 30;
-    const allMeals = Storage.getMeals();
-    const weightLogs = Storage.getWeightLogs();
+    const days = this.state.analyticsDays || 30;
+    const summary = Storage.getAnalyticsSummary(days);
     const profile = Storage.getProfile();
 
     const bmr = Calculator.calculateBMR(profile.gender, profile.weight, profile.height, profile.age);
     const tdee = Calculator.calculateTDEE(bmr, profile.activityLevel);
-    const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customTarget);
+    const targetCalories = Calculator.calculateTargetCalories(tdee, profile.goal, profile.customCaloriesTarget);
 
-    // Build day range points
-    const calorieDataPoints = [];
-    const today = new Date();
-    let totalIntake = 0;
-    let daysWithLogs = 0;
+    document.getElementById('stat-avg-calories').textContent = summary.averageCalories.toLocaleString();
+    const diff = summary.averageCalories - targetCalories;
+    const diffEl = document.getElementById('stat-avg-diff');
+    if (diffEl) {
+      if (summary.averageCalories === 0) {
+        diffEl.textContent = 'à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸šà¸±à¸™à¸—à¸¶à¸à¸­à¸²à¸«à¸²à¸£';
+        diffEl.className = 'text-[11px] text-slate-400';
+      } else if (diff > 0) {
+        diffEl.textContent = `+${Math.round(diff)} kcal à¸ˆà¸²à¸à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢`;
+        diffEl.className = 'text-[11px] text-rose-500 font-semibold';
+      } else {
+        diffEl.textContent = `${Math.round(diff)} kcal à¸•à¹ˆà¸³à¸à¸§à¹ˆà¸²à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢`;
+        diffEl.className = 'text-[11px] text-emerald-600 font-semibold';
+      }
+    }
+
+    // Adherence count
     let onTargetDays = 0;
-
-    let macroSum = { carbs: 0, protein: 0, fat: 0 };
-
-    for (let i = daysCount - 1; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - i);
-      const dateStr = this.formatLocalDate(d);
-
-      const dayMeals = allMeals.filter(m => m.date === dateStr);
-      const dayCalories = dayMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
-
-      dayMeals.forEach(m => {
-        macroSum.carbs += Number(m.carbs) || 0;
-        macroSum.protein += Number(m.protein) || 0;
-        macroSum.fat += Number(m.fat) || 0;
-      });
-
-      if (dayCalories > 0) {
-        totalIntake += dayCalories;
+    let daysWithLogs = 0;
+    summary.labels.forEach((dateStr, i) => {
+      const cal = summary.dailyCalories[i];
+      if (cal > 0) {
         daysWithLogs++;
-        if (dayCalories <= targetCalories * 1.05) {
+        if (Math.abs(cal - targetCalories) <= (targetCalories * 0.15)) {
           onTargetDays++;
         }
       }
+    });
 
-      calorieDataPoints.push({
-        date: dateStr,
-        consumed: dayCalories,
-        target: targetCalories
-      });
-    }
-
-    // Summary Metric Cards
-    const avgCal = daysWithLogs > 0 ? Math.round(totalIntake / daysWithLogs) : 0;
-    document.getElementById('stat-avg-calories').textContent = avgCal.toLocaleString();
-    const avgDiff = avgCal - targetCalories;
-    const statAvgDiffEl = document.getElementById('stat-avg-diff');
-    if (avgCal === 0) {
-      statAvgDiffEl.textContent = 'à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸Šà¹ˆà¸§à¸‡à¸™à¸µà¹‰';
-    } else if (avgDiff <= 0) {
-      statAvgDiffEl.textContent = `à¸•à¹ˆà¸³à¸à¸§à¹ˆà¸²à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢ ${Math.abs(avgDiff)} kcal (à¸¢à¸­à¸”à¹€à¸¢à¸µà¹ˆà¸¢à¸¡)`;
-      statAvgDiffEl.className = 'text-[11px] text-emerald-600 font-medium';
-    } else {
-      statAvgDiffEl.textContent = `à¹€à¸à¸´à¸™à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢ +${avgDiff} kcal`;
-      statAvgDiffEl.className = 'text-[11px] text-amber-600 font-medium';
-    }
-
-    const adherenceRate = daysWithLogs > 0 ? Math.round((onTargetDays / daysWithLogs) * 100) : 0;
-    document.getElementById('stat-adherence-rate').textContent = adherenceRate;
     document.getElementById('stat-adherence-count').textContent = `${onTargetDays} / ${daysWithLogs} à¸§à¸±à¸™à¸—à¸µà¹ˆà¸šà¸±à¸™à¸—à¸¶à¸`;
 
-    document.getElementById('stat-total-meals').textContent = allMeals.length.toLocaleString();
+    // Weight progress metric
+    const weights = Storage.getWeightHistory();
+    if (weights.length >= 2) {
+      const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+      const firstW = sorted[0].weight;
+      const latestW = sorted[sorted.length - 1].weight;
+      const change = (latestW - firstW).toFixed(1);
 
-    // Weight difference in range
-    const cutoffDate = new Date(today);
-    cutoffDate.setDate(today.getDate() - daysCount);
-    const filteredWeights = weightLogs.filter(w => new Date(w.date) >= cutoffDate);
-    
-    if (filteredWeights.length >= 2) {
-      const firstW = filteredWeights[0].weight;
-      const lastW = filteredWeights[filteredWeights.length - 1].weight;
-      const diffW = (lastW - firstW).toFixed(1);
-      const sign = diffW > 0 ? `+${diffW}` : diffW;
-      document.getElementById('stat-weight-change').textContent = sign;
-    } else if (filteredWeights.length === 1) {
-      document.getElementById('stat-weight-change').textContent = '0.0';
+      document.getElementById('stat-weight-change').textContent = `${change > 0 ? `+${change}` : change} à¸à¸.`;
+    } else if (weights.length === 1) {
+      document.getElementById('stat-weight-change').textContent = '0.0 à¸à¸.';
     } else {
       document.getElementById('stat-weight-change').textContent = '-';
     }
 
-    // Render Charts
-    ChartsManager.renderCalorieChart('chart-calorie-history', calorieDataPoints);
-    ChartsManager.renderMacroDoughnut('chart-macro-doughnut', macroSum);
-    ChartsManager.renderWeightChart('chart-weight-history', filteredWeights.length > 0 ? filteredWeights : weightLogs, profile.targetWeight);
+    // Chart.js initialization
+    ChartsManager.initCalorieChart(
+      'chart-calorie-history',
+      summary.labels,
+      summary.dailyCalories,
+      targetCalories
+    );
 
-    // Render History Feed Table
+    // Weight Progression Chart
+    const weightDates = [];
+    const weightVals = [];
+    const sortedWeights = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+    sortedWeights.forEach(w => {
+      weightDates.push(w.date);
+      weightVals.push(w.weight);
+    });
+
+    ChartsManager.initWeightChart(
+      'chart-weight-trend',
+      weightDates,
+      weightVals
+    );
+
+    // Macronutrient Distribution Doughnut
+    ChartsManager.initMacroDoughnut(
+      'chart-macro-doughnut',
+      summary.totalCarbs,
+      summary.totalProtein,
+      summary.totalFat
+    );
+
+    // History Table
     this.renderHistoryTable();
   },
 
-  // Render Historical Meal Table with Checkboxes
-  renderHistoryTable(searchTerm = '') {
+  // Render Meal History Table with Batch Selection
+  renderHistoryTable(filterText = '') {
     const tableBody = document.getElementById('table-history-body');
     if (!tableBody) return;
 
     let meals = Storage.getMeals();
-    if (searchTerm) {
-      const q = searchTerm.toLowerCase();
-      meals = meals.filter(m => (m.foodName && m.foodName.toLowerCase().includes(q)) || (m.date && m.date.includes(q)));
+    if (filterText) {
+      const q = filterText.toLowerCase();
+      meals = meals.filter(m => m.foodName.toLowerCase().includes(q) || m.mealType.toLowerCase().includes(q) || m.date.includes(q));
     }
 
     if (meals.length === 0) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="7" class="text-center py-6 text-slate-400">à¹„à¸¡à¹ˆà¸žà¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸²à¸«à¸²à¸£</td>
+          <td colspan="7" class="py-8 text-center text-xs text-slate-400">
+            ${filterText ? 'à¹„à¸¡à¹ˆà¸žà¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸—à¸µà¹ˆà¸„à¹‰à¸™à¸«à¸²' : 'à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸›à¸£à¸°à¸§à¸±à¸•à¸´à¸à¸²à¸£à¸šà¸±à¸™à¸—à¸¶à¸à¸­à¸²à¸«à¸²à¸£'}
+          </td>
         </tr>
       `;
       this.updateBatchActionsBar();
       return;
     }
 
-    const mealTypeLabels = {
-      breakfast: 'ðŸ³ à¸¡à¸·à¹‰à¸­à¹€à¸Šà¹‰à¸²',
-      lunch: 'ðŸ² à¸¡à¸·à¹‰à¸­à¹€à¸—à¸µà¹ˆà¸¢à¸‡',
-      dinner: 'ðŸ¥— à¸¡à¸·à¹‰à¸­à¹€à¸¢à¹‡à¸™',
-      snack: 'â˜• à¸‚à¸­à¸‡à¸§à¹ˆà¸²à¸‡'
-    };
-
     tableBody.innerHTML = meals.map(m => `
       <tr class="hover:bg-slate-50 transition ${this.state.selectedHistoryIds.has(m.id) ? 'bg-emerald-50/40' : ''}">
-        <td class="py-2.5 px-3 w-8">
+        <td class="py-2.5 px-3 text-center">
           <input type="checkbox" class="check-history-item w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 cursor-pointer" data-id="${m.id}" ${this.state.selectedHistoryIds.has(m.id) ? 'checked' : ''}>
         </td>
-        <td class="py-2.5 px-3 font-medium text-slate-600">${m.date}</td>
-        <td class="py-2.5 px-3 font-medium text-slate-700">${mealTypeLabels[m.mealType] || m.mealType}</td>
+        <td class="py-2.5 px-3 font-semibold text-slate-600">${m.date}</td>
+        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-700">${this.getMealTypeLabel(m.mealType)}</span></td>
         <td class="py-2.5 px-3 font-bold text-slate-800">${m.foodName} ${m.portion && m.portion !== 1 ? `<span class="text-xs text-emerald-600 font-normal">(${m.portion}x)</span>` : ''}</td>
-        <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${m.calories} <span class="text-[10px] text-slate-400 font-normal">kcal</span></td>
-        <td class="py-2.5 px-3 text-center text-slate-500">${m.carbs || 0}g / ${m.protein || 0}g / ${m.fat || 0}g</td>
+        <td class="py-2.5 px-3 font-extrabold text-emerald-700">${Math.round(m.calories * (m.portion || 1))}</td>
+        <td class="py-2.5 px-3 text-slate-500 text-[11px]">${Math.round((m.carbs || 0) * (m.portion || 1))} / ${Math.round((m.protein || 0) * (m.portion || 1))} / ${Math.round((m.fat || 0) * (m.portion || 1))}</td>
         <td class="py-2.5 px-3 text-right">
           <button onclick="App.deleteMeal('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
+            <i data-lucide="trash-2" class="w-4 h-4 text-rose-500"></i>
           </button>
         </td>
       </tr>
     `).join('');
 
-    // Bind individual row checkbox listeners
-    document.querySelectorAll('.check-history-item').forEach(cb => {
+    // Bind individual checkboxes
+    tableBody.querySelectorAll('.check-history-item').forEach(cb => {
       cb.addEventListener('change', (e) => {
         const id = cb.getAttribute('data-id');
-        const row = cb.closest('tr');
         if (id) {
           if (e.target.checked) {
             this.state.selectedHistoryIds.add(id);
-            row?.classList.add('bg-emerald-50/40');
           } else {
             this.state.selectedHistoryIds.delete(id);
-            row?.classList.remove('bg-emerald-50/40');
           }
+          this.updateBatchActionsBar();
         }
-        this.updateBatchActionsBar();
       });
     });
 
     this.updateBatchActionsBar();
-
-    if (window.lucide) {
-      lucide.createIcons();
-    }
+    if (window.lucide) lucide.createIcons();
   },
 
-  // =========================================================================
-  // PROFILE & CALCULATOR
-  // =========================================================================
+  // Bind Profile Form Events
   bindProfileEvents() {
-    const form = document.getElementById('form-user-profile');
-    const inputs = ['prof-age', 'prof-height', 'prof-weight', 'prof-activity', 'prof-goal', 'prof-target-weight', 'prof-macro-preset', 'prof-custom-kcal'];
+    // Gender buttons
+    document.querySelectorAll('.btn-gender').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn-gender').forEach(b => {
+          b.classList.remove('active', 'bg-emerald-600', 'text-white', 'font-bold');
+          b.classList.add('bg-slate-100', 'text-slate-700');
+        });
+        btn.classList.add('active', 'bg-emerald-600', 'text-white', 'font-bold');
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+        this.recalculateProfileForm();
+      });
+    });
 
-    inputs.forEach(id => {
+    // Inputs on input change
+    ['prof-age', 'prof-height', 'prof-weight', 'prof-activity', 'prof-goal', 'prof-macro-preset', 'prof-custom-kcal'].forEach(id => {
       const el = document.getElementById(id);
       el?.addEventListener('input', () => this.recalculateProfileForm());
       el?.addEventListener('change', () => this.recalculateProfileForm());
     });
 
-    // Gender Switch buttons
-    document.querySelectorAll('.btn-gender').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.btn-gender').forEach(b => {
-          b.className = 'btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-white border-slate-200 text-slate-600';
-        });
-        btn.className = 'btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-emerald-50 border-emerald-500 text-emerald-700';
-        this.recalculateProfileForm();
-      });
-    });
-
-    // Goal change (toggle custom calorie field)
+    // Custom goal dropdown toggle
     document.getElementById('prof-goal')?.addEventListener('change', (e) => {
       const customBox = document.getElementById('box-custom-calories');
       if (e.target.value === 'custom') {
@@ -1053,48 +995,55 @@ const App = {
       } else {
         customBox?.classList.add('hidden');
       }
+      this.recalculateProfileForm();
     });
 
-    // Save Profile Form Submit
-    form?.addEventListener('submit', (e) => {
+    // Save profile form
+    document.getElementById('form-profile')?.addEventListener('submit', (e) => {
       e.preventDefault();
       this.saveProfileFromForm();
     });
 
-    // Log Weight Form Submit
+    // Weight Logger Form
     document.getElementById('form-log-weight')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const date = document.getElementById('input-weight-date').value || this.getTodayDate();
-      const val = parseFloat(document.getElementById('input-weight-val').value);
+      const weightVal = parseFloat(document.getElementById('input-weight-val').value);
+      const dateVal = document.getElementById('input-weight-date').value || this.getTodayDate();
       const notes = document.getElementById('input-weight-notes').value || '';
 
-      if (!val || val < 20 || val > 300) {
+      if (!weightVal || weightVal < 20 || weightVal > 300) {
         this.showToast('à¸à¸£à¸¸à¸“à¸²à¸à¸£à¸­à¸à¸™à¹‰à¸³à¸«à¸™à¸±à¸à¸—à¸µà¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡ (20 - 300 à¸à¸.)', 'error');
         return;
       }
 
-      Storage.logWeight(date, val, notes);
-      this.showToast(`à¸šà¸±à¸™à¸—à¸¶à¸à¸™à¹‰à¸³à¸«à¸™à¸±à¸ ${val} à¸à¸. à¸ªà¸³à¸«à¸£à¸±à¸šà¸§à¸±à¸™à¸—à¸µà¹ˆ ${date} à¹à¸¥à¹‰à¸§!`, 'success');
+      Storage.addWeightLog({ date: dateVal, weight: weightVal, notes });
+      Storage.updateProfile({ weight: weightVal });
+
       document.getElementById('input-weight-val').value = '';
+      document.getElementById('input-weight-notes').value = '';
+      document.getElementById('modal-weight-logger').classList.add('hidden');
+
+      this.showToast(`à¸šà¸±à¸™à¸—à¸¶à¸à¸™à¹‰à¸³à¸«à¸™à¸±à¸ ${weightVal} à¸à¸. à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§!`, 'success');
+      this.loadProfileToForm();
       this.refreshAll();
     });
 
-    // Set default weight date to today
-    const weightDateInput = document.getElementById('input-weight-date');
-    if (weightDateInput) weightDateInput.value = this.getTodayDate();
+    document.getElementById('btn-open-weight-modal')?.addEventListener('click', () => {
+      this.openWeightModal();
+    });
   },
 
-  // Load Saved Profile into Form
+  // Load Profile to Form
   loadProfileToForm() {
     const profile = Storage.getProfile();
-    
-    // Gender buttons
+
     document.querySelectorAll('.btn-gender').forEach(btn => {
-      const g = btn.getAttribute('data-gender');
-      if (g === profile.gender) {
-        btn.className = 'btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-emerald-50 border-emerald-500 text-emerald-700';
+      if (btn.getAttribute('data-gender') === profile.gender) {
+        btn.classList.add('active', 'bg-emerald-600', 'text-white', 'font-bold');
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
       } else {
-        btn.className = 'btn-gender py-2 px-3 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 bg-white border-slate-200 text-slate-600';
+        btn.classList.remove('active', 'bg-emerald-600', 'text-white', 'font-bold');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
       }
     });
 
@@ -1103,21 +1052,21 @@ const App = {
     document.getElementById('prof-weight').value = profile.weight || 72;
     document.getElementById('prof-activity').value = profile.activityLevel || 'moderate';
     document.getElementById('prof-goal').value = profile.goal || 'lose_standard';
-    document.getElementById('prof-target-weight').value = profile.targetWeight || 66;
-    document.getElementById('prof-macro-preset').value = profile.macroPreset || 'high_protein';
-    
-    if (profile.customTarget) {
-      document.getElementById('prof-custom-kcal').value = profile.customTarget;
-    }
+    document.getElementById('prof-custom-kcal').value = profile.customCaloriesTarget || 2000;
+    document.getElementById('prof-macro-preset').value = profile.macroPreset || 'lean_fit';
 
     if (profile.goal === 'custom') {
       document.getElementById('box-custom-calories')?.classList.remove('hidden');
+    } else {
+      document.getElementById('box-custom-calories')?.classList.add('hidden');
     }
+
+    this.recalculateProfileForm();
   },
 
-  // Recalculate Live Formula on Form Inputs
+  // Live Recalculate Profile Stats in UI
   recalculateProfileForm() {
-    const activeGenderBtn = document.querySelector('.btn-gender.bg-emerald-50');
+    const activeGenderBtn = document.querySelector('.btn-gender.active');
     const gender = activeGenderBtn ? activeGenderBtn.getAttribute('data-gender') : 'male';
     const age = parseInt(document.getElementById('prof-age')?.value) || 28;
     const height = parseFloat(document.getElementById('prof-height')?.value) || 175;
@@ -1162,7 +1111,7 @@ const App = {
   // -------------------------------------------------------------
   openEditComponentsModal() {
     if (!this.state.currentIngredientsBreakdown || this.state.currentIngredientsBreakdown.length === 0) {
-      const res = this.state.currentScannedResult || {};
+      const res = this.state.activeScannedResult || {};
       this.state.tempEditingIngredients = [
         {
           id: 'ing_' + Math.random().toString(36).substr(2, 9),
@@ -1307,66 +1256,68 @@ const App = {
 
     this.state.currentIngredientsBreakdown = JSON.parse(JSON.stringify(this.state.tempEditingIngredients));
 
-    if (!this.state.currentScannedResult) {
-      this.state.currentScannedResult = {};
+    if (!this.state.activeScannedResult) {
+      this.state.activeScannedResult = {};
     }
 
-    this.state.currentScannedResult.estimatedCalories = Math.round(sumCal);
-    this.state.currentScannedResult.carbs = Math.round(sumCarbs * 10) / 10;
-    this.state.currentScannedResult.protein = Math.round(sumProtein * 10) / 10;
-    this.state.currentScannedResult.fat = Math.round(sumFat * 10) / 10;
-    this.state.currentScannedResult.ingredientsBreakdown = this.state.currentIngredientsBreakdown;
-    this.state.currentScannedResult.ingredients = ingNames;
-    this.state.currentScannedResult.portionDescription = `1 à¸¡à¸·à¹‰à¸­ (${this.state.tempEditingIngredients.map(i => `${i.name} ${i.grams ? `${i.grams}g` : ''}`).join(' + ')})`;
+    this.state.activeScannedResult.estimatedCalories = Math.round(sumCal);
+    this.state.activeScannedResult.carbs = Math.round(sumCarbs * 10) / 10;
+    this.state.activeScannedResult.protein = Math.round(sumProtein * 10) / 10;
+    this.state.activeScannedResult.fat = Math.round(sumFat * 10) / 10;
+    this.state.activeScannedResult.ingredientsBreakdown = this.state.currentIngredientsBreakdown;
+    this.state.activeScannedResult.ingredients = ingNames;
+    this.state.activeScannedResult.portionDescription = `1 à¸¡à¸·à¹‰à¸­ (${this.state.tempEditingIngredients.map(i => `${i.name} ${i.grams ? `${i.grams}g` : ''}`).join(' + ')})`;
 
-    this.populateAnalysisResult(this.state.currentScannedResult);
+    this.populateAnalysisResult(this.state.activeScannedResult);
     document.getElementById('modal-edit-components')?.classList.add('hidden');
     this.showToast('à¸›à¸£à¸±à¸šà¹à¸•à¹ˆà¸‡à¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¹à¸¥à¸°à¸„à¸³à¸™à¸§à¸“à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¹ƒà¸«à¸¡à¹ˆà¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§!', 'success');
   },
 
   // Save Profile From Form
   saveProfileFromForm() {
-    const activeGenderBtn = document.querySelector('.btn-gender.bg-emerald-50');
+    const activeGenderBtn = document.querySelector('.btn-gender.active');
     const gender = activeGenderBtn ? activeGenderBtn.getAttribute('data-gender') : 'male';
     const age = parseInt(document.getElementById('prof-age').value) || 28;
     const height = parseFloat(document.getElementById('prof-height').value) || 175;
     const weight = parseFloat(document.getElementById('prof-weight').value) || 72;
     const activityLevel = document.getElementById('prof-activity').value || 'moderate';
     const goal = document.getElementById('prof-goal').value || 'lose_standard';
-    const targetWeight = parseFloat(document.getElementById('prof-target-weight').value) || 66;
-    const macroPreset = document.getElementById('prof-macro-preset').value || 'high_protein';
-    const customTarget = parseFloat(document.getElementById('prof-custom-kcal').value) || 0;
+    const customCaloriesTarget = parseFloat(document.getElementById('prof-custom-kcal').value) || 2000;
+    const macroPreset = document.getElementById('prof-macro-preset').value || 'lean_fit';
 
-    const currentProfile = Storage.getProfile();
-    const updated = {
-      ...currentProfile,
+    Storage.updateProfile({
       gender,
       age,
       height,
       weight,
       activityLevel,
       goal,
-      targetWeight,
-      macroPreset,
-      customTarget
-    };
+      customCaloriesTarget,
+      macroPreset
+    });
 
-    Storage.saveProfile(updated);
-    this.showToast('à¸šà¸±à¸™à¸—à¸¶à¸à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹‚à¸›à¸£à¹„à¸Ÿà¸¥à¹Œà¹à¸¥à¸°à¸›à¸£à¸±à¸šà¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§!', 'success');
+    this.showToast('à¸šà¸±à¸™à¸—à¸¶à¸à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹‚à¸›à¸£à¹„à¸Ÿà¸¥à¹Œà¹à¸¥à¸°à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢à¹ƒà¸«à¸¡à¹ˆà¹à¸¥à¹‰à¸§!', 'success');
     this.refreshAll();
   },
 
-  // Open Weight Checkin Modal/View
+  // Open Weight Logger Modal
   openWeightModal() {
-    this.switchTab('profile');
-    document.getElementById('input-weight-val')?.focus();
+    const profile = Storage.getProfile();
+    document.getElementById('input-weight-date').value = this.getTodayDate();
+    document.getElementById('input-weight-val').value = profile.weight || '';
+    document.getElementById('modal-weight-logger').classList.remove('hidden');
   },
 
-  // =========================================================================
-  // MODALS & ACTIONS
-  // =========================================================================
+  // Bind Common Modal Events & Backup
   bindModalEvents() {
-    // Open Settings Modal
+    // Universal Modal Close Buttons
+    document.querySelectorAll('.btn-close-modal').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fixed.inset-0').forEach(m => m.classList.add('hidden'));
+      });
+    });
+
+    // Settings Modal
     document.getElementById('btn-settings-modal')?.addEventListener('click', () => {
       const settings = Storage.getSettings();
       document.getElementById('input-api-key').value = settings.geminiApiKey || '';
@@ -1374,23 +1325,22 @@ const App = {
       document.getElementById('modal-settings').classList.remove('hidden');
     });
 
-    // Save Settings
     document.getElementById('btn-save-settings')?.addEventListener('click', () => {
       const apiKey = document.getElementById('input-api-key').value.trim();
       const model = document.getElementById('select-gemini-model').value;
-      Storage.saveSettings({ geminiApiKey: apiKey, model: model });
+      Storage.updateSettings({ geminiApiKey: apiKey, model });
       document.getElementById('modal-settings').classList.add('hidden');
       this.showToast('à¸šà¸±à¸™à¸—à¸¶à¸à¸à¸²à¸£à¸•à¸±à¹‰à¸‡à¸„à¹ˆà¸² Gemini API à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§', 'success');
     });
 
-    // Open Backup Modal
+    // Backup & Restore Modal
     document.getElementById('btn-backup-modal')?.addEventListener('click', () => {
       document.getElementById('modal-backup').classList.remove('hidden');
     });
 
     // Export JSON
     document.getElementById('btn-export-json')?.addEventListener('click', () => {
-      const jsonStr = Storage.exportDataJSON();
+      const jsonStr = Storage.exportAllData();
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1398,27 +1348,30 @@ const App = {
       a.download = `nutritrack_backup_${this.getTodayDate()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      this.showToast('à¸ªà¹ˆà¸‡à¸­à¸­à¸à¹„à¸Ÿà¸¥à¹Œà¸ªà¸³à¸£à¸­à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ªà¸³à¹€à¸£à¹‡à¸ˆ!', 'success');
+      this.showToast('à¸ªà¹ˆà¸‡à¸­à¸­à¸à¹„à¸Ÿà¸¥à¹Œà¸ªà¸³à¸£à¸­à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ (JSON) à¸ªà¸³à¹€à¸£à¹‡à¸ˆ!', 'success');
     });
 
     // Import JSON
     const importInput = document.getElementById('input-import-file');
     document.getElementById('btn-trigger-import')?.addEventListener('click', () => importInput?.click());
+
     importInput?.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
         const reader = new FileReader();
         reader.onload = (event) => {
-          const res = Storage.importDataJSON(event.target.result);
-          if (res.success) {
+          const success = Storage.importData(event.target.result);
+          if (success) {
             document.getElementById('modal-backup').classList.add('hidden');
+            this.state.selectedHistoryIds.clear();
             this.loadProfileToForm();
             this.refreshAll();
-            this.showToast(res.message, 'success');
+            this.showToast('à¸™à¸³à¹€à¸‚à¹‰à¸²à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ªà¸³à¸£à¸­à¸‡à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§!', 'success');
           } else {
-            this.showToast(res.message, 'error');
+            this.showToast('à¹„à¸Ÿà¸¥à¹Œ JSON à¹„à¸¡à¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡à¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆà¸•à¸£à¸‡à¸•à¸²à¸¡à¸£à¸¹à¸›à¹à¸šà¸š', 'error');
           }
         };
-        reader.readAsText(e.target.files[0]);
+        reader.readAsText(file);
       }
     });
 
@@ -1427,9 +1380,9 @@ const App = {
       document.getElementById('modal-backup')?.classList.add('hidden');
       this.showConfirmDeleteModal(
         'à¸¢à¸·à¸™à¸¢à¸±à¸™à¸à¸²à¸£à¸¥à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”',
-        'à¸„à¸¸à¸“à¹à¸™à¹ˆà¹ƒà¸ˆà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆà¸§à¹ˆà¸²à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸šà¸±à¸™à¸—à¸¶à¸à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¹ƒà¸™à¸£à¸°à¸šà¸š? à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸›à¸£à¸°à¸§à¸±à¸•à¸´à¸à¸²à¸£à¸à¸´à¸™à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¸ˆà¸°à¸ªà¸¹à¸à¸«à¸²à¸¢à¹à¸¥à¸°à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸à¸¹à¹‰à¸„à¸·à¸™à¹„à¸”à¹‰',
+        'à¸„à¸¸à¸“à¹à¸™à¹ˆà¹ƒà¸ˆà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆà¸§à¹ˆà¸²à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸­à¸²à¸«à¸²à¸£ à¸™à¹‰à¸³à¸«à¸™à¸±à¸ à¹à¸¥à¸°à¸à¸²à¸£à¸•à¸±à¹‰à¸‡à¸„à¹ˆà¸²à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”? à¸à¸²à¸£à¸à¸£à¸°à¸—à¸³à¸™à¸µà¹‰à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸šà¹„à¸”à¹‰',
         () => {
-          Storage.clearAll();
+          Storage.clearAllData();
           this.state.selectedHistoryIds.clear();
           this.loadProfileToForm();
           this.refreshAll();
@@ -1438,11 +1391,20 @@ const App = {
       );
     });
 
-    // Close Modal Buttons
-    document.querySelectorAll('.btn-close-modal').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.fixed.inset-0').forEach(m => m.classList.add('hidden'));
+    // Backdrop Click to Close
+    document.querySelectorAll('.fixed.inset-0').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          backdrop.classList.add('hidden');
+        }
       });
+    });
+
+    // Escape Key to Close Modals
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.fixed.inset-0').forEach(m => m.classList.add('hidden'));
+      }
     });
 
     // Manual Meal Entry Modal & AI Auto-Estimate
@@ -1476,7 +1438,7 @@ const App = {
             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
             <span>à¸ˆà¸³à¸¥à¸­à¸‡à¸ªà¸²à¸£à¸­à¸²à¸«à¸²à¸£à¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ${simResult.estimatedCalories} kcal</span>
           </div>
-          <div class="text-[10px] text-slate-600">
+          <div class="text-[10px] text-slate-600 mt-0.5">
             à¸„à¸²à¸£à¹Œà¸š: ${simResult.carbs}g | à¹‚à¸›à¸£à¸•à¸µà¸™: ${simResult.protein}g | à¹„à¸‚à¸¡à¸±à¸™: ${simResult.fat}g (à¸›à¸£à¸±à¸šà¹à¸•à¹ˆà¸‡à¸•à¸±à¸§à¹€à¸¥à¸‚à¹„à¸”à¹‰à¸•à¸²à¸¡à¸•à¹‰à¸­à¸‡à¸à¸²à¸£)
           </div>
         `;
@@ -1539,24 +1501,29 @@ const App = {
     const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
 
     toast.className = `${bg} text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 pointer-events-auto transform translate-y-2 opacity-0 transition duration-300`;
-    toast.innerHTML = `
-      <span>${message}</span>
-    `;
+    toast.innerHTML = `<span>${message}</span>`;
 
     container.appendChild(toast);
 
     requestAnimationFrame(() => {
       toast.classList.remove('translate-y-2', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
     });
 
     setTimeout(() => {
-      toast.classList.add('opacity-0', 'translate-y-2');
+      toast.classList.remove('translate-y-0', 'opacity-100');
+      toast.classList.add('translate-y-2', 'opacity-0');
       setTimeout(() => toast.remove(), 300);
-    }, 3500);
+    }, 3200);
   }
 };
 
-// Start application when DOM is loaded
+// Auto-boot on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
   App.init();
 });
+
+// Export to window for global access
+if (typeof window !== 'undefined') {
+  window.App = App;
+}
