@@ -326,6 +326,158 @@ html.dark tr:hover {
   background-color: rgba(51, 65, 85, 0.4) !important;
 }
 
+/* =========================================================================
+   SCANNER & ANALYSIS RESULT CARD (DARK MODE ENHANCEMENTS)
+   ========================================================================= */
+
+/* Dish Title & Calorie Badge */
+html.dark #res-food-name-input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  border-bottom: 1px solid transparent !important;
+  color: #f8fafc !important;
+}
+
+html.dark #res-food-name-input:hover,
+html.dark #res-food-name-input:focus {
+  border-bottom: 1px solid #10b981 !important;
+}
+
+html.dark #res-calories-input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: #34d399 !important;
+}
+
+html.dark .text-right.bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.4) !important;
+  border-color: #059669 !important;
+}
+
+/* Portion Multiplier Bar */
+html.dark .btn-portion:not(.bg-emerald-500) {
+  color: #94a3b8 !important;
+}
+
+html.dark .btn-portion:not(.bg-emerald-500):hover {
+  background-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+/* Macro Cards in Result Card (Carbs, Protein, Fat) */
+html.dark .grid-cols-3 > div.bg-emerald-50\/70 {
+  background-color: #0c201a !important;
+  border-color: #065f46 !important;
+}
+
+html.dark .grid-cols-3 > div.bg-emerald-50\/70 span.text-emerald-800 {
+  color: #34d399 !important;
+}
+
+html.dark #res-carbs-input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: #34d399 !important;
+}
+
+html.dark #res-carbs-kcal {
+  color: #6ee7b7 !important;
+}
+
+html.dark .grid-cols-3 > div.bg-blue-50\/70 {
+  background-color: #0c182c !important;
+  border-color: #1e3a8a !important;
+}
+
+html.dark .grid-cols-3 > div.bg-blue-50\/70 span.text-blue-800 {
+  color: #60a5fa !important;
+}
+
+html.dark #res-protein-input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: #60a5fa !important;
+}
+
+html.dark #res-protein-kcal {
+  color: #93c5fd !important;
+}
+
+html.dark .grid-cols-3 > div.bg-amber-50\/70 {
+  background-color: #241708 !important;
+  border-color: #78350f !important;
+}
+
+html.dark .grid-cols-3 > div.bg-amber-50\/70 span.text-amber-800 {
+  color: #fbbf24 !important;
+}
+
+html.dark #res-fat-input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: #fbbf24 !important;
+}
+
+html.dark #res-fat-kcal {
+  color: #fde68a !important;
+}
+
+/* Detailed Nutrients (Fiber, Sugar, Sodium) */
+html.dark #res-fiber,
+html.dark #res-sugar,
+html.dark #res-sodium {
+  color: #f8fafc !important;
+}
+
+/* Ingredients Tags */
+html.dark #res-ingredients-container span {
+  background-color: #0f172a !important;
+  border: 1px solid #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Nutrition Advice Box (Fix White-on-White / Light Mint Glitch) */
+html.dark .bg-teal-50 {
+  background-color: rgba(6, 78, 59, 0.35) !important;
+  border-color: rgba(5, 150, 105, 0.4) !important;
+}
+
+html.dark .bg-teal-50 .text-teal-800 {
+  color: #34d399 !important;
+}
+
+html.dark #res-nutrition-advice {
+  color: #a7f3d0 !important;
+}
+
+/* Left-Side Custom Note Prompt Box */
+html.dark .space-y-2.bg-gradient-to-br.from-emerald-50 {
+  background: #0d1e24 !important;
+  border-color: #065f46 !important;
+}
+
+html.dark #input-custom-note {
+  background-color: #0b132b !important;
+  border-color: #047857 !important;
+  color: #f8fafc !important;
+}
+
+html.dark #input-custom-note::placeholder {
+  color: #64748b !important;
+}
+
+html.dark .btn-sample-food {
+  background-color: #0f172a !important;
+  border: 1px solid #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark .btn-sample-food:hover {
+  background-color: #064e3b !important;
+  color: #34d399 !important;
+  border-color: #059669 !important;
+}
+
 /* Scrollbar */
 html.dark ::-webkit-scrollbar-track {
   background: #0f172a;
